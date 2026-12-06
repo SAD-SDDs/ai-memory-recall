@@ -45,6 +45,10 @@ QUESTION_NEG = ("有没有", "是不是", "能不能", "要不要", "会不会",
 FUNC_CHARS = set("的 了 是 在 我 你 他 她 它 们 和 与 及 或 有 没 吗 呢 吧 啊 就 都 也 很 太 这 那 个 什 么 怎 为 哪 多 少 请 问 一 下 可 以 会 能 要 过 去 来 说".split())
 
 FIRST_PERSON = ("我", "我们", "咱", "咱们")
+# 指称：只有问句真正在问「是不是同一辆/原车」时，原文只说「一辆同型号」才算证据不足。
+# 单纯「这辆/那辆」是随手指向（deixis），不构成身份要求，不能据此否掉「持有」这类事实。
+IDENTITY_WORDS = ("原车", "同一辆", "同一台", "同一个", "就是原来那", "原来那辆", "卖回", "是不是那")
+INDEF_WORDS = ("一辆", "一台", "一位", "一名", "一款", "同型号", "同款")
 OTHER_SUBJECT = ("他", "她", "他们", "她们", "别人", "同事", "朋友", "同学")
 
 
@@ -136,7 +140,7 @@ def negation_near(sent, terms, window=6):
     return False
 
 
-def judge(question, sections, threshold, top_n=8, min_sim=0.12):
+def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12):
     q_tokens = tokens(question)
     qv, q_terms = unit_vec(q_tokens)
     q_attrs = attrs(question)
@@ -162,7 +166,7 @@ def judge(question, sections, threshold, top_n=8, min_sim=0.12):
     cands = scored[: max(1, top_n)]
 
     best_sim = cands[0][0] if cands else 0.0
-    supports, conflicts = [], []
+    supports, conflicts, notes = [], [], []
     for idx, (sim, s, text, s_terms) in enumerate(cands):
         # 问句带具体值（日期/版本/数字）时，优先选「值对得上」的那一句，
         # 否则同一段里别的句子会把正常事实误判成冲突
@@ -203,6 +207,17 @@ def judge(question, sections, threshold, top_n=8, min_sim=0.12):
         if not shared_content and not shared_chars and not attr_hit and not mm:
             continue
 
+        # 指称检查：问「原车/同一辆」，原文只写「一辆同型号」→ 不足，不能判支持
+        if any(w in question for w in IDENTITY_WORDS) and not any(w in sent for w in ("原", "这辆", "那辆")) \
+                and any(w in sent for w in INDEF_WORDS):
+            notes.append({
+                "id": s.get("id", ""), "source": s.get("source", ""),
+                "lines": s.get("lines", []), "sim": round(sim, 4),
+                "quote": sent, "offset": text.find(sent),
+                "why": "指称不明确：问句指特定个体，原文只给了「同型号」的另一个个体",
+            })
+            continue
+
         reasons = []
         sent_sim = best[0]
         strong = bool(shared_content) and (sent_sim >= 0.12 or attr_hit)
@@ -214,6 +229,7 @@ def judge(question, sections, threshold, top_n=8, min_sim=0.12):
             kind, qv_list, sv_list = mm
             reasons.append("值不符（%s）：问句 %s / 原文 %s" % (kind, qv_list, sv_list))
 
+        off = text.find(sent)
         item = {
             "id": s.get("id", ""),
             "source": s.get("source", ""),
@@ -221,6 +237,9 @@ def judge(question, sections, threshold, top_n=8, min_sim=0.12):
             "sim": round(sim, 4),
             "overlap": len(shared_content) + len(shared_chars),
             "quote": sent,
+            "offset": off,
+            # 引用必须能在原文该位置一字不差地找到，否则视为幻觉
+            "verified": off >= 0 and text[off:off + len(sent)] == sent,
         }
         # 只有相关度相当的段落才能否决；差得远的只当噪声
         if reasons and (idx <= 1 and sim >= max(min_sim, best_sim * 0.95) or (mm and shared_content and idx == 0)):
@@ -258,11 +277,79 @@ def judge(question, sections, threshold, top_n=8, min_sim=0.12):
         "question_negated": q_neg,
         "support": supports[:3],
         "conflict": uniq_conflicts[:3],
+        "notes": notes[:3],
         "min_sim": round(min_sim, 3),
         "considered": [
             {"id": s.get("id", ""), "sim": round(sim, 4)}
             for sim, s, _, _ in cands
         ],
+    }
+
+
+# ---------- 命题级：拆 claim、四态聚合 ----------
+
+OPEN_PAT = ("为什么", "为啥", "怎么看", "怎么想", "什么感觉", "意味", "评价", "讲讲", "说说", "描述")
+CLAIM_SEP = re.compile(r"[，,；;]|并且|而且|同时|另外")
+
+
+def is_open_question(q):
+    """开放式问句不构成可命题化的陈述，直接标 OUT_OF_SCOPE，不许硬套四态。"""
+    if any(w in q for w in OPEN_PAT):
+        return True
+    return False
+
+
+def split_claims(q):
+    """把一句问话拆成 1..3 条可独立核验的 claim（规则版，拆不动就退回整句）。"""
+    parts = [p.strip(" ？?。") for p in CLAIM_SEP.split(q)]
+    parts = [p for p in parts if len(p) >= 4]
+    return parts if 1 < len(parts) <= 3 else [q.strip(" ？?。")]
+
+
+def judge(question, sections, threshold, top_n=8, min_sim=0.12):
+    if is_open_question(question):
+        return {
+            "verdict": "OUT_OF_SCOPE",
+            "question": question,
+            "reason": "开放式问句，不可命题化（这是证据层的覆盖边界，不是判定失败）",
+            "claims": [],
+            "support": [],
+            "conflict": [],
+            "considered": [],
+        }
+
+    claims = split_claims(question)
+    results = [_judge_single(c, sections, threshold, top_n, min_sim) for c in claims]
+
+    def gather(key):
+        out = []
+        for i, r in enumerate(results):
+            for it in r.get(key, []):
+                it = dict(it)
+                it["claim"] = claims[i]
+                out.append(it)
+        return out
+
+    verdicts = [r["verdict"] for r in results]
+    if "CONFLICT" in verdicts:
+        verdict = "CONFLICT"
+    elif all(v == "SUPPORT" for v in verdicts):
+        verdict = "SUPPORT"
+    elif "SUPPORT" in verdicts and "INSUFFICIENT" in verdicts:
+        verdict = "PARTIAL"
+    else:
+        verdict = "INSUFFICIENT"
+
+    return {
+        "verdict": verdict,
+        "question": question,
+        "claims": claims,
+        "claim_verdicts": verdicts,
+        "support": gather("support"),
+        "conflict": gather("conflict"),
+        "notes": gather("notes"),
+        "considered": results[0].get("considered", []) if results else [],
+        "min_sim": round(min_sim, 3),
     }
 
 
@@ -298,7 +385,7 @@ def main():
         print(json.dumps(out, ensure_ascii=False, indent=1))
         return 0
 
-    label = {"SUPPORT": "支持", "CONFLICT": "冲突", "INSUFFICIENT": "不足"}[out["verdict"]]
+    label = {"SUPPORT": "支持", "PARTIAL": "部分支持", "CONFLICT": "冲突", "INSUFFICIENT": "不足", "OUT_OF_SCOPE": "超出覆盖范围"}[out["verdict"]]
     print("=" * 50)
     print("问题    %s" % out["question"])
     print("结论    %s" % label)
