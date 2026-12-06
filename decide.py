@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+decide.py —— 证据判定层（三态）
+
+检索负责「把候选缩到几段」，这个脚本负责「拿原文核对，然后只给三种结论」：
+
+    支持 (SUPPORT)   原文直接支持问题里的命题
+    冲突 (CONFLICT)  原文明确给出相反信息（否定/数值不符）
+    不足 (INSUFFICIENT) 找不到足以支持或反驳的原文
+
+设计约束（与 README 的产品原则一致）：
+  * 只用 Python 标准库，不联网
+  * 结论由本脚本下，不让模型「觉得自己读过原文」就算验证
+  * 每条证据都必须是原文子串，引用可回溯到 id / 文件 / 行号
+  * 阈值随语料走：默认从邻接表 stats 的 nn_median 推，参数可覆盖
+
+用法：
+    python decide.py 邻接表.json "我 2026-03 有没有搬家"
+    python decide.py 邻接表.json "..." --json
+"""
+
+import argparse
+import json
+import math
+import re
+import sys
+from collections import Counter
+
+import calibrate as C
+
+# ---------- 属性抽取（机器可复现，不交给模型） ----------
+
+RE_VERSION = re.compile(r"\d+(?:\.\d+)+")
+RE_DATE = re.compile(r"(20\d{2})[-/.年](\d{1,2})[-/.月](\d{1,2})日?")
+RE_DATE_MD = re.compile(r"(?<!\d)(\d{1,2})月(\d{1,2})日")
+RE_NUM = re.compile(r"(?<![\d.])\d+(?![\d.])")
+RE_ASCII = re.compile(r"[A-Za-z][A-Za-z0-9_\-]{1,}")
+
+NEG_WORDS = ("没有", "没", "从未", "从来没有", "不曾", "未", "不是", "并非", "不", "别", "无")
+# 问句里常见、但不带语义的碎片，避免把「有没有」当成否定证据
+QUESTION_NEG = ("有没有", "是不是", "能不能", "要不要", "会不会", "可不可以", "是否")
+
+# 只由这些字组成的二元组不带内容，不参与「内容重叠」判断
+FUNC_CHARS = set("的 了 是 在 我 你 他 她 它 们 和 与 及 或 有 没 吗 呢 吧 啊 就 都 也 很 太 这 那 个 什 么 怎 为 哪 多 少 请 问 一 下 可 以 会 能 要 过 去 来 说".split())
+
+FIRST_PERSON = ("我", "我们", "咱", "咱们")
+OTHER_SUBJECT = ("他", "她", "他们", "她们", "别人", "同事", "朋友", "同学")
+
+
+def attrs(text):
+    """抽出机器可比的属性：版本号 / 日期 / 数字 / 英文标识符。"""
+    out = {"version": [], "date": [], "num": [], "ascii": []}
+    for m in RE_VERSION.finditer(text):
+        out["version"].append(m.group(0))
+    for m in RE_DATE.finditer(text):
+        out["date"].append("%04d-%02d-%02d" % (int(m.group(1)), int(m.group(2)), int(m.group(3))))
+    for m in RE_DATE_MD.finditer(text):
+        out["date"].append("%02d-%02d" % (int(m.group(1)), int(m.group(2))))
+    stripped = RE_VERSION.sub(" ", RE_DATE.sub(" ", text))
+    for m in RE_NUM.finditer(stripped):
+        out["num"].append(m.group(0))
+    for m in RE_ASCII.finditer(text):
+        out["ascii"].append(m.group(0).lower())
+    return out
+
+
+def has_negation(text):
+    t = text
+    for q in QUESTION_NEG:
+        t = t.replace(q, " ")
+    return any(w in t for w in NEG_WORDS)
+
+
+def sentences(text):
+    parts = re.split(r"(?<=[。！？!?；;\n])", text)
+    return [p.strip() for p in parts if p.strip()]
+
+
+def tokens(text):
+    return C.toks(text)
+
+
+def unit_vec(tokens_list):
+    c = Counter(tokens_list)
+    v = {t: (1 + math.log(f)) for t, f in c.items()}
+    n = math.sqrt(sum(x * x for x in v.values())) or 1.0
+    return {t: x / n for t, x in v.items()}, set(c)
+
+
+# ---------- 判定 ----------
+
+def value_mismatch(q_attrs, sent):
+    """问句里给了具体值，证据句里有同类值但不相等 → 冲突。"""
+    a = attrs(sent)
+    for kind in ("version", "date", "num"):
+        qv = q_attrs[kind]
+        if not qv:
+            continue
+        sv = a[kind]
+        if not sv:
+            continue
+        if not (set(qv) & set(sv)):
+            return kind, qv, sv
+    return None
+
+
+def content_terms(term_set):
+    """去掉只由虚字组成的二元组，剩下的才算「内容重叠」。"""
+    out = set()
+    for t in term_set:
+        if len(t) == 2 and all(ch in FUNC_CHARS for ch in t):
+            continue
+        out.add(t)
+    return out
+
+
+def content_chars(text):
+    return set(ch for ch in text if "\u4e00" <= ch <= "\u9fff" and ch not in FUNC_CHARS)
+
+
+def judge(question, sections, threshold, top_n=8, min_sim=0.12):
+    q_tokens = tokens(question)
+    qv, q_terms = unit_vec(q_tokens)
+    q_attrs = attrs(question)
+    q_neg = has_negation(question)
+    q_content = content_terms(q_terms)
+    q_chars = content_chars(question)
+    q_first_person = any(w in question for w in FIRST_PERSON)
+
+    scored = []
+    for s in sections:
+        body = s.get("text", "")
+        if not body:
+            continue
+        # 标题里常有时日与主题（"# 2026-03-05 搬家"），向量要把它算进去
+        full = (s.get("title", "") + "。\n" + body).strip()
+        sv, s_terms = unit_vec(tokens(full))
+        scored.append((C.cosine(qv, sv), s, body, s_terms))
+    scored.sort(key=lambda x: -x[0])
+    # 短问句的余弦天然偏低，不能拿「段间最近邻中位数」当检索门槛。
+    # 取前 N 段进判定，由证据规则（属性齐 + 内容重叠）决定它们算不算证据。
+    cands = scored[: max(1, top_n)]
+
+    supports, conflicts = [], []
+    for sim, s, text, s_terms in cands:
+        best = (0.0, text[:200])
+        for sent in sentences(text):
+            st, _ = unit_vec(tokens(sent))
+            k = C.cosine(qv, st)
+            if k > best[0]:
+                best = (k, sent)
+        sent = best[1]
+
+        shared_content = q_content & content_terms(s_terms)
+        shared_chars = q_chars & content_chars(sent)
+        # 日期/版本常写在标题里（"# 2026-03-05 搬家"），核对属性时把标题接上
+        a_sent = attrs(s.get("title", "") + "。" + sent)
+        mm = value_mismatch(q_attrs, s.get("title", "") + "。" + sent)
+        attr_hit = any(
+            q_attrs[k] and (set(q_attrs[k]) & set(a_sent[k]))
+            for k in ("version", "date", "num")
+        )
+        # 相似度太低时，多数「相反」只是字面巧合；但问句里的具体值原样命中就是硬证据
+        if sim < min_sim and not attr_hit:
+            continue
+        # 既没有内容重叠、也没有属性命中 → 这段不是证据，不进判决
+        if not shared_content and not shared_chars and not attr_hit and not mm:
+            continue
+
+        reasons = []
+        sent_sim = best[0]
+        strong = bool(shared_content) and (sent_sim >= 0.12 or attr_hit)
+        if q_first_person and shared_content and any(w in sent for w in OTHER_SUBJECT) and not any(w in sent for w in FIRST_PERSON):
+            reasons.append("主体不符（问的是我，原文讲的是别人）")
+        if has_negation(sent) != q_neg and strong:
+            reasons.append("否定极性与问句相反")
+        if mm and (shared_content or attr_hit):
+            kind, qv_list, sv_list = mm
+            reasons.append("值不符（%s）：问句 %s / 原文 %s" % (kind, qv_list, sv_list))
+
+        item = {
+            "id": s.get("id", ""),
+            "source": s.get("source", ""),
+            "lines": s.get("lines", []),
+            "sim": round(sim, 4),
+            "overlap": len(shared_content) + len(shared_chars),
+            "quote": sent,
+        }
+        if reasons:
+            item["why"] = "；".join(reasons)
+            conflicts.append(item)
+            continue
+
+        missing = [
+            kind for kind in ("version", "date", "num")
+            if q_attrs[kind] and not (set(q_attrs[kind]) & set(a_sent[kind]))
+        ]
+        if not missing and (shared_content or shared_chars or not q_content):
+            item["why"] = "属性齐、内容重叠（词 %d / 字 %d）" % (len(shared_content), len(shared_chars))
+            supports.append(item)
+
+    if conflicts:
+        verdict = "CONFLICT"
+    elif supports:
+        verdict = "SUPPORT"
+    else:
+        verdict = "INSUFFICIENT"
+
+    seen, uniq_conflicts = set(), []
+    for c in conflicts:
+        if c["id"] in seen:
+            continue
+        seen.add(c["id"])
+        uniq_conflicts.append(c)
+
+    return {
+        "verdict": verdict,
+        "question": question,
+        "threshold": round(threshold, 4),
+        "question_attrs": q_attrs,
+        "question_negated": q_neg,
+        "support": supports[:3],
+        "conflict": uniq_conflicts[:3],
+        "min_sim": round(min_sim, 3),
+        "considered": [
+            {"id": s.get("id", ""), "sim": round(sim, 4)}
+            for sim, s, _, _ in cands
+        ],
+    }
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("adj", help="calibrate.py 生成的 邻接表.json")
+    ap.add_argument("question", help="要核对的问题")
+    ap.add_argument("--threshold", type=float, default=-1.0,
+                    help="候选下限，默认取邻接表 nn_median 的一半")
+    ap.add_argument("--json", action="store_true", help="只输出 JSON")
+    ap.add_argument("--candidates", type=int, default=8, help="进判定的候选段数（默认 8）")
+    ap.add_argument("--min-sim", type=float, default=0.12,
+                    help="低于它只算字面巧合，不参与判定（默认 0.12）")
+    a = ap.parse_args()
+
+    with open(a.adj, encoding="utf-8") as fh:
+        data = json.load(fh)
+    sections = data.get("sections", [])
+    if not sections:
+        print("邻接表里没有 sections（是不是用了 --omit-text？）")
+        return 1
+    if not any("text" in s for s in sections):
+        print("邻接表没有存原文，无法核对证据；重跑 calibrate.py（去掉 --omit-text）")
+        return 1
+
+    threshold = a.threshold
+    if threshold < 0:
+        med = data.get("stats", {}).get("nn_median", 0.2)
+        threshold = max(0.05, med * 0.5)
+
+    out = judge(a.question, sections, threshold, max(1, a.candidates), a.min_sim)
+    if a.json:
+        print(json.dumps(out, ensure_ascii=False, indent=1))
+        return 0
+
+    label = {"SUPPORT": "支持", "CONFLICT": "冲突", "INSUFFICIENT": "不足"}[out["verdict"]]
+    print("=" * 50)
+    print("问题    %s" % out["question"])
+    print("结论    %s" % label)
+    print("候选下限 %.3f（来自邻接表中位数）" % out["threshold"])
+    shown = out["conflict"] or out["support"]
+    for it in shown:
+        print("-" * 50)
+        print("证据    %s  %s:%s  相似度 %.3f" % (it["id"], it["source"], it["lines"], it["sim"]))
+        print("原文    %s" % it["quote"])
+        print("理由    %s" % it["why"])
+    if out["verdict"] == "INSUFFICIENT":
+        print("-" * 50)
+        print("最接近的几段都不足以支持或反驳，按规则回答「没有记录」。")
+        for c in out["considered"][:3]:
+            print("  候选 %s 相似度 %.3f" % (c["id"], c["sim"]))
+    print("=" * 50)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

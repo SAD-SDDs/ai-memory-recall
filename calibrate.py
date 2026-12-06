@@ -22,6 +22,7 @@ calibrate.py —— 记忆检索的「校准器」
 
 import argparse
 import datetime
+import hashlib
 import json
 import math
 import os
@@ -39,28 +40,30 @@ def split_sections(text, source):
     """按 # / ## / ### 标题切段。没有标题就整篇算一段。"""
     lines = text.splitlines()
     sections = []
-    cur_title, cur_date, buf = None, "", []
+    cur_title, cur_date, cur_line, buf = None, "", 1, []
 
-    def flush():
+    def flush(end_line):
         body = "\n".join(buf).strip()
         if body:
             sections.append({
                 "source": source,
                 "title": cur_title or "",
                 "date": cur_date,
+                "lines": [cur_line, end_line],
                 "text": body,
             })
 
-    for ln in lines:
+    for ln_no, ln in enumerate(lines, 1):
         m = HEADING.match(ln)
         if m:
-            flush()
+            flush(ln_no - 1)
             buf = []
             cur_title = m.group(2).strip()
             cur_date = guess_date(cur_title)
+            cur_line = ln_no
             continue
         buf.append(ln)
-    flush()
+    flush(len(lines))
     return sections
 
 
@@ -79,13 +82,26 @@ def guess_date(s):
         g = m.groups()
         try:
             if i == 0:
-                return "%04d-%02d-%02d" % (int(g[0]), int(g[1]), int(g[2]))
+                d = datetime.date(int(g[0]), int(g[1]), int(g[2]))
+                return d.strftime("%Y-%m-%d")
             if i == 1:
-                return "%04d-%02d" % (int(g[0]), int(g[1]))
-            return "%02d-%02d" % (int(g[1]), int(g[2]))
+                d = datetime.date(int(g[0]), int(g[1]), 1)
+                return d.strftime("%Y-%m")
+            month, day = int(g[1]), int(g[2])
+            if 1 <= month <= 12 and 1 <= day <= 31:
+                return "%02d-%02d" % (month, day)  # 年份不可知，不臆造
         except Exception:
             continue
     return ""
+
+
+def stable_id(s):
+    """内容指纹：同一段永远同一个 id，与文件顺序无关。"""
+    h = hashlib.sha256()
+    h.update(("source:%s\n" % s.get("source", "")).encode("utf-8"))
+    h.update(("title:%s\n" % s.get("title", "")).encode("utf-8"))
+    h.update(s.get("text", "").encode("utf-8"))
+    return h.hexdigest()[:16]
 
 
 # ---------- 向量 ----------
@@ -126,13 +142,19 @@ def cosine(a, b):
     return sum(x * b.get(t, 0.0) for t, x in a.items())
 
 
-def neighbors(vecs, k):
+def neighbors(vecs, k, sections=None):
     n = len(vecs)
     out = []
     for i in range(n):
         sims = [(cosine(vecs[i], vecs[j]), j) for j in range(n) if j != i]
         sims.sort(reverse=True)
-        out.append([{"i": j, "sim": round(s, 4)} for s, j in sims[:k]])
+        row = []
+        for s, j in sims[:k]:
+            item = {"i": j, "sim": round(s, 4)}
+            if sections is not None:
+                item["id"] = sections[j]["id"]
+            row.append(item)
+        out.append(row)
     return out
 
 
@@ -161,7 +183,13 @@ def main():
     ap.add_argument("--repeats", type=int, default=1000)
     ap.add_argument("--out", default="")
     ap.add_argument("--min-chars", type=int, default=30, help="短于此长度的段丢弃")
+    ap.add_argument("--omit-text", action="store_true",
+                    help="邻接表里不存原文（默认存，判定层要靠它核对证据）")
     a = ap.parse_args()
+    if a.top_k < 1:
+        ap.error("--top-k 必须 >= 1")
+    if a.repeats < 1:
+        ap.error("--repeats 必须 >= 1")
 
     files = []
     if os.path.isdir(a.path):
@@ -187,10 +215,11 @@ def main():
         return 1
 
     for i, s in enumerate(sections, 1):
-        s["id"] = "%03d" % i
+        # 稳定 id：内容一变才变，文件顺序/新增段落都不会让旧 id 位移
+        s["id"] = stable_id(s)
 
     vecs, idf, df = build_vectors(sections)
-    nbrs = neighbors(vecs, a.top_k)
+    nbrs = neighbors(vecs, a.top_k, sections)
 
     # 相邻（这里指「邻接表第一名」）与随机对照
     first = [n[0]["sim"] for n in nbrs if n]
@@ -237,9 +266,16 @@ def main():
                   "random_mean": round(rm, 4), "random_std": round(rs, 4), "z": round(z, 2)},
         "thresholds": {"reject": suggest_reject, "weak": suggest_rel},
         "sections": [
-            {"id": s["id"], "date": s["date"], "title": s["title"],
-             "chars": len(s["text"]), "source": s["source"],
-             "neighbors": nbrs[i]}
+            {
+                "id": s["id"],
+                "date": s["date"],
+                "title": s["title"],
+                "chars": len(s["text"]),
+                "source": s["source"],
+                "lines": s["lines"],
+                **({} if a.omit_text else {"text": s["text"]}),
+                "neighbors": nbrs[i],
+            }
             for i, s in enumerate(sections)
         ],
     }
