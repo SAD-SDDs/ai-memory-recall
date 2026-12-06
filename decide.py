@@ -36,6 +36,7 @@ RE_DATE = re.compile(r"(20\d{2})[-/.年](\d{1,2})[-/.月](\d{1,2})日?")
 RE_DATE_MD = re.compile(r"(?<!\d)(\d{1,2})月(\d{1,2})日")
 RE_NUM = re.compile(r"(?<![\d.])\d+(?![\d.])")
 RE_ASCII = re.compile(r"[A-Za-z][A-Za-z0-9_\-]{1,}")
+RE_CNNUM = re.compile(r"[一二三四五六七八九十两]+万?")
 
 NEG_WORDS = ("没有", "没", "从未", "从来没有", "不曾", "未", "不是", "并非", "不", "别", "无")
 # 问句里常见、但不带语义的碎片，避免把「有没有」当成否定证据
@@ -54,7 +55,7 @@ OTHER_SUBJECT = ("他", "她", "他们", "她们", "别人", "同事", "朋友",
 
 def attrs(text):
     """抽出机器可比的属性：版本号 / 日期 / 数字 / 英文标识符。"""
-    out = {"version": [], "date": [], "num": [], "ascii": []}
+    out = {"version": [], "date": [], "num": [], "ascii": [], "cnnum": []}
     for m in RE_VERSION.finditer(text):
         out["version"].append(m.group(0))
     for m in RE_DATE.finditer(text):
@@ -66,6 +67,8 @@ def attrs(text):
         out["num"].append(m.group(0))
     for m in RE_ASCII.finditer(text):
         out["ascii"].append(m.group(0).lower())
+    for m in RE_CNNUM.finditer(text):
+        out["cnnum"].append(m.group(0))
     return out
 
 
@@ -97,7 +100,7 @@ def unit_vec(tokens_list):
 def value_mismatch(q_attrs, sent):
     """问句里给了具体值，证据句里有同类值但不相等 → 冲突。"""
     a = attrs(sent)
-    for kind in ("version", "date", "num"):
+    for kind in ("version", "date", "num", "cnnum"):
         qv = q_attrs[kind]
         if not qv:
             continue
@@ -170,7 +173,7 @@ def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12):
     for idx, (sim, s, text, s_terms) in enumerate(cands):
         # 问句带具体值（日期/版本/数字）时，优先选「值对得上」的那一句，
         # 否则同一段里别的句子会把正常事实误判成冲突
-        want_attr = any(q_attrs[k] for k in ("version", "date", "num"))
+        want_attr = any(q_attrs[k] for k in ("version", "date", "num", "cnnum"))
         best = (-1.0, 0, text[:200])
         for sent in sentences(text):
             st, _ = unit_vec(tokens(sent))
@@ -197,7 +200,7 @@ def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12):
         mm = value_mismatch(q_attrs, sec_blob)
         attr_hit = any(
             q_attrs[k] and (set(q_attrs[k]) & set(a_sent[k]))
-            for k in ("version", "date", "num")
+            for k in ("version", "date", "num", "cnnum")
         )
         # 相似度太低时，多数「相反」只是字面巧合；
         # 但「具体值原样命中」或「同类值不同」都是硬信号，不该被相似度门槛挡掉
@@ -288,7 +291,7 @@ def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12):
 
 # ---------- 命题级：拆 claim、四态聚合 ----------
 
-OPEN_PAT = ("为什么", "为啥", "怎么看", "怎么想", "什么感觉", "意味", "评价", "讲讲", "说说", "描述")
+OPEN_PAT = ("为什么", "为啥", "怎么看", "怎么想", "什么感觉", "意味", "评价", "讲讲", "说说", "描述", "你觉得", "觉得", "认为", "怪谁")
 CLAIM_SEP = re.compile(r"[，,；;]|并且|而且|同时|另外")
 
 
