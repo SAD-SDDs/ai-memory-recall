@@ -162,7 +162,11 @@ def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12):
         # 标题里常有时日与主题（"# 2026-03-05 搬家"），向量要把它算进去
         full = (s.get("title", "") + "。\n" + body).strip()
         sv, s_terms = unit_vec(tokens(full))
-        scored.append((C.cosine(qv, sv), s, body, s_terms))
+        base = C.cosine(qv, sv)
+        # 标题常常就是主题词（"音色""工具""住哪"），问句短时给它加权
+        title_chars = content_chars(s.get("title", ""))
+        bonus = min(0.25, 0.05 * len(q_chars & title_chars))
+        scored.append((base + bonus, s, body, s_terms))
     scored.sort(key=lambda x: -x[0])
     # 短问句的余弦天然偏低，不能拿「段间最近邻中位数」当检索门槛。
     # 取前 N 段进判定，由证据规则（属性齐 + 内容重叠）决定它们算不算证据。
