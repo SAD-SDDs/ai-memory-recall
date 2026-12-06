@@ -119,6 +119,23 @@ def content_chars(text):
     return set(ch for ch in text if "\u4e00" <= ch <= "\u9fff" and ch not in FUNC_CHARS)
 
 
+def negation_near(sent, terms, window=6):
+    """否定词是否紧贴在「与问句重叠的词」旁边。
+
+    句子里随便一个「不」不算反证——必须贴在同一个说法上（「没买」「没去过」）。
+    """
+    for term in terms:
+        if not term:
+            continue
+        for m in re.finditer(re.escape(term), sent):
+            lo = max(0, m.start() - window)
+            hi = min(len(sent), m.end() + window)
+            piece = sent[lo:hi]
+            if any(w in piece for w in NEG_WORDS):
+                return True
+    return False
+
+
 def judge(question, sections, threshold, top_n=8, min_sim=0.12):
     q_tokens = tokens(question)
     qv, q_terms = unit_vec(q_tokens)
@@ -144,21 +161,36 @@ def judge(question, sections, threshold, top_n=8, min_sim=0.12):
     # 取前 N 段进判定，由证据规则（属性齐 + 内容重叠）决定它们算不算证据。
     cands = scored[: max(1, top_n)]
 
+    best_sim = cands[0][0] if cands else 0.0
     supports, conflicts = [], []
-    for sim, s, text, s_terms in cands:
-        best = (0.0, text[:200])
+    for idx, (sim, s, text, s_terms) in enumerate(cands):
+        # 问句带具体值（日期/版本/数字）时，优先选「值对得上」的那一句，
+        # 否则同一段里别的句子会把正常事实误判成冲突
+        want_attr = any(q_attrs[k] for k in ("version", "date", "num"))
+        best = (-1.0, 0, text[:200])
         for sent in sentences(text):
             st, _ = unit_vec(tokens(sent))
             k = C.cosine(qv, st)
-            if k > best[0]:
-                best = (k, sent)
-        sent = best[1]
+            hits = 0
+            if want_attr:
+                a_here = attrs(s.get("title", "") + "。" + sent)
+                hits = sum(
+                    1 for kind in ("version", "date", "num")
+                    if q_attrs[kind] and (set(q_attrs[kind]) & set(a_here[kind]))
+                )
+            score = (hits, k)
+            if score > (best[1], best[0]):
+                best = (k, hits, sent)
+        sent = best[2]
 
         shared_content = q_content & content_terms(s_terms)
         shared_chars = q_chars & content_chars(sent)
         # 日期/版本常写在标题里（"# 2026-03-05 搬家"），核对属性时把标题接上
         a_sent = attrs(s.get("title", "") + "。" + sent)
-        mm = value_mismatch(q_attrs, s.get("title", "") + "。" + sent)
+        # 值是否存在，按「整段」判断：同一段里别处的句子也能证明这个值
+        sec_blob = s.get("title", "") + "。" + text
+        sec_attrs = attrs(sec_blob)
+        mm = value_mismatch(q_attrs, sec_blob)
         attr_hit = any(
             q_attrs[k] and (set(q_attrs[k]) & set(a_sent[k]))
             for k in ("version", "date", "num")
@@ -174,10 +206,10 @@ def judge(question, sections, threshold, top_n=8, min_sim=0.12):
         reasons = []
         sent_sim = best[0]
         strong = bool(shared_content) and (sent_sim >= 0.12 or attr_hit)
-        if q_first_person and shared_content and any(w in sent for w in OTHER_SUBJECT) and not any(w in sent for w in FIRST_PERSON):
+        if q_first_person and shared_content and not want_attr and any(w in sent for w in OTHER_SUBJECT) and not any(w in sent for w in FIRST_PERSON):
             reasons.append("主体不符（问的是我，原文讲的是别人）")
-        if has_negation(sent) != q_neg and strong and not is_wh:
-            reasons.append("否定极性与问句相反")
+        if negation_near(sent, list(shared_content) + list(shared_chars)) != q_neg and strong and not is_wh and not want_attr:
+            reasons.append("否定极性相反（否定词紧贴同一说法）")
         if mm and (shared_content or attr_hit):
             kind, qv_list, sv_list = mm
             reasons.append("值不符（%s）：问句 %s / 原文 %s" % (kind, qv_list, sv_list))
@@ -190,14 +222,15 @@ def judge(question, sections, threshold, top_n=8, min_sim=0.12):
             "overlap": len(shared_content) + len(shared_chars),
             "quote": sent,
         }
-        if reasons:
+        # 只有相关度相当的段落才能否决；差得远的只当噪声
+        if reasons and (idx <= 1 and sim >= max(min_sim, best_sim * 0.95) or (mm and shared_content and idx == 0)):
             item["why"] = "；".join(reasons)
             conflicts.append(item)
             continue
 
         missing = [
             kind for kind in ("version", "date", "num")
-            if q_attrs[kind] and not (set(q_attrs[kind]) & set(a_sent[kind]))
+            if q_attrs[kind] and not (set(q_attrs[kind]) & set(sec_attrs[kind]))
         ]
         if not missing and (shared_content or shared_chars or not q_content):
             item["why"] = "属性齐、内容重叠（词 %d / 字 %d）" % (len(shared_content), len(shared_chars))
