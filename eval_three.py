@@ -87,8 +87,43 @@ def _chunks(question):
     return [q[i:i + 2] for i in range(len(q) - 1)]
 
 
-_UNIT_RE = re.compile(r"(\d+)\s*(CM|cm|厘米|米|m|mm|毫米|G|GB|GB|个|格|条|页|元|块)")
-_QUANT_RE = re.compile(r"(只有|仅仅|就|才|一共|总共)\s*\S{0,6}?(\d+)")
+_UNIT_RE = re.compile(r"(\d+|[一二三四五六七八九十]+)\s*(CM|cm|厘米|米|m|mm|毫米|G|GB|个|格|条|页|元|块)")
+_QUANT_RE = re.compile(r"(只有|仅仅|就|才|一共|总共)\s*\S{0,6}?(\d+|[一二三四五六七八九十]+)")
+
+
+_STOP = ("的", "了", "吗", "呢", "吧", "啊", "我", "你", "他", "她", "它", "是", "有", "没", "不",
+         "在", "和", "跟", "对", "个", "这", "那", "什么", "怎么", "哪", "几", "多少", "现在", "一下")
+
+
+_QUANT_CHARS = "一二三四五六七八九十几只个条格次张页块元个"
+
+
+def subject_nouns(question, min_len=2):
+    """从问句里取「主体名词」候选：去掉虚词疑问词后的 2 字窗口，且不含数量词。
+
+    为什么要剔数量词：问「我养了一只猫对吧」，窗口会得到「一只」「只猫」，
+    而语料里「一只白杯子」就能命中——量词不是主体，留着等于没挡。
+    """
+    q = question
+    for s in _STOP:
+        q = q.replace(s, " ")
+    out = []
+    for part in q.split():
+        if len(part) < min_len:
+            continue
+        for i in range(len(part) - min_len + 1):
+            cand = part[i:i + min_len]
+            if any(ch in _QUANT_CHARS for ch in cand):
+                continue
+            out.append(cand)
+    return sorted(set(out), key=len, reverse=True)
+
+
+def subject_ok(question, item):
+    """证据片段里有没有提到问句的主体。"""
+    text = (item.get("quote") or "") + " " + (item.get("source") or "")
+    nouns = subject_nouns(question)
+    return any(n in text for n in nouns)
 
 
 def unit_or_quantity_conflict(q, out):
@@ -120,7 +155,22 @@ def postfilter(out, q, topic, preds):
     唯一冲突片段来自 `通道与设备.md`「开关 on 后负例 10/10 全拦……」，
     它只是含有「漫画」二字和一堆否定词，与问句主体/谓词都不对齐。
     """
-    sup = out.get("support", []) or []
+    sup = [it for it in (out.get("support", []) or []) if subject_ok(q, it)]
+    con0 = out.get("conflict") or []
+    con = [it for it in con0 if subject_ok(q, it)]
+    if len(sup) != len(out.get("support", []) or []) or len(con) != len(con0):
+        out = dict(out)
+        out["support"] = sup
+        out["conflict"] = con
+        if con:
+            out["verdict"] = "CONFLICT"
+        elif any(content_hit(q, it, topic, preds) for it in sup):
+            out["verdict"] = "SUPPORT"
+        elif sup:
+            out["verdict"] = "PARTIAL"
+        else:
+            out["verdict"] = "INSUFFICIENT"
+        return out
     if unit_or_quantity_conflict(q, out):
         out = dict(out)
         out["verdict"] = "CONFLICT"
