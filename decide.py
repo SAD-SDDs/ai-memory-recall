@@ -143,7 +143,7 @@ def negation_near(sent, terms, window=6):
     return False
 
 
-def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12):
+def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12, title_bonus=True):
     q_tokens = tokens(question)
     qv, q_terms = unit_vec(q_tokens)
     q_attrs = attrs(question)
@@ -170,7 +170,7 @@ def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12):
         base = C.cosine(qv, sv)
         # 标题常常就是主题词（"音色""工具""住哪"），问句短时给它加权
         title_chars = content_chars(s.get("title", ""))
-        bonus = min(0.25, 0.05 * len(q_chars & title_chars))
+        bonus = min(0.25, 0.05 * len(q_chars & title_chars)) if title_bonus else 0.0
         scored.append((base + bonus, s, body, s_terms))
     scored.sort(key=lambda x: -x[0])
     # 短问句的余弦天然偏低，不能拿「段间最近邻中位数」当检索门槛。
@@ -321,7 +321,7 @@ def split_claims(q):
     return parts if 1 < len(parts) <= 3 else [q.strip(" ？?。")]
 
 
-def judge(question, sections, threshold, top_n=8, min_sim=0.12):
+def judge(question, sections, threshold, top_n=8, min_sim=0.12, title_bonus=True):
     if is_open_question(question):
         return {
             "verdict": "OUT_OF_SCOPE",
@@ -334,7 +334,7 @@ def judge(question, sections, threshold, top_n=8, min_sim=0.12):
         }
 
     claims = split_claims(question)
-    results = [_judge_single(c, sections, threshold, top_n, min_sim) for c in claims]
+    results = [_judge_single(c, sections, threshold, top_n, min_sim, title_bonus) for c in claims]
 
     def gather(key):
         out = []
