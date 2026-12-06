@@ -127,6 +127,8 @@ def judge(question, sections, threshold, top_n=8, min_sim=0.12):
     q_content = content_terms(q_terms)
     q_chars = content_chars(question)
     q_first_person = any(w in question for w in FIRST_PERSON)
+    # 开放式问句（什么/哪/怎么…）不构成「是不是」命题，否定极性对不上不算反证
+    is_wh = any(w in question for w in ("什么", "哪", "怎么", "为什么", "多少", "谁", "如何"))
 
     scored = []
     for s in sections:
@@ -174,7 +176,7 @@ def judge(question, sections, threshold, top_n=8, min_sim=0.12):
         strong = bool(shared_content) and (sent_sim >= 0.12 or attr_hit)
         if q_first_person and shared_content and any(w in sent for w in OTHER_SUBJECT) and not any(w in sent for w in FIRST_PERSON):
             reasons.append("主体不符（问的是我，原文讲的是别人）")
-        if has_negation(sent) != q_neg and strong:
+        if has_negation(sent) != q_neg and strong and not is_wh:
             reasons.append("否定极性与问句相反")
         if mm and (shared_content or attr_hit):
             kind, qv_list, sv_list = mm
