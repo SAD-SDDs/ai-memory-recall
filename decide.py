@@ -43,7 +43,7 @@ NEG_WORDS = ("没有", "没", "从未", "从来没有", "不曾", "未", "不是
 QUESTION_NEG = ("有没有", "是不是", "能不能", "要不要", "会不会", "可不可以", "是否")
 
 # 只由这些字组成的二元组不带内容，不参与「内容重叠」判断
-FUNC_CHARS = set("的 了 是 在 我 你 他 她 它 们 和 与 及 或 有 没 吗 呢 吧 啊 就 都 也 很 太 这 那 个 什 么 怎 为 哪 多 少 请 问 一 下 可 以 会 能 要 过 去 来 说".split())
+FUNC_CHARS = set("的 了 是 在 我 你 他 她 它 们 和 与 及 或 有 没 吗 呢 吧 啊 就 都 也 很 太 这 那 个 什 么 怎 为 哪 多 少 请 问 一 下 可 以 会 能 要 过 去 来 说 被".split())
 
 FIRST_PERSON = ("我", "我们", "咱", "咱们")
 # 指称：只有问句真正在问「是不是同一辆/原车」时，原文只说「一辆同型号」才算证据不足。
@@ -148,8 +148,13 @@ def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12):
     qv, q_terms = unit_vec(q_tokens)
     q_attrs = attrs(question)
     q_neg = has_negation(question)
-    q_content = content_terms(q_terms)
-    q_chars = content_chars(question)
+    # 疑问框架（有没有/是不是…）只是问句语气，不是内容。
+    # 剥掉它再算内容词，否则「有没有被…」会跟任何「有没有被…」的句子撞车。
+    q_plain = question
+    for f in QUESTION_NEG:
+        q_plain = q_plain.replace(f, "")
+    q_content = content_terms(tokens(q_plain))
+    q_chars = content_chars(q_plain)
     q_first_person = any(w in question for w in FIRST_PERSON)
     # 开放式问句（什么/哪/怎么…）不构成「是不是」命题，否定极性对不上不算反证
     is_wh = any(w in question for w in ("什么", "哪", "怎么", "为什么", "多少", "谁", "如何"))
@@ -194,7 +199,10 @@ def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12):
                 best = (k, hits, sent)
         sent = best[2]
 
-        shared_content = q_content & content_terms(s_terms)
+        # 证据词只按「被引用的那一句」算，不把标题/同段别的句子混进来。
+        # 标题只负责检索排名；它跟问句撞词，不能让一句无关正文变成“证据”。
+        sent_terms = tokens(sent)
+        shared_content = q_content & content_terms(sent_terms)
         shared_chars = q_chars & content_chars(sent)
         # 日期/版本常写在标题里（"# 2026-03-05 搬家"），核对属性时把标题接上
         a_sent = attrs(s.get("title", "") + "。" + sent)
@@ -232,7 +240,7 @@ def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12):
             reasons.append("主体不符（问的是我，原文讲的是别人）")
         if negation_near(sent, list(shared_content) + list(shared_chars)) != q_neg and strong and not is_wh and not want_attr:
             reasons.append("否定极性相反（否定词紧贴同一说法）")
-        if mm and (shared_content or attr_hit):
+        if mm and (shared_content or shared_chars or attr_hit):
             kind, qv_list, sv_list = mm
             reasons.append("值不符（%s）：问句 %s / 原文 %s" % (kind, qv_list, sv_list))
 
@@ -249,7 +257,7 @@ def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12):
             "verified": off >= 0 and text[off:off + len(sent)] == sent,
         }
         # 只有相关度相当的段落才能否决；差得远的只当噪声
-        if reasons and (idx <= 1 and sim >= max(min_sim, best_sim * 0.95) or (mm and shared_content and idx == 0)):
+        if reasons and (idx <= 1 and sim >= max(min_sim, best_sim * 0.95) or (mm and idx == 0)):
             item["why"] = "；".join(reasons)
             conflicts.append(item)
             continue
