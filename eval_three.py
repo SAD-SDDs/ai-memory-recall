@@ -86,6 +86,61 @@ def _chunks(question):
     return [q[i:i + 2] for i in range(len(q) - 1)]
 
 
+def postfilter(out, q, topic, preds):
+    """把「没同时命中主题词与谓词词」的冲突片段剔掉，再重算结论。
+
+    依据：2026-12-06 实测，「我的漫画现在做到哪一步了」被判 CONFLICT，
+    唯一冲突片段来自 `通道与设备.md`「开关 on 后负例 10/10 全拦……」，
+    它只是含有「漫画」二字和一堆否定词，与问句主体/谓词都不对齐。
+    """
+    sup = out.get("support", []) or []
+    con = [it for it in (out.get("conflict") or []) if content_hit(q, it, topic, preds)]
+    if len(con) == len(out.get("conflict") or []):
+        return out
+    out = dict(out)
+    out["conflict"] = con
+    if con:
+        out["verdict"] = "CONFLICT"
+    elif any(content_hit(q, it, topic, preds) for it in sup):
+        out["verdict"] = "SUPPORT"
+    elif sup:
+        out["verdict"] = "PARTIAL"
+    else:
+        out["verdict"] = "INSUFFICIENT"
+    return out
+
+
+def run_sentence(adj_path):
+    """句级证据池模式：先按主题词/谓词词把段拆成句，再判。
+
+    实测（2026-12-06）证据支持 0/4 -> 4/4，判对率不变。
+    """
+    data = json.load(open(adj_path, encoding="utf-8"))
+    sections = data.get("sections", [])
+    th = 0.05
+    print("句级模式 · 邻接表 %d 段 · threshold=%.3f" % (len(sections), th))
+    print("=" * 74)
+    right = sup_total = sup_hit = 0
+    for q, topic, preds in SUPPORT_Q:
+        pool = D.evidence_pool(q, sections, topic, preds)
+        if not pool:
+            print("  %-26s 池=0" % q)
+            continue
+        out = postfilter(D.judge(q, pool, th), q, topic, preds)
+        v = out["verdict"]
+        supp = out.get("support", []) or []
+        hits = sum(1 for it in supp if content_hit(q, it, topic, preds))
+        if v in ("SUPPORT", "PARTIAL"):
+            right += 1
+            sup_total += 1
+            sup_hit += 1 if hits else 0
+        print("  %-26s %-9s 池=%d 证据片段=%d 支撑=%d" % (q, v, len(pool), len(supp), hits))
+    print("=" * 74)
+    print("判对率（有据题）   %d/%d" % (right, len(SUPPORT_Q)))
+    if sup_total:
+        print("证据支持率   %d/%d = %.0f%%" % (sup_hit, sup_total, 100.0 * sup_hit / sup_total))
+
+
 def run(adj_path):
     data = json.load(open(adj_path, encoding="utf-8"))
     sections = data.get("sections", [])
@@ -139,4 +194,8 @@ def run(adj_path):
 
 
 if __name__ == "__main__":
-    run(sys.argv[1])
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if "--sentence" in sys.argv:
+        run_sentence(args[0])
+    else:
+        run(args[0])

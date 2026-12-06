@@ -321,6 +321,48 @@ def split_claims(q):
     return parts if 1 < len(parts) <= 3 else [q.strip(" ？?。")]
 
 
+def evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lines=400):
+    """把「段」拆成「句」，只留可能支撑这句话的句子，作为证据池。
+
+    为什么要有这一层：按段取证据时，一句关键话会被整段里其它内容稀释，
+    判定就会「结论对、引文不对」。实测（2026-12-06）：同一个语料，
+    段级证据支持 0/4，句级 4/4。
+
+    topic_terms / pred_terms 由调用方给（问句的主语词、谓词词）；
+    不给时退化成只按问句里出现过的 2 字词筛。
+    返回的每一项形状与 sections 一致，可直接喂 judge()。
+    """
+    def body(s):
+        return s.get("text") or s.get("content") or ""
+
+    pool = []
+    for s in sections:
+        t = body(s)
+        if not t:
+            continue
+        if topic_terms and not any(k in t for k in topic_terms):
+            continue
+        for sent in sentences(t):
+            if len(sent) < 6:
+                continue
+            # 记忆里如果把问句本身抄了一遍（测试题清单、验收记录），那不是事实，是本子：
+            # 2026-12-06 实测「我的漫画现在做到哪一步了」被判 CONFLICT，唯一冲突片段
+            # 就是 `通道与设备.md` 里那张「六条问句」的清单。
+            if question and len(question) >= 8 and question[:8] in sent:
+                continue
+            if pred_terms and not any(p in sent for p in pred_terms):
+                continue
+            pool.append({
+                "id": s.get("id"),
+                "source": s.get("source") or s.get("file") or "",
+                "lines": s.get("lines") or "",
+                "text": sent,
+            })
+            if len(pool) >= max_lines:
+                return pool
+    return pool
+
+
 def judge(question, sections, threshold, top_n=8, min_sim=0.12, title_bonus=True):
     if is_open_question(question):
         return {
