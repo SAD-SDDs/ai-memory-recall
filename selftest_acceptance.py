@@ -15,7 +15,10 @@ ACC = os.path.join(HERE, "验收")
 
 
 def run_claims(case_dir, has_corpus=True):
-    qs = json.load(open(os.path.join(ACC, case_dir, "claims.json"), encoding="utf-8"))
+    jp = os.path.join(ACC, case_dir, "claims.json")
+    if not os.path.exists(jp):
+        jp = os.path.join(ACC, case_dir + ".json")
+    qs = json.load(open(jp, encoding="utf-8"))
     if has_corpus:
         txt = open(os.path.join(ACC, case_dir, "语录.md"), encoding="utf-8").read()
         secs = C.split_sections(txt, "语录.md")
