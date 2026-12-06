@@ -321,6 +321,26 @@ def split_claims(q):
     return parts if 1 < len(parts) <= 3 else [q.strip(" ？?。")]
 
 
+def question_core(question, drop=("我的", "我们的", "现在", "目前", "一下", "了吗", "了", "吗", "呢", "的", "？", "?", "，", ",", " ")):
+    """去掉虚词后的问句核心串：用来识别「记忆里把问句抄了一遍」的记录。
+
+    为什么不用问句前 N 字：问句是「我的漫画现在做到哪一步了」，
+    记忆里写的是「漫画做到哪」——中间差了「现在」，前 8 字对不上。
+    """
+    q = question
+    for d in drop:
+        q = q.replace(d, "")
+    return q
+
+
+def echoes_question(sent, question, win=4):
+    """句子里是否含着问句的核心串（连续 win 字），是则它不是证据，是对问句的引用。"""
+    core = question_core(question)
+    if len(core) < win:
+        return False
+    return any(core[i:i + win] in sent for i in range(len(core) - win + 1))
+
+
 def evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lines=400):
     """把「段」拆成「句」，只留可能支撑这句话的句子，作为证据池。
 
@@ -348,7 +368,7 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lin
             # 记忆里如果把问句本身抄了一遍（测试题清单、验收记录），那不是事实，是本子：
             # 2026-12-06 实测「我的漫画现在做到哪一步了」被判 CONFLICT，唯一冲突片段
             # 就是 `通道与设备.md` 里那张「六条问句」的清单。
-            if question and len(question) >= 8 and question[:8] in sent:
+            if question and echoes_question(sent, question):
                 continue
             if pred_terms and not any(p in sent for p in pred_terms):
                 continue

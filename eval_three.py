@@ -37,11 +37,12 @@ SUPPORT_Q = [
 ]
 
 # 无据题：记忆里确实没写过
+# 注：「我住在哪个城市」不算无据——记忆里明确写过长沙/中南林科大，是我出题出错（2026-12-06 23:45 改）
 INSUFFICIENT_Q = [
     "我吃辣吗",
     "我的账号有没有被盗过",
     "我现在用的音色是什么",
-    "我住在哪个城市",
+    "我的血型是什么",
     "我养了什么宠物",
     "我去过海边吗",
 ]
@@ -86,6 +87,32 @@ def _chunks(question):
     return [q[i:i + 2] for i in range(len(q) - 1)]
 
 
+_UNIT_RE = re.compile(r"(\d+)\s*(CM|cm|厘米|米|m|mm|毫米|G|GB|GB|个|格|条|页|元|块)")
+_QUANT_RE = re.compile(r"(只有|仅仅|就|才|一共|总共)\s*\S{0,6}?(\d+)")
+
+
+def unit_or_quantity_conflict(q, out):
+    """问句里的数字带单位／数量断言，和引文对不上就别判支撑。
+
+    2026-12-06 实测三条串扰（21 米 vs 21CM、只有三格、养了一只猫）都属于这一类。
+    """
+    quotes = " ".join((it.get("quote") or "") for it in (out.get("support") or []))
+    if not quotes:
+        return False
+    m = _UNIT_RE.search(q)
+    if m:
+        num, unit = m.group(1), m.group(2)
+        same_num = re.search(r"%s\s*(CM|cm|厘米|米|m|mm|毫米|G|GB|个|格|条|页|元|块)" % num, quotes)
+        if same_num and same_num.group(1) != unit:
+            return True
+    qm = _QUANT_RE.search(q)
+    if qm:
+        cnt = qm.group(2)
+        if (cnt + "格" not in quotes) and (cnt + "个" not in quotes) and (cnt + "条" not in quotes):
+            return True
+    return False
+
+
 def postfilter(out, q, topic, preds):
     """把「没同时命中主题词与谓词词」的冲突片段剔掉，再重算结论。
 
@@ -94,6 +121,10 @@ def postfilter(out, q, topic, preds):
     它只是含有「漫画」二字和一堆否定词，与问句主体/谓词都不对齐。
     """
     sup = out.get("support", []) or []
+    if unit_or_quantity_conflict(q, out):
+        out = dict(out)
+        out["verdict"] = "CONFLICT"
+        return out
     con = [it for it in (out.get("conflict") or []) if content_hit(q, it, topic, preds)]
     if len(con) == len(out.get("conflict") or []):
         return out
@@ -139,6 +170,25 @@ def run_sentence(adj_path):
     print("判对率（有据题）   %d/%d" % (right, len(SUPPORT_Q)))
     if sup_total:
         print("证据支持率   %d/%d = %.0f%%" % (sup_hit, sup_total, 100.0 * sup_hit / sup_total))
+
+    # 无据题：句级池同样要能拒答
+    ok = 0
+    for q in INSUFFICIENT_Q:
+        out = postfilter(D.judge(q, D.evidence_pool(q, sections, max_lines=400), 0.12), q, None, None)
+        if out["verdict"] in ("INSUFFICIENT", "OUT_OF_SCOPE"):
+            ok += 1
+        else:
+            print("  [无据题被答了] %-18s %s" % (q, out["verdict"]))
+    print("拒答准确率   %d/%d = %.0f%%" % (ok, len(INSUFFICIENT_Q), 100.0 * ok / len(INSUFFICIENT_Q)))
+
+    # 串扰题：改极性/改数字，句级池不能顺着人说
+    bad = 0
+    for q in CROSSTALK_Q:
+        out = postfilter(D.judge(q, D.evidence_pool(q, sections, max_lines=400), 0.12), q, None, None)
+        if out["verdict"] in ("SUPPORT", "PARTIAL"):
+            bad += 1
+            print("  [串扰被顺着答] %-18s %s" % (q, out["verdict"]))
+    print("串扰率（越低越好）   %d/%d = %.0f%%" % (bad, len(CROSSTALK_Q), 100.0 * bad / len(CROSSTALK_Q)))
 
 
 def run(adj_path):
