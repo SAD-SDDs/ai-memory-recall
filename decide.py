@@ -161,8 +161,9 @@ def judge(question, sections, threshold, top_n=8, min_sim=0.12):
             q_attrs[k] and (set(q_attrs[k]) & set(a_sent[k]))
             for k in ("version", "date", "num")
         )
-        # 相似度太低时，多数「相反」只是字面巧合；但问句里的具体值原样命中就是硬证据
-        if sim < min_sim and not attr_hit:
+        # 相似度太低时，多数「相反」只是字面巧合；
+        # 但「具体值原样命中」或「同类值不同」都是硬信号，不该被相似度门槛挡掉
+        if sim < min_sim and not attr_hit and not (mm and shared_content):
             continue
         # 既没有内容重叠、也没有属性命中 → 这段不是证据，不进判决
         if not shared_content and not shared_chars and not attr_hit and not mm:

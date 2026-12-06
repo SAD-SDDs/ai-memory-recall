@@ -106,16 +106,26 @@ def stable_id(s):
 
 # ---------- 向量 ----------
 
-CJK = re.compile(r"[\u4e00-\u9fff]")
-WORD = re.compile(r"[A-Za-z0-9_]{2,}")
+# 连续汉字区间；标点、空格、英文、数字都是边界，不允许跨边界拼二元组
+CJK_RUN = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+")
+# 英文标识符、版本号（9.9.33-52230）、纯数字
+TOKEN_LATIN = re.compile(
+    r"[A-Za-z][A-Za-z0-9_]*"
+    r"|[0-9]+(?:[._-][0-9A-Za-z]+)+"
+    r"|[0-9]+"
+)
 
 
 def toks(text):
-    """汉字二元组 + 英文/数字整词。"""
+    """汉字二元组（只在连续汉字段内）+ 英文/数字/版本号整词。"""
     out = []
-    cjk = CJK.findall(text)
-    out.extend("".join(p) for p in zip(cjk, cjk[1:]))
-    out.extend(w.lower() for w in WORD.findall(text))
+    for m in CJK_RUN.finditer(text):
+        run = m.group()
+        if len(run) == 1:
+            out.append(run)
+        else:
+            out.extend(run[i:i + 2] for i in range(len(run) - 1))
+    out.extend(t.lower() for t in TOKEN_LATIN.findall(text))
     return out
 
 
