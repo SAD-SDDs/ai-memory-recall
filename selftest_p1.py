@@ -29,7 +29,7 @@ CASES = [
 def main():
     bad = 0
     for q, want, why in CASES:
-        out = judge(q, SECTIONS, threshold=0.05, top_n=8, min_sim=0.0)
+        out = judge(q, SECTIONS, top_n=8, min_sim=0.0)
         got = out["verdict"]
         flag = "PASS" if got == want else "FAIL"
         if got != want:

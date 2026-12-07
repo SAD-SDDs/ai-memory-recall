@@ -23,7 +23,7 @@ def main():
 
     bad = 0
     for t in truth:
-        out = decide.judge(t["claim"], secs, 0.0)
+        out = decide.judge(t["claim"], secs)
         ok = "PASS" if out["verdict"] == t["expect"] else "FAIL"
         if out["verdict"] != t["expect"]:
             bad += 1

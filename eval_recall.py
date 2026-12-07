@@ -78,7 +78,7 @@ def main():
 
         if expect:
             n_verdict += 1
-            got = D.judge(q, sections, threshold=0.0)["verdict"]
+            got = D.judge(q, sections)["verdict"]
             if got == expect:
                 verdict_ok += 1
             else:

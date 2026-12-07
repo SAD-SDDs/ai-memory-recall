@@ -29,7 +29,7 @@ def run_claims(case_dir, has_corpus=True):
     bad = 0
     for t in qs:
         q = t.get("q") or t.get("claim")
-        out = decide.judge(q, secs, 0.0)
+        out = decide.judge(q, secs)
         if out["verdict"] != t["expect"]:
             bad += 1
             print("FAIL  %-30s 期望 %-12s 实得 %s" % (q[:28], t["expect"], out["verdict"]))

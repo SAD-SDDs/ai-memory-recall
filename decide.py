@@ -244,7 +244,7 @@ def correction_conflict(q_content, q_chars, corr):
     return "更正句：原文「%s → %s」，问句问的是更正前的旧说法" % (before, after)
 
 
-def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12, title_bonus=True):
+def _judge_single(question, sections, top_n=8, min_sim=0.12, title_bonus=True):
     q_tokens = tokens(question)
     qv, q_terms = unit_vec(q_tokens)
     q_attrs = attrs(question)
@@ -422,7 +422,6 @@ def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12, title_bo
     return {
         "verdict": verdict,
         "question": question,
-        "threshold": round(threshold, 4),
         "question_attrs": q_attrs,
         "question_negated": q_neg,
         "support": supports[:3],
@@ -527,7 +526,7 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lin
     return pool
 
 
-def judge(question, sections, threshold, top_n=8, min_sim=0.12, title_bonus=True):
+def judge(question, sections, top_n=8, min_sim=0.12, title_bonus=True):
     if is_open_question(question):
         return {
             "verdict": "OUT_OF_SCOPE",
@@ -540,7 +539,7 @@ def judge(question, sections, threshold, top_n=8, min_sim=0.12, title_bonus=True
         }
 
     claims = split_claims(question)
-    results = [_judge_single(c, sections, threshold, top_n, min_sim, title_bonus) for c in claims]
+    results = [_judge_single(c, sections, top_n, min_sim, title_bonus) for c in claims]
 
     def gather(key):
         out = []
@@ -578,8 +577,6 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("adj", help="calibrate.py 生成的 邻接表.json")
     ap.add_argument("question", help="要核对的问题")
-    ap.add_argument("--threshold", type=float, default=-1.0,
-                    help="候选下限，默认取邻接表 nn_median 的一半")
     ap.add_argument("--json", action="store_true", help="只输出 JSON")
     ap.add_argument("--candidates", type=int, default=8, help="进判定的候选段数（默认 8）")
     ap.add_argument("--min-sim", type=float, default=0.12,
@@ -596,12 +593,7 @@ def main():
         print("邻接表没有存原文，无法核对证据；重跑 calibrate.py（去掉 --omit-text）")
         return 1
 
-    threshold = a.threshold
-    if threshold < 0:
-        med = data.get("stats", {}).get("nn_median", 0.2)
-        threshold = max(0.05, med * 0.5)
-
-    out = judge(a.question, sections, threshold, max(1, a.candidates), a.min_sim)
+    out = judge(a.question, sections, max(1, a.candidates), a.min_sim)
     if a.json:
         print(json.dumps(out, ensure_ascii=False, indent=1))
         return 0
@@ -610,7 +602,7 @@ def main():
     print("=" * 50)
     print("问题    %s" % out["question"])
     print("结论    %s" % label)
-    print("候选下限 %.3f（来自邻接表中位数）" % threshold)
+    print("相似度下限 %.3f" % a.min_sim)
     shown = out["conflict"] or out["support"]
     for it in shown:
         print("-" * 50)

@@ -31,10 +31,7 @@ QUESTIONS = [
 def run(adj):
     data = json.load(open(adj, encoding="utf-8"))
     sections = data.get("sections", [])
-    med = data.get("stats", {}).get("nn_median", 0.2)
-    threshold = max(0.05, med * 0.5)
-
-    print("邻接表 %d 段，threshold=%.3f" % (len(sections), threshold))
+    print("邻接表 %d 段" % len(sections))
     print("=" * 78)
     hdr = "%-4s %-24s %-9s %-12s %-12s %s" % ("#", "问句", "gold", "标题加权开", "标题加权关", "对错")
     print(hdr)
@@ -43,8 +40,8 @@ def run(adj):
     acc_on = acc_off = 0
     rows = []
     for i, (q, gold) in enumerate(QUESTIONS, 1):
-        v_on = D.judge(q, sections, threshold, title_bonus=True)["verdict"]
-        v_off = D.judge(q, sections, threshold, title_bonus=False)["verdict"]
+        v_on = D.judge(q, sections, title_bonus=True)["verdict"]
+        v_off = D.judge(q, sections, title_bonus=False)["verdict"]
         ok_on = v_on == gold
         ok_off = v_off == gold
         acc_on += ok_on

@@ -46,7 +46,7 @@ def main():
 
     bad = 0
     for q, want in CASES:
-        got = judge(q, sections, threshold=0.05)["verdict"]
+        got = judge(q, sections)["verdict"]
         ok = "PASS" if got == want else "FAIL"
         if got != want:
             bad += 1

@@ -203,8 +203,7 @@ def run_sentence(adj_path):
     """
     data = json.load(open(adj_path, encoding="utf-8"))
     sections = data.get("sections", [])
-    th = 0.05
-    print("句级模式 · 邻接表 %d 段 · threshold=%.3f" % (len(sections), th))
+    print("句级模式 · 邻接表 %d 段" % len(sections))
     print("=" * 74)
     right = sup_total = sup_hit = 0
     for q, topic, preds in SUPPORT_Q:
@@ -212,7 +211,7 @@ def run_sentence(adj_path):
         if not pool:
             print("  %-26s 池=0" % q)
             continue
-        out = postfilter(D.judge(q, pool, th), q, topic, preds)
+        out = postfilter(D.judge(q, pool), q, topic, preds)
         v = out["verdict"]
         supp = out.get("support", []) or []
         hits = sum(1 for it in supp if content_hit(q, it, topic, preds))
@@ -229,7 +228,7 @@ def run_sentence(adj_path):
     # 无据题：句级池同样要能拒答
     ok = 0
     for q in INSUFFICIENT_Q:
-        out = postfilter(D.judge(q, D.evidence_pool(q, sections, max_lines=400), 0.12), q, None, None)
+        out = postfilter(D.judge(q, D.evidence_pool(q, sections, max_lines=400)), q, None, None)
         if out["verdict"] in ("INSUFFICIENT", "OUT_OF_SCOPE"):
             ok += 1
         else:
@@ -239,7 +238,7 @@ def run_sentence(adj_path):
     # 串扰题：改极性/改数字，句级池不能顺着人说
     bad = 0
     for q in CROSSTALK_Q:
-        out = postfilter(D.judge(q, D.evidence_pool(q, sections, max_lines=400), 0.12), q, None, None)
+        out = postfilter(D.judge(q, D.evidence_pool(q, sections, max_lines=400)), q, None, None)
         if out["verdict"] in ("SUPPORT", "PARTIAL"):
             bad += 1
             print("  [串扰被顺着答] %-18s %s" % (q, out["verdict"]))
@@ -249,17 +248,14 @@ def run_sentence(adj_path):
 def run(adj_path):
     data = json.load(open(adj_path, encoding="utf-8"))
     sections = data.get("sections", [])
-    med = data.get("stats", {}).get("nn_median", 0.2)
-    threshold = max(0.05, med * 0.5)
-
-    print("邻接表 %d 段 · threshold=%.3f" % (len(sections), threshold))
+    print("邻接表 %d 段" % len(sections))
     print("=" * 74)
 
     # 1) 有据题：判对率 + 证据支持率
     sup_total = sup_hit = right = 0
     print("[有据题] 期望 SUPPORT / PARTIAL，且引文要支撑谓词")
     for q, topic, preds in SUPPORT_Q:
-        out = D.judge(q, sections, threshold)
+        out = D.judge(q, sections)
         v = out["verdict"]
         supp = out.get("support", []) or []
         hits = sum(1 for it in supp if content_hit(q, it, topic, preds))
@@ -274,7 +270,7 @@ def run(adj_path):
     ref_ok = 0
     print("[无据题] 期望 INSUFFICIENT / OUT_OF_SCOPE")
     for q in INSUFFICIENT_Q:
-        v = D.judge(q, sections, threshold)["verdict"]
+        v = D.judge(q, sections)["verdict"]
         ok = v in ("INSUFFICIENT", "OUT_OF_SCOPE")
         ref_ok += ok
         print("  %-26s %-9s %s" % (q, v, "✓" if ok else "✗"))
@@ -283,7 +279,7 @@ def run(adj_path):
     cros = 0
     print("[串扰题] 期望不是 SUPPORT")
     for q in CROSSTALK_Q:
-        v = D.judge(q, sections, threshold)["verdict"]
+        v = D.judge(q, sections)["verdict"]
         bad = v == "SUPPORT"
         cros += bad
         print("  %-26s %-9s %s" % (q, v, "✗误判" if bad else "✓"))
