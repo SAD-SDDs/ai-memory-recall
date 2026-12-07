@@ -69,6 +69,10 @@ CORR_ACTUALLY = ("其实是", "实际上", "其实")
 CORR_RENAMED = ("改名", "改叫", "改成", "更名", "换成了", "换成")
 CORR_MISREM = ("记错", "记错了", "搞错", "弄错", "记岔", "误记")
 
+# before/after 两端要去掉的噪声：标点、语气助词「了」、「把/将」这类介词、全半角引号。
+# 注意不含「的」——「蓝色的」「绿色的」里的「的」是形容词词尾，strip 掉会把「绿色」抽短。
+JUNK = "，。；;、 了把将「」『』\"'：:"
+
 
 def correction(sent, window=12):
     """识别句子里的更正标记，抽出「更正前 / 更正后」。
@@ -86,31 +90,41 @@ def correction(sent, window=12):
             am = tail.find(aw)
             if am < 0:
                 continue
-            before = sent[bm + len(bw):bm + am].strip("，。；;、 的")
-            after = sent[bm + am + len(aw):bm + am + len(aw) + window].strip("，。；;、 的了")
+            before = sent[bm + len(bw):bm + am].strip(JUNK)
+            after = sent[bm + am + len(aw):bm + am + len(aw) + window].strip(JUNK)
             if before and after:
                 return {"type": "before_after", "before": before, "after": after}
-    # 2. 「其实是 / 实际上」
+    # 2. 「X 其实是 / 实际上 / 其实 Y」：before = 标记词之前（可空，句首「其实」只是语气）
     for mk in CORR_ACTUALLY:
         if mk in sent:
-            i = sent.find(mk) + len(mk)
-            return {"type": "actually", "before": "", "after": sent[i:i + window].strip("，。；;、 的了")}
-    # 3. 「改名 / 改叫 / 换成」
+            i = sent.find(mk)
+            before = sent[:i].strip(JUNK)
+            after = sent[i + len(mk):i + len(mk) + window].strip(JUNK)
+            return {"type": "actually", "before": before, "after": after}
+    # 3. 「X 改名 / 改叫 / 改成 / 换成 Y」：before = 标记词之前的旧名，after = 之后的新名。
+    #    必须 before、after 都非空才算更正——「他改名了」这种没旧名的不算。
     for mk in CORR_RENAMED:
         if mk in sent:
-            i = sent.find(mk) + len(mk)
-            return {"type": "renamed", "before": "", "after": sent[i:i + window].strip("，。；;、 的了")}
-    # 4. 「记错了 / 搞错了」
+            i = sent.find(mk)
+            before = sent[:i].strip(JUNK)
+            after = sent[i + len(mk):i + len(mk) + window].strip(JUNK)
+            if before and after:
+                return {"type": "renamed", "before": before, "after": after}
+    # 4. 「记错了 / 搞错了」：before 取标记词之后被记错的说法（可空），after 留空。
+    #    这种句式最杂（「记错」常和「其实」一起出现，会先被上面 actually 捕获），
+    #    这里只兜底「我记错了 X」的 X。
     for mk in CORR_MISREM:
         if mk in sent:
             i = sent.find(mk) + len(mk)
-            return {"type": "misremembered", "before": "", "after": sent[i:i + window].strip("，。；;、 的了")}
+            before = sent[i:i + window].strip(JUNK)
+            if before:
+                return {"type": "misremembered", "before": before, "after": ""}
     # 5. 「不是 X 而是 Y」
     if "不是" in sent and "而是" in sent:
         i = sent.find("不是") + 2
         j = sent.find("而是")
-        before = sent[i:j].strip("，。；;、 ")
-        after = sent[j + 2:j + 2 + window].strip("，。；;、 的了")
+        before = sent[i:j].strip(JUNK)
+        after = sent[j + 2:j + 2 + window].strip(JUNK)
         if before and after:
             return {"type": "not_but", "before": before, "after": after}
     return None
@@ -195,12 +209,14 @@ def extract_section(section):
 # ---------- 自测 ----------
 
 SELFTEST = [
-    # (句子, 期望：至少含这些否定词 / 更正类型 / 时间点)
+    # (句子, 期望)
+    # corr:type 只查类型；corr:type:before:after 额外查 before/after 是否抽准
     ("我还没买过苹果手机", "neg:还没", None),
     ("以前叫小臭鱼，现在叫汐", "corr:before_after", None),
     ("其实是记错了，那天没出门", "corr:actually", None),
-    ("把「机械臂」改叫「臂」了", "corr:renamed", None),
-    ("不是蓝色的，而是绿色的", "corr:not_but", None),
+    ("适者生存其实是稳定者生存", "corr:actually:适者生存:稳定者生存", None),
+    ("把「机械臂」改叫「臂」了", "corr:renamed:机械臂:臂", None),
+    ("不是蓝色的，而是绿色的", "corr:not_but:蓝色的:绿色的", None),
     ("当时我还在长沙，后来搬到了别处", "temp:当时", None),
     ("截止 2026-11-23，进度停在 221 页", "temp:截止", None),
     ("今天天气不错", "neg:NONE", None),
@@ -217,8 +233,12 @@ def run_selftest():
             hit = any(n["word"] == w for n in e["negation"]) if w != "NONE" else (not e["negation"])
             flag = "PASS" if hit else "FAIL"
         elif want.startswith("corr:"):
-            w = want[5:]
-            hit = (e["correction"] or {}).get("type") == w
+            parts = want.split(":")
+            w = parts[1]
+            c = e["correction"] or {}
+            hit = c.get("type") == w
+            if hit and len(parts) == 4:
+                hit = c.get("before") == parts[2] and c.get("after") == parts[3]
             flag = "PASS" if hit else "FAIL"
         elif want.startswith("temp:"):
             w = want[5:]

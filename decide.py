@@ -85,6 +85,20 @@ def sentences(text):
     return [p.strip() for p in parts if p.strip()]
 
 
+def sentences_with_offsets(text):
+    """把 text 切成 [(sent, start, end), ...]，start/end 是句子在 text 里的字符位置。
+
+    与 sentences() 同一套断句（。！？；；\\n），但保留位置——句级证据要拿它回溯到
+    原段落里做 verified 校验，不能拿「句子在句子里 offset=0」糊弄。
+    """
+    out = []
+    for m in re.finditer(r"[^。！？!?；;\n]*[。！？!?；;\n]|[^。！？!?；;\n]*$", text):
+        s = m.group(0).strip()
+        if s:
+            out.append((s, m.start(), m.end()))
+    return out
+
+
 def tokens(text):
     return C.toks(text)
 
@@ -272,7 +286,16 @@ def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12, title_bo
         if cc:
             reasons.append(cc)
 
-        off = text.find(sent)
+        # 句级证据（evidence_pool 产出）带 full_text：offset 由池子算好，verified 必须在
+        # 原段落 full_text 上验，不能拿「句子在句子里 offset=0」糊弄——否则引用对、位置假。
+        full_text = s.get("full_text")
+        if full_text is not None:
+            off = s.get("offset", full_text.find(sent))
+            verified = off >= 0 and full_text[off:off + len(sent)] == sent
+        else:
+            off = text.find(sent)
+            # 引用必须能在原文该位置一字不差地找到，否则视为幻觉
+            verified = off >= 0 and text[off:off + len(sent)] == sent
         item = {
             "id": s.get("id", ""),
             "source": s.get("source", ""),
@@ -281,8 +304,7 @@ def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12, title_bo
             "overlap": len(shared_content) + len(shared_chars),
             "quote": sent,
             "offset": off,
-            # 引用必须能在原文该位置一字不差地找到，否则视为幻觉
-            "verified": off >= 0 and text[off:off + len(sent)] == sent,
+            "verified": verified,
             # 证据线索：更正 / 时间条件（只暴露给上层与调试看，判定走上面的 reasons）
             "correction": corr,
             "temporal": E.temporal(sent),
@@ -380,8 +402,10 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lin
     段级证据支持 0/4，句级 4/4。
 
     topic_terms / pred_terms 由调用方给（问句的主语词、谓词词）；
-    不给时退化成只按问句里出现过的 2 字词筛。
-    返回的每一项形状与 sections 一致，可直接喂 judge()。
+    两者都不给时不筛（全量进池，最多 max_lines 截断）——调用方应传这两个词，
+    否则 240 段语料超 400 句时会截断丢句。返回的每一项形状与 sections 一致，
+    可直接喂 judge()；额外带 offset/full_text，让判定层能把句子回溯到原段落位置
+    做 verified 校验、并算准物理行号。
     """
     def body(s):
         return s.get("text") or s.get("content") or ""
@@ -393,7 +417,9 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lin
             continue
         if topic_terms and not any(k in t for k in topic_terms):
             continue
-        for sent in sentences(t):
+        raw_lines = s.get("lines")
+        base_line = raw_lines[0] if isinstance(raw_lines, (list, tuple)) and raw_lines else 1
+        for sent, start, _end in sentences_with_offsets(t):
             if len(sent) < 6:
                 continue
             # 记忆里如果把问句本身抄了一遍（测试题清单、验收记录），那不是事实，是本子：
@@ -403,11 +429,16 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lin
                 continue
             if pred_terms and not any(p in sent for p in pred_terms):
                 continue
+            line_no = base_line + t[:start].count("\n")
             pool.append({
                 "id": s.get("id"),
                 "source": s.get("source") or s.get("file") or "",
-                "lines": s.get("lines") or "",
+                "lines": [line_no, line_no],
                 "text": sent,
+                # 句级证据的回溯锚点：offset 是句子在原段落里的字符位置，
+                # full_text 是原段落完整文本——verified 要在 full_text 上验，不是句子上验
+                "offset": start,
+                "full_text": t,
             })
             if len(pool) >= max_lines:
                 return pool
