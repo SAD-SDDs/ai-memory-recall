@@ -169,6 +169,23 @@ def wants_now(question, q_attrs):
     return True
 
 
+def split_time_shift(sent):
+    """按「后来/之后/以后」把句切成 (旧值区, 新值区)。没有切换返回 None。
+
+    「我以前住长沙，后来搬到北京」→ ("我以前住长沙，", "搬到北京")。
+    问句问旧值（长沙）是过时状态，问新值（北京）是当前状态——两者不能混成一个
+    「时间不符」，否则「后来搬到北京」问「现在住北京吗」会被误判成冲突。
+    """
+    idx = -1
+    for w in TEMP_SHIFT:
+        i = sent.find(w)
+        if i >= 0 and (idx < 0 or i < idx):
+            idx = i
+    if idx < 0:
+        return None
+    return sent[:idx], sent[idx:]
+
+
 def content_terms(term_set):
     """去掉只由虚字组成的二元组，剩下的才算「内容重叠」。"""
     out = set()
@@ -320,15 +337,25 @@ def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12, title_bo
         reasons = []
         sent_sim = best[0]
         strong = bool(shared_content) and (sent_sim >= 0.12 or attr_hit)
-        # 时间态：问句问「现在」，证据句是「当时/后来变了」→ 不能当现在的支持
+        # 时间态：问句问「现在」，证据句是「当时/后来变了」→ 不能当现在的支持。
+        # 关键：时间不符 ≠ 事实冲突。「后来搬到北京」问「现在住北京吗」是支持（新值=现在），
+        # 只有问「住长沙吗」（旧值）才是冲突。所以按「后来」切新旧两区分别看。
         temp = E.temporal(sent)
-        t_state = temporal_state(sent, temp)
         want_now = wants_now(question, q_attrs)
-        if want_now and t_state == "past" and (shared_content or shared_chars):
-            # 只说「当时」、没说现在 → 对「现在」问句无证据价值，跳过
-            continue
-        if want_now and t_state == "changed" and (shared_content or shared_chars):
-            reasons.append("时间不符：问的是现在，原文说后来变了")
+        if want_now:
+            shift = split_time_shift(sent)
+            if shift is not None:
+                before, after = shift
+                hit_before = (shared_content and any(t in before for t in shared_content)) or \
+                             (shared_chars and any(c in before for c in shared_chars))
+                hit_after = (shared_content and any(t in after for t in shared_content)) or \
+                            (shared_chars and any(c in after for c in shared_chars))
+                if hit_before and not hit_after:
+                    reasons.append("时间不符：问的是「后来」之前的旧状态，原文说后来变了")
+                # hit_after（问新值）或两边都沾（mixed）→ 不拦，走正常判定
+            elif temporal_state(sent, temp) == "past":
+                # 只有「当时/那时候」没有「后来」→ 只说当时没说现在，跳过
+                continue
         if q_first_person and shared_content and not want_attr and any(w in sent for w in OTHER_SUBJECT) and not any(w in sent for w in FIRST_PERSON):
             reasons.append("主体不符（问的是我，原文讲的是别人）")
         if negation_near(sent, list(shared_content) + list(shared_chars)) != q_neg and strong and not is_wh and not want_attr:
