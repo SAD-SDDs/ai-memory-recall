@@ -158,10 +158,19 @@ def postfilter(out, q, topic, preds):
     sup = [it for it in (out.get("support", []) or []) if subject_ok(q, it)]
     con0 = out.get("conflict") or []
     con = [it for it in con0 if subject_ok(q, it)]
-    if len(sup) != len(out.get("support", []) or []) or len(con) != len(con0):
+    filtered = len(sup) != len(out.get("support", []) or []) or len(con) != len(con0)
+    if filtered:
         out = dict(out)
         out["support"] = sup
         out["conflict"] = con
+    # 单位/数量硬检查：用主体对齐后的引文做，且必须放在 subject 过滤之后、任何
+    # early-return 之前——否则「我的漫画只有三格对吧」的 subject 过滤会提前 return，
+    # 单位检查被跳过（漫画三格串扰的执行路径缺陷，GPT 抓的）。
+    if unit_or_quantity_conflict(q, out):
+        out = dict(out)
+        out["verdict"] = "CONFLICT"
+        return out
+    if filtered:
         if con:
             out["verdict"] = "CONFLICT"
         elif any(content_hit(q, it, topic, preds) for it in sup):
@@ -170,10 +179,6 @@ def postfilter(out, q, topic, preds):
             out["verdict"] = "PARTIAL"
         else:
             out["verdict"] = "INSUFFICIENT"
-        return out
-    if unit_or_quantity_conflict(q, out):
-        out = dict(out)
-        out["verdict"] = "CONFLICT"
         return out
     con = [it for it in (out.get("conflict") or []) if content_hit(q, it, topic, preds)]
     if len(con) == len(out.get("conflict") or []):
