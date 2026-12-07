@@ -38,6 +38,10 @@ RE_DATE_MD = re.compile(r"(?<!\d)(\d{1,2})月(\d{1,2})日")
 RE_NUM = re.compile(r"(?<![\d.])\d+(?![\d.])")
 RE_ASCII = re.compile(r"[A-Za-z][A-Za-z0-9_\-]{1,}")
 RE_CNNUM = re.compile(r"[一二三四五六七八九十两]+万?")
+# 数字+长度单位：只比「量」不比「序数」（(?<!第) 排除「第 21 页」这种页码/序数）
+RE_LEN = re.compile(r"(?<!第)(\d+|[一二三四五六七八九十两]+)\s*(cm|mm|m|千米|公里|米|分米|厘米|毫米)", re.IGNORECASE)
+LEN_NORM = {"cm": "厘米", "m": "米", "mm": "毫米", "千米": "公里", "公里": "公里",
+            "米": "米", "分米": "分米", "厘米": "厘米", "毫米": "毫米"}
 
 NEG_WORDS = ("没有", "没", "从未", "从来没有", "不曾", "未", "不是", "并非", "不", "别", "无")
 # 问句里常见、但不带语义的碎片，避免把「有没有」当成否定证据
@@ -55,8 +59,8 @@ OTHER_SUBJECT = ("他", "她", "他们", "她们", "别人", "同事", "朋友",
 
 
 def attrs(text):
-    """抽出机器可比的属性：版本号 / 日期 / 数字 / 英文标识符。"""
-    out = {"version": [], "date": [], "num": [], "ascii": [], "cnnum": []}
+    """抽出机器可比的属性：版本号 / 日期 / 数字 / 英文标识符 / 长度（数字+单位）。"""
+    out = {"version": [], "date": [], "num": [], "ascii": [], "cnnum": [], "len": []}
     for m in RE_VERSION.finditer(text):
         out["version"].append(m.group(0))
     for m in RE_DATE.finditer(text):
@@ -70,6 +74,8 @@ def attrs(text):
         out["ascii"].append(m.group(0).lower())
     for m in RE_CNNUM.finditer(text):
         out["cnnum"].append(m.group(0))
+    for m in RE_LEN.finditer(text):
+        out["len"].append((m.group(1), LEN_NORM[m.group(2).lower()]))
     return out
 
 
@@ -115,7 +121,7 @@ def unit_vec(tokens_list):
 def value_mismatch(q_attrs, sent):
     """问句里给了具体值，证据句里有同类值但不相等 → 冲突。"""
     a = attrs(sent)
-    for kind in ("version", "date", "num", "cnnum"):
+    for kind in ("version", "date", "cnnum"):
         qv = q_attrs[kind]
         if not qv:
             continue
@@ -124,7 +130,43 @@ def value_mismatch(q_attrs, sent):
             continue
         if not (set(qv) & set(sv)):
             return kind, qv, sv
+    # num：数字原样命中才算一致；数字对不上 → 冲突（3090 vs 4090）
+    qv = q_attrs["num"]
+    if qv:
+        sv = a["num"]
+        if sv and not (set(qv) & set(sv)):
+            return "num", qv, sv
+    # 长度：数字相同但单位不同（21 米 vs 21 厘米）→ 值不同
+    for qnum, qunit in q_attrs.get("len", []):
+        for snum, sunit in a.get("len", []):
+            if qnum == snum and qunit != sunit:
+                return "长度", [qnum + qunit], [snum + sunit]
     return None
+
+
+TEMP_SHIFT = ("后来", "之后", "以后")
+TEMP_NOW = ("目前", "如今", "眼下", "现阶段")
+TEMP_ASK_PAST = ("当时", "那时候", "那时", "当年", "那天", "那时侯")
+
+
+def temporal_state(sent, temp):
+    """证据句的时间态：changed=明确后来变了 / past=只说当时 / current=明确现在 / unknown。"""
+    if any(w in sent for w in TEMP_SHIFT):
+        return "changed"
+    if temp.get("points"):
+        return "past"
+    if any(w in sent for w in TEMP_NOW):
+        return "current"
+    return "unknown"
+
+
+def wants_now(question, q_attrs):
+    """问句是否问「现在」状态：无具体日期、无「当时」引导。"""
+    if q_attrs.get("date"):
+        return False
+    if any(w in question for w in TEMP_ASK_PAST):
+        return False
+    return True
 
 
 def content_terms(term_set):
@@ -132,6 +174,10 @@ def content_terms(term_set):
     out = set()
     for t in term_set:
         if len(t) == 2 and all(ch in FUNC_CHARS for ch in t):
+            continue
+        # 纯数字 token（21/64/100）是属性值不是内容词：问「杜邦线 21 米」不该跟
+        # 「第 21 页」重叠。数字对齐走 value_mismatch / attr_hit，不走内容重叠。
+        if t.isdigit():
             continue
         out.add(t)
     return out
@@ -274,6 +320,15 @@ def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12, title_bo
         reasons = []
         sent_sim = best[0]
         strong = bool(shared_content) and (sent_sim >= 0.12 or attr_hit)
+        # 时间态：问句问「现在」，证据句是「当时/后来变了」→ 不能当现在的支持
+        temp = E.temporal(sent)
+        t_state = temporal_state(sent, temp)
+        want_now = wants_now(question, q_attrs)
+        if want_now and t_state == "past" and (shared_content or shared_chars):
+            # 只说「当时」、没说现在 → 对「现在」问句无证据价值，跳过
+            continue
+        if want_now and t_state == "changed" and (shared_content or shared_chars):
+            reasons.append("时间不符：问的是现在，原文说后来变了")
         if q_first_person and shared_content and not want_attr and any(w in sent for w in OTHER_SUBJECT) and not any(w in sent for w in FIRST_PERSON):
             reasons.append("主体不符（问的是我，原文讲的是别人）")
         if negation_near(sent, list(shared_content) + list(shared_chars)) != q_neg and strong and not is_wh and not want_attr:
@@ -307,7 +362,7 @@ def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12, title_bo
             "verified": verified,
             # 证据线索：更正 / 时间条件（只暴露给上层与调试看，判定走上面的 reasons）
             "correction": corr,
-            "temporal": E.temporal(sent),
+            "temporal": temp,
         }
         # 只有相关度相当的段落才能否决；差得远的只当噪声
         if reasons and (idx <= 1 and sim >= max(min_sim, best_sim * 0.95) or (mm and idx == 0)):
@@ -528,7 +583,7 @@ def main():
     print("=" * 50)
     print("问题    %s" % out["question"])
     print("结论    %s" % label)
-    print("候选下限 %.3f（来自邻接表中位数）" % out["threshold"])
+    print("候选下限 %.3f（来自邻接表中位数）" % threshold)
     shown = out["conflict"] or out["support"]
     for it in shown:
         print("-" * 50)
