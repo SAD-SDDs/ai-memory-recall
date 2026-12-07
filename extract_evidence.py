@@ -86,7 +86,7 @@ def correction(sent, window=12):
             am = tail.find(aw)
             if am < 0:
                 continue
-            before = sent[bm:bm + am].strip("，。；;、 的")
+            before = sent[bm + len(bw):bm + am].strip("，。；;、 的")
             after = sent[bm + am + len(aw):bm + am + len(aw) + window].strip("，。；;、 的了")
             if before and after:
                 return {"type": "before_after", "before": before, "after": after}

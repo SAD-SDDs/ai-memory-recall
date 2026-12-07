@@ -28,6 +28,7 @@ import sys
 from collections import Counter
 
 import calibrate as C
+import extract_evidence as E
 
 # ---------- 属性抽取（机器可复现，不交给模型） ----------
 
@@ -143,6 +144,29 @@ def negation_near(sent, terms, window=6):
     return False
 
 
+def correction_conflict(q_content, q_chars, corr):
+    """问句问的是「更正前的旧说法」→ 这是反证，不是支持。
+
+    例：原文「以前叫小臭鱼，现在改叫汐了」，问「我叫小臭鱼吗」——
+    问句内容只命中 before（小臭鱼）、不命中 after（汐），说明问的是已被句子自己推翻的旧说法。
+    返回 None（不涉及更正 / 问句也命中更正后），否则返回一句人话原因。
+    """
+    if not corr:
+        return None
+    before = (corr.get("before") or "").strip("，。；;、 ")
+    after = (corr.get("after") or "").strip("，。；;、 的了")
+    if not before:
+        return None
+    # 用二元组（content_terms）而非单字：before/after 常带共享谓语「叫」「住在」，
+    # 单字 content_chars 会撞上问句里的同一谓语字（「我叫X」的「叫」），误判 hit_after。
+    b_terms = content_terms(tokens(before))
+    if not (q_content & b_terms):
+        return None
+    if after and (q_content & content_terms(tokens(after))):
+        return None  # 问句也命中更正后的说法 → 正常支持 after
+    return "更正句：原文「%s → %s」，问句问的是更正前的旧说法" % (before, after)
+
+
 def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12, title_bonus=True):
     q_tokens = tokens(question)
     qv, q_terms = unit_vec(q_tokens)
@@ -243,6 +267,10 @@ def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12, title_bo
         if mm and (shared_content or shared_chars or attr_hit):
             kind, qv_list, sv_list = mm
             reasons.append("值不符（%s）：问句 %s / 原文 %s" % (kind, qv_list, sv_list))
+        corr = E.correction(sent)
+        cc = correction_conflict(q_content, q_chars, corr)
+        if cc:
+            reasons.append(cc)
 
         off = text.find(sent)
         item = {
@@ -255,6 +283,9 @@ def _judge_single(question, sections, threshold, top_n=8, min_sim=0.12, title_bo
             "offset": off,
             # 引用必须能在原文该位置一字不差地找到，否则视为幻觉
             "verified": off >= 0 and text[off:off + len(sent)] == sent,
+            # 证据线索：更正 / 时间条件（只暴露给上层与调试看，判定走上面的 reasons）
+            "correction": corr,
+            "temporal": E.temporal(sent),
         }
         # 只有相关度相当的段落才能否决；差得远的只当噪声
         if reasons and (idx <= 1 and sim >= max(min_sim, best_sim * 0.95) or (mm and idx == 0)):

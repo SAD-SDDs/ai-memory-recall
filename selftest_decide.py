@@ -15,6 +15,8 @@ CORPUS = [
      "text": "我在用 Python 3.11.4 跑脚本，虚拟环境在 D 盘。"},
     {"source": "b.md", "title": "猫", "lines": [1, 3],
      "text": "家里有两只猫，一只叫豆豆，一只叫团团。"},
+    {"source": "c.md", "title": "名字", "lines": [1, 2],
+     "text": "以前叫小臭鱼，现在改叫汐了。"},
 ]
 
 CASES = [
@@ -26,6 +28,8 @@ CASES = [
     ("我用 Python 3.11.4 吗", "SUPPORT"),
     ("我用 Python 3.12 吗", "CONFLICT"),
     ("我养了狗吗", "INSUFFICIENT"),
+    ("我叫小臭鱼吗", "CONFLICT"),
+    ("我叫汐吗", "SUPPORT"),
 ]
 
 
