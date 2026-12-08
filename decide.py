@@ -329,7 +329,7 @@ def correction_conflict(q_content, q_chars, corr):
     return "更正句：原文「%s → %s」，问句问的是更正前的旧说法" % (before, after)
 
 
-def _judge_single(question, sections, top_n=8, min_sim=0.12, title_bonus=True):
+def _judge_single(question, sections, top_n=8, min_sim=0.12, title_bonus=True, use_rrf=False):
     q_tokens = tokens(question)
     qv, q_terms = unit_vec(q_tokens)
     q_attrs = attrs(question)
@@ -356,12 +356,28 @@ def _judge_single(question, sections, top_n=8, min_sim=0.12, title_bonus=True):
         base = C.cosine(qv, sv)
         # 标题常常就是主题词（"音色""工具""住哪"），问句短时给它加权
         title_chars = content_chars(s.get("title", ""))
-        bonus = min(0.25, 0.05 * len(q_chars & title_chars)) if title_bonus else 0.0
-        scored.append((base + bonus, s, body, s_terms))
-    scored.sort(key=lambda x: -x[0])
+        title_hits = len(q_chars & title_chars)
+        content_hits = len(q_content & s_terms)
+        bonus = min(0.25, 0.05 * title_hits) if title_bonus else 0.0
+        scored.append({
+            "sim": base + bonus, "section": s, "body": body, "terms": s_terms,
+            "base": base, "title_hits": title_hits, "content_hits": content_hits,
+        })
+    if use_rrf:
+        # 三路排名（词面余弦 / 标题命中 / 内容词命中）→ 倒数排名融合。
+        # 不调权重：每路只贡献排名，天然抵消量纲差异。
+        def _ranks(key):
+            order = sorted(range(len(scored)), key=lambda i: -scored[i][key])
+            return {i: r for r, i in enumerate(order, 1)}
+        r1, r2, r3 = _ranks("base"), _ranks("title_hits"), _ranks("content_hits")
+        for i in range(len(scored)):
+            scored[i]["rrf"] = 1.0 / (60 + r1[i]) + 1.0 / (60 + r2[i]) + 1.0 / (60 + r3[i])
+        scored.sort(key=lambda x: -x["rrf"])
+    else:
+        scored.sort(key=lambda x: -x["sim"])
     # 短问句的余弦天然偏低，不能拿「段间最近邻中位数」当检索门槛。
     # 取前 N 段进判定，由证据规则（属性齐 + 内容重叠）决定它们算不算证据。
-    cands = scored[: max(1, top_n)]
+    cands = [(x["sim"], x["section"], x["body"], x["terms"]) for x in scored[: max(1, top_n)]]
 
     best_sim = cands[0][0] if cands else 0.0
     supports, conflicts, notes = [], [], []
@@ -699,7 +715,7 @@ def locate(anchor, sections):
     }
 
 
-def judge(question, sections, top_n=8, min_sim=0.12, title_bonus=True):
+def judge(question, sections, top_n=8, min_sim=0.12, title_bonus=True, use_rrf=False):
     if is_open_question(question):
         return {
             "verdict": "OUT_OF_SCOPE",
@@ -712,7 +728,7 @@ def judge(question, sections, top_n=8, min_sim=0.12, title_bonus=True):
         }
 
     claims = split_claims(question)
-    results = [_judge_single(c, sections, top_n, min_sim, title_bonus) for c in claims]
+    results = [_judge_single(c, sections, top_n, min_sim, title_bonus, use_rrf) for c in claims]
 
     def gather(key):
         out = []
@@ -754,6 +770,8 @@ def main():
     ap.add_argument("--candidates", type=int, default=8, help="进判定的候选段数（默认 8）")
     ap.add_argument("--min-sim", type=float, default=0.12,
                     help="低于它只算字面巧合，不参与判定（默认 0.12）")
+    ap.add_argument("--rrf", action="store_true",
+                    help="候选段排序改用三路倒数排名融合（余弦/标题/内容词）")
     a = ap.parse_args()
 
     with open(a.adj, encoding="utf-8") as fh:
@@ -766,7 +784,7 @@ def main():
         print("邻接表没有存原文，无法核对证据；重跑 calibrate.py（去掉 --omit-text）")
         return 1
 
-    out = judge(a.question, sections, max(1, a.candidates), a.min_sim)
+    out = judge(a.question, sections, max(1, a.candidates), a.min_sim, use_rrf=a.rrf)
     if a.json:
         print(json.dumps(out, ensure_ascii=False, indent=1))
         return 0

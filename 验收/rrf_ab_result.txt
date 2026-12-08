@@ -1,0 +1,25 @@
+﻿问题                           余弦         RRF        变化
+----------------------------------------------------------------------------
+我的漫画现在做到哪一步了                 SUPPORT    SUPPORT    
+我叫什么名字                       INSUFFICIENT INSUFFICIENT 
+机械臂现在能抓东西了吗                  SUPPORT    SUPPORT    
+我画画用的是什么工具                   SUPPORT    SUPPORT    
+我吃辣吗                         INSUFFICIENT INSUFFICIENT 
+我的账号有没有被盗过                   INSUFFICIENT INSUFFICIENT 
+我现在用的音色是什么                   INSUFFICIENT INSUFFICIENT 
+我的血型是什么                      INSUFFICIENT INSUFFICIENT 
+我养了什么宠物                      INSUFFICIENT INSUFFICIENT 
+我去过海边吗                       INSUFFICIENT INSUFFICIENT 
+机械臂还没能抓东西吧                   CONFLICT   CONFLICT   
+我的漫画已经画完了吗                   CONFLICT   CONFLICT   
+我没有给男主配过音吧                   INSUFFICIENT INSUFFICIENT 
+杜邦线是 21 米长吗                  INSUFFICIENT INSUFFICIENT 
+我养了一只猫对吧                     SUPPORT    SUPPORT    
+我的漫画只有三格对吧                   SUPPORT    SUPPORT    
+我这台电脑有 64G 内存对吧              INSUFFICIENT INSUFFICIENT 
+----------------------------------------------------------------------------
+有据判对     余弦 3/4       RRF 3/4      
+拒答准确     余弦 6/6       RRF 6/6      
+证据支撑     余弦 0/3       RRF 0/3      
+串扰       余弦 2/7       RRF 2/7      
+判定变化 0 处
