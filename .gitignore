@@ -1,11 +1,7 @@
-﻿__pycache__/
+__pycache__/
 *.pyc
 邻接表.json
 自测_邻接表.json
 
-# 验收：只公开脚本、报告和汇总日志；语料与引文探针本地保留
-验收/adj_*.json
-验收/*probe*.json
-验收/quotes_*.json
-验收/dbg_*.json
-验收/diag_*.txt
+# 验收：本地评测记录含真实记忆原文/引文，不随仓库发布（复现方法见 README）
+验收/

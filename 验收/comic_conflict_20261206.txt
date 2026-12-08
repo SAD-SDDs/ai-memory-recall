@@ -1,3 +1,0 @@
-verdict=CONFLICT claims=['我的漫画现在做到哪一步了']
-claim_verdicts=['CONFLICT']
-CONFLICT: 通道与设备.md | 开 on 后负例 10/10 全拦、正例 10/10 全中，且「漫画做到哪/报纸道具/汐是什么账号/投影仪那格上色/电表到了吗/足球课什么时候/破甲是什么」六条

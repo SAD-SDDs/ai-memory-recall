@@ -1,6 +1,0 @@
-[
- {"claim":"乙持有过这辆柴油车","expect":"SUPPORT","why":"原文直接写「乙持有一辆柴油车」"},
- {"claim":"乙取得了这辆车的法律所有权","expect":"INSUFFICIENT","why":"只有「持有」，没有过户/所有权记录"},
- {"claim":"丙把车卖回给了甲","expect":"INSUFFICIENT","why":"原文只说「同型号」，没有同一辆车的标识"},
- {"claim":"甲五月买的就是原来那辆车","expect":"INSUFFICIENT","why":"缺车牌/唯一标识，无法认定是原车"}
-]
