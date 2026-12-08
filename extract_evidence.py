@@ -73,6 +73,21 @@ CORR_MISREM = ("记错", "记错了", "搞错", "弄错", "记岔", "误记")
 # 注意不含「的」——「蓝色的」「绿色的」里的「的」是形容词词尾，strip 掉会把「绿色」抽短。
 JUNK = "，。；;、 了把将「」『』\"'：:"
 
+# 「改叫/改名」类句式里，旧名前的引导词和可能夹在中间的日期：
+# 「以前叫小臭鱼，2026-11-13 改叫汐了」→ 旧值应该是「小臭鱼」，不是整段修饰语。
+OLD_PREFIX = ("以前叫", "原来叫", "原先叫", "曾经叫", "曾叫", "本来是", "原本是",
+              "旧名是", "原名是", "以前是", "原来是", "旧名", "原名")
+RE_TRAIL_DATE = re.compile(r"[,，\s]*\d{4}-\d{2}-\d{2}\s*$")
+
+
+def _clean_old(s):
+    for p in OLD_PREFIX:
+        if s.startswith(p):
+            s = s[len(p):]
+            break
+    s = RE_TRAIL_DATE.sub("", s)
+    return s.strip(JUNK)
+
 
 def correction(sent, window=12):
     """识别句子里的更正标记，抽出「更正前 / 更正后」。
@@ -103,10 +118,11 @@ def correction(sent, window=12):
             return {"type": "actually", "before": before, "after": after}
     # 3. 「X 改名 / 改叫 / 改成 / 换成 Y」：before = 标记词之前的旧名，after = 之后的新名。
     #    必须 before、after 都非空才算更正——「他改名了」这种没旧名的不算。
+    #    before 要剥掉「以前叫/原来是」这类引导词和夹在中间的日期，只留旧值本身。
     for mk in CORR_RENAMED:
         if mk in sent:
             i = sent.find(mk)
-            before = sent[:i].strip(JUNK)
+            before = _clean_old(sent[:i])
             after = sent[i + len(mk):i + len(mk) + window].strip(JUNK)
             if before and after:
                 return {"type": "renamed", "before": before, "after": after}

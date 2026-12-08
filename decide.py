@@ -186,44 +186,89 @@ def split_time_shift(sent):
     return sent[:idx], sent[idx:]
 
 
-def validity(sent, corr, temp):
-    """Zep 双时间模型的轻量落点：这条证据里的事实「从何时起有效、旧值何时失效」。
+def _date_of(temp):
+    """取句内日期的第一条，并标明来源与精度。抽不到返回 (None, None, None)。
 
-    Zep/Graphiti 给每条事实边记四个时间戳（t_valid / t_invalid / t_created / t_expired），
-    新边和旧边时间重叠且矛盾时，把旧边的 t_invalid 设成新边的 t_valid——不删旧的，
-    只标「自此刻起不再成立」。我们抽不到那么多，只抽能被机械确认的三类：
-
-      correction  更正句（以前 X 现在 Y / 改名 / 不是 X 而是 Y）→ 新旧同句，旧值自该句所述时刻失效
-      shift       含「后来/之后/以后」→ 旧值自切换点起不再成立
-      date        只有具体日期 → valid_from = 该日期，失效时间未说明（不猜）
-
-    抽不到返回 null，不编造时间。是否真的失效，仍由「有没有相反证据」决定，不由本函数。
+    日期只来自句内文本；「消息发送时间」我们没有单独存，所以不冒充事实发生日期。
     """
     dates = (temp or {}).get("dates") or []
-    primary = dates[0] if dates else None
+    if not dates:
+        return None, None, None
+    d = dates[0]
+    precision = "day" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) else "month_day"
+    return d, "sentence_text", precision
+
+
+def validity(sent, corr, temp):
+    """Zep 双时间模型的轻量落点：按「值」记录时间线，而不是给一句话盖一个时间戳。
+
+    Zep/Graphiti 给每条事实边记 t_valid / t_invalid（现实有效区间）和 t_created /
+    t_expired（系统事务区间）。这里只借「旧值失效、新值生效」这一个结构，输出三条记录：
+
+        old   旧值：valid_from（何时起成立，抽不到为 null），invalid_at（何时失效）
+        new   新值：valid_from，invalid_at（新值何时失效，通常 null）
+        event 事件：date + date_source + precision + basis，说明时间从哪来、有多准
+
+    为什么要拆开：只给一对 valid_from/invalid_at 时，「更正日」会被同时塞进旧值的结束
+    和新值的开始，读起来像「有效区间为空」。拆成三条后，同一天的关系是清楚的——
+    旧值止于该日、新值始于该日，不是同一条记录的首尾相等。
+
+    basis ∈ correction / shift / date / None。日期只来自句内文本（sentence_text），
+    我们分不清「消息发送时间」和「事实发生时间」，所以不编。抽不到就 null；
+    事实是否真的失效，仍由证据对质决定，不由本函数。
+    """
+    date, date_source, precision = _date_of(temp)
     ctype = (corr or {}).get("type")
     if ctype:
+        old_v = (corr.get("before") or "").strip() or None
+        new_v = (corr.get("after") or "").strip() or None
         return {
-            "valid_from": primary,
-            "invalid_at": primary,
-            "basis": "correction",
-            "note": "更正句自带新旧值；旧值自%s起失效" % (primary or "该句所述时刻"),
+            "old": {"value": old_v, "valid_from": None, "invalid_at": date},
+            "new": {"value": new_v, "valid_from": date, "invalid_at": None},
+            "event": {
+                "date": date,
+                "date_source": date_source,
+                "precision": precision,
+                "basis": "correction",
+                "note": "更正关系确定；旧值止于该日、新值始于该日"
+                        if date else "更正关系确定；句内无日期，具体生效日未知",
+            },
         }
-    if any(w in sent for w in TEMP_SHIFT):
+    shift = split_time_shift(sent)
+    if shift is not None:
+        before, after = shift
+        old_v = before.strip("，。；;、 ") or None
+        new_v = after.strip("，。；;、 ") or None
         return {
-            "valid_from": primary,
-            "invalid_at": primary,
-            "basis": "shift",
-            "note": "「后来/之后」切换；旧值自%s起不再成立" % (primary or "该句所述时刻"),
+            "old": {"value": old_v, "valid_from": None, "invalid_at": date},
+            "new": {"value": new_v, "valid_from": date, "invalid_at": None},
+            "event": {
+                "date": date,
+                "date_source": date_source,
+                "precision": precision,
+                "basis": "shift",
+                "note": "「后来/之后」切换；旧值止于该日、新值始于该日"
+                        if date else "「后来/之后」切换；句内无日期，具体切换日未知",
+            },
         }
-    if primary:
+    if date:
         return {
-            "valid_from": primary,
-            "invalid_at": None,
-            "basis": "date",
-            "note": "该句所述时间为 %s，未说明何时失效" % primary,
+            "old": None,
+            "new": {"value": None, "valid_from": date, "invalid_at": None},
+            "event": {
+                "date": date,
+                "date_source": date_source,
+                "precision": precision,
+                "basis": "date",
+                "note": "该句所述时间为该日，是否仍有效未说明",
+            },
         }
-    return {"valid_from": None, "invalid_at": None, "basis": None, "note": ""}
+    return {
+        "old": None,
+        "new": {"value": None, "valid_from": None, "invalid_at": None},
+        "event": {"date": None, "date_source": None, "precision": None,
+                  "basis": None, "note": ""},
+    }
 
 
 def content_terms(term_set):
@@ -584,12 +629,25 @@ def anchor_of(item):
 
 
 def locate(anchor, sections):
-    """拿锚点回原语料查：区分「原文里确实没有」和「有、只是召回没捞到」。
+    """拿锚点回原语料查，把「找不到」拆成可区分的状态。
 
-    返回 found / verified 两个独立信号：
-      found=False    当前语料里找不到这条证据的来源（换了语料，或记忆卡是别处写的）
-      verified=False 找到了原段落，但引文不在 offset 处一字不差（引用是编的/被改过）
-    只有 found 且 verified 才算「原文在、引用准」。
+    Zep 的 Episode 子图让事实可回溯到原文；但「回溯失败」有多种原因，不能一律
+    当成模型编造。这里把三个独立信号分开记：
+
+      source_found   当前参与检查的语料里能不能找到这条来源（按 id 或 source 匹配）
+      position_ok    offset 是否落在原文合法范围内
+      quote_ok       引文是否在 offset 处一字不差
+
+    status 的语义（不要混）：
+      OK                          来源在、位置合法、引文一致
+      SOURCE_NOT_FOUND_IN_CORPUS  当前语料里没有这条来源。**不等于「从没记录」**——
+                                  归档不全、来源被过滤、索引没更新都会落到这里
+      POSITION_OUT_OF_RANGE       offset 越界或缺失，无法验证引文
+      QUOTE_MISMATCH              位置合法但引文对不上。可能是引用编造，也可能是
+                                  原文被改、offset 过期、编码/换行规范化导致偏移、
+                                  或重复句定位到了另一处——不单独等于造假
+
+    found / verified 保留为兼容字段：found=source_found，verified=quote_ok。
     """
     aid = anchor.get("id")
     asrc = anchor.get("source")
@@ -601,13 +659,25 @@ def locate(anchor, sections):
         t = s.get("text") or s.get("content") or ""
         off = anchor.get("offset")
         q = anchor.get("quote") or ""
-        ok = isinstance(off, int) and off >= 0 and bool(q) and t[off:off + len(q)] == q
+        source_found = True
+        position_ok = isinstance(off, int) and 0 <= off < len(t)
+        quote_ok = bool(position_ok and q and t[off:off + len(q)] == q)
+        if quote_ok:
+            status = "OK"
+        elif not position_ok:
+            status = "POSITION_OUT_OF_RANGE"
+        else:
+            status = "QUOTE_MISMATCH"
         slines = s.get("lines") or [1, 1]
         base = slines[0] if isinstance(slines, (list, tuple)) and slines else 1
-        ln = base + t[:off].count("\n") if ok else None
+        ln = base + t[:off].count("\n") if quote_ok else None
         return {
-            "found": True,
-            "verified": ok,
+            "found": source_found,
+            "verified": quote_ok,
+            "source_found": source_found,
+            "position_ok": position_ok,
+            "quote_ok": quote_ok,
+            "status": status,
             "id": s.get("id", ""),
             "source": s.get("source") or s.get("file") or asrc or "",
             "lines": [ln, ln] if ln is not None else slines,
@@ -617,6 +687,10 @@ def locate(anchor, sections):
     return {
         "found": False,
         "verified": False,
+        "source_found": False,
+        "position_ok": False,
+        "quote_ok": False,
+        "status": "SOURCE_NOT_FOUND_IN_CORPUS",
         "id": "",
         "source": asrc or "",
         "lines": anchor.get("lines", []),
