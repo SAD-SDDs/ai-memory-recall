@@ -186,6 +186,46 @@ def split_time_shift(sent):
     return sent[:idx], sent[idx:]
 
 
+def validity(sent, corr, temp):
+    """Zep 双时间模型的轻量落点：这条证据里的事实「从何时起有效、旧值何时失效」。
+
+    Zep/Graphiti 给每条事实边记四个时间戳（t_valid / t_invalid / t_created / t_expired），
+    新边和旧边时间重叠且矛盾时，把旧边的 t_invalid 设成新边的 t_valid——不删旧的，
+    只标「自此刻起不再成立」。我们抽不到那么多，只抽能被机械确认的三类：
+
+      correction  更正句（以前 X 现在 Y / 改名 / 不是 X 而是 Y）→ 新旧同句，旧值自该句所述时刻失效
+      shift       含「后来/之后/以后」→ 旧值自切换点起不再成立
+      date        只有具体日期 → valid_from = 该日期，失效时间未说明（不猜）
+
+    抽不到返回 null，不编造时间。是否真的失效，仍由「有没有相反证据」决定，不由本函数。
+    """
+    dates = (temp or {}).get("dates") or []
+    primary = dates[0] if dates else None
+    ctype = (corr or {}).get("type")
+    if ctype:
+        return {
+            "valid_from": primary,
+            "invalid_at": primary,
+            "basis": "correction",
+            "note": "更正句自带新旧值；旧值自%s起失效" % (primary or "该句所述时刻"),
+        }
+    if any(w in sent for w in TEMP_SHIFT):
+        return {
+            "valid_from": primary,
+            "invalid_at": primary,
+            "basis": "shift",
+            "note": "「后来/之后」切换；旧值自%s起不再成立" % (primary or "该句所述时刻"),
+        }
+    if primary:
+        return {
+            "valid_from": primary,
+            "invalid_at": None,
+            "basis": "date",
+            "note": "该句所述时间为 %s，未说明何时失效" % primary,
+        }
+    return {"valid_from": None, "invalid_at": None, "basis": None, "note": ""}
+
+
 def content_terms(term_set):
     """去掉只由虚字组成的二元组，剩下的才算「内容重叠」。"""
     out = set()
@@ -387,9 +427,10 @@ def _judge_single(question, sections, top_n=8, min_sim=0.12, title_bonus=True):
             "quote": sent,
             "offset": off,
             "verified": verified,
-            # 证据线索：更正 / 时间条件（只暴露给上层与调试看，判定走上面的 reasons）
+            # 证据线索：更正 / 时间条件 / 有效区间（只暴露给上层与调试看，判定走上面的 reasons）
             "correction": corr,
             "temporal": temp,
+            "validity": validity(sent, corr, temp),
         }
         # 只有相关度相当的段落才能否决；差得远的只当噪声
         if reasons and (idx <= 1 and sim >= max(min_sim, best_sim * 0.95) or (mm and idx == 0)):
@@ -524,6 +565,64 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lin
             if len(pool) >= max_lines:
                 return pool
     return pool
+
+
+def anchor_of(item):
+    """证据条目的持久化锚点：只留能独立定位原文的字段，能存进记忆卡/归档。
+
+    Zep 的 Episode 子图把原始消息和事实边双向索引（事实可回溯到原文 episode，
+    episode 也能查回它产生的实体和事实）。这里的锚点是那套索引的单跳版：
+    判定结论 → 原文段落 → 行号，随时可复验。
+    """
+    return {
+        "id": item.get("id", ""),
+        "source": item.get("source", ""),
+        "lines": item.get("lines", []),
+        "offset": item.get("offset"),
+        "quote": item.get("quote", ""),
+    }
+
+
+def locate(anchor, sections):
+    """拿锚点回原语料查：区分「原文里确实没有」和「有、只是召回没捞到」。
+
+    返回 found / verified 两个独立信号：
+      found=False    当前语料里找不到这条证据的来源（换了语料，或记忆卡是别处写的）
+      verified=False 找到了原段落，但引文不在 offset 处一字不差（引用是编的/被改过）
+    只有 found 且 verified 才算「原文在、引用准」。
+    """
+    aid = anchor.get("id")
+    asrc = anchor.get("source")
+    for s in sections:
+        if aid and s.get("id") != aid:
+            continue
+        if not aid and asrc and (s.get("source") or s.get("file")) != asrc:
+            continue
+        t = s.get("text") or s.get("content") or ""
+        off = anchor.get("offset")
+        q = anchor.get("quote") or ""
+        ok = isinstance(off, int) and off >= 0 and bool(q) and t[off:off + len(q)] == q
+        slines = s.get("lines") or [1, 1]
+        base = slines[0] if isinstance(slines, (list, tuple)) and slines else 1
+        ln = base + t[:off].count("\n") if ok else None
+        return {
+            "found": True,
+            "verified": ok,
+            "id": s.get("id", ""),
+            "source": s.get("source") or s.get("file") or asrc or "",
+            "lines": [ln, ln] if ln is not None else slines,
+            "text": t,
+            "quote": q,
+        }
+    return {
+        "found": False,
+        "verified": False,
+        "id": "",
+        "source": asrc or "",
+        "lines": anchor.get("lines", []),
+        "text": "",
+        "quote": anchor.get("quote", ""),
+    }
 
 
 def judge(question, sections, top_n=8, min_sim=0.12, title_bonus=True):
