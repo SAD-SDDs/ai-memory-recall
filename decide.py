@@ -345,8 +345,8 @@ def negation_near(sent, terms, window=6):
 def correction_conflict(q_content, q_chars, corr):
     """问句问的是「更正前的旧说法」→ 这是反证，不是支持。
 
-    例：原文「以前叫小臭鱼，现在改叫汐了」，问「我叫小臭鱼吗」——
-    问句内容只命中 before（小臭鱼）、不命中 after（汐），说明问的是已被句子自己推翻的旧说法。
+    例：原文「以前叫阿青，现在改叫阿远了」，问「我叫阿青吗」——
+    问句内容只命中 before（阿青）、不命中 after（阿远），说明问的是已被句子自己推翻的旧说法。
     返回 None（不涉及更正 / 问句也命中更正后），否则返回一句人话原因。
     """
     if not corr:

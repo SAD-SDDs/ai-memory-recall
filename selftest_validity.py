@@ -31,12 +31,12 @@ def main():
 
     # --- validity：按「值」记时间线；抽不到 null，不编 ---
     cases = [
-        ("更正当日", "以前叫小臭鱼，2026-11-13 改叫汐了",
-         {"old.value": "小臭鱼", "old.invalid_at": "2026-11-13",
-          "new.value": "汐", "new.valid_from": "2026-11-13", "new.invalid_at": None,
+        ("更正当日", "以前叫阿青，2026-11-13 改叫阿远了",
+         {"old.value": "阿青", "old.invalid_at": "2026-11-13",
+          "new.value": "阿远", "new.valid_from": "2026-11-13", "new.invalid_at": None,
           "event.basis": "correction", "event.date": "2026-11-13",
           "event.date_source": "sentence_text", "event.precision": "day"}),
-        ("后来无日期", "先住长沙，后来搬到北京",
+        ("后来无日期", "先住江城，后来搬到北京",
          {"old.invalid_at": None, "new.valid_from": None,
           "event.basis": "shift", "event.date": None}),
         ("普通日期", "2026-03-05 搬家了",
@@ -83,8 +83,8 @@ def main():
 
     # --- 端到端：CONFLICT 条目自带 validity；锚点能反查回原文 ---
     corpus = [{"id": "n1", "source": "c.md", "lines": [1, 2],
-               "text": "以前叫小臭鱼，2026-11-13 改叫汐了。"}]
-    out = judge("我叫小臭鱼吗", corpus)
+               "text": "以前叫阿青，2026-11-13 改叫阿远了。"}]
+    out = judge("我叫阿青吗", corpus)
     ok = out["verdict"] == "CONFLICT" and bool(out["conflict"])
     if ok:
         item = out["conflict"][0]

@@ -14,12 +14,12 @@ from decide import evidence_pool
 
 SECTIONS = [
     {"id": "x1", "source": "m.md", "lines": [10, 14],
-     "text": "我的名字是汐，以前叫小臭鱼。\n我住在长沙，后来搬到了别处。\n画画用数位板和触控笔。\n画画用数位板和触控笔。"},
+     "text": "我的名字是阿远，以前叫阿青。\n我住在江城，后来搬到了别处。\n画画用数位板和触控笔。\n画画用数位板和触控笔。"},
 ]
 
 
 def main():
-    pool = evidence_pool("我住哪", SECTIONS, topic_terms=["住", "长沙"], pred_terms=None)
+    pool = evidence_pool("我住哪", SECTIONS, topic_terms=["住", "江城"], pred_terms=None)
     bad = 0
     for item in pool:
         ft = item["full_text"]

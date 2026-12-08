@@ -16,7 +16,7 @@ CORPUS = [
     {"source": "b.md", "title": "猫", "lines": [1, 3],
      "text": "家里有两只猫，一只叫豆豆，一只叫团团。"},
     {"source": "c.md", "title": "名字", "lines": [1, 2],
-     "text": "以前叫小臭鱼，现在改叫汐了。"},
+     "text": "以前叫阿青，现在改叫阿远了。"},
     {"source": "d.md", "title": "机械臂", "lines": [1, 2],
      "text": "把机械臂改叫爪子了。"},
 ]
@@ -30,8 +30,8 @@ CASES = [
     ("我用 Python 3.11.4 吗", "SUPPORT"),
     ("我用 Python 3.12 吗", "CONFLICT"),
     ("我养了狗吗", "INSUFFICIENT"),
-    ("我叫小臭鱼吗", "CONFLICT"),
-    ("我叫汐吗", "SUPPORT"),
+    ("我叫阿青吗", "CONFLICT"),
+    ("我叫阿远吗", "SUPPORT"),
     ("我的机械臂叫机械臂吗", "CONFLICT"),
     ("我的机械臂叫爪子吗", "SUPPORT"),
 ]

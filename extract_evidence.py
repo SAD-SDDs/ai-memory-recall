@@ -74,7 +74,7 @@ CORR_MISREM = ("记错", "记错了", "搞错", "弄错", "记岔", "误记")
 JUNK = "，。；;、 了把将「」『』\"'：:"
 
 # 「改叫/改名」类句式里，旧名前的引导词和可能夹在中间的日期：
-# 「以前叫小臭鱼，2026-11-13 改叫汐了」→ 旧值应该是「小臭鱼」，不是整段修饰语。
+# 「以前叫阿青，2026-11-13 改叫阿远了」→ 旧值应该是「阿青」，不是整段修饰语。
 OLD_PREFIX = ("以前叫", "原来叫", "原先叫", "曾经叫", "曾叫", "本来是", "原本是",
               "旧名是", "原名是", "以前是", "原来是", "旧名", "原名")
 RE_TRAIL_DATE = re.compile(r"[,，\s]*\d{4}-\d{2}-\d{2}\s*$")
@@ -87,6 +87,19 @@ def _clean_old(s):
             break
     s = RE_TRAIL_DATE.sub("", s)
     return s.strip(JUNK)
+
+
+# 「以前 叫X，现在 改叫Y」里，X/Y 常带着谓语前缀（叫/是/改叫/改成）。
+# 不剥掉的话，「我叫阿青」的「叫阿」会跟 after「改叫阿远」的「叫阿」撞上，
+# 把「问旧名」误当成「也命中了新名」，反证被放过。
+VERB_PREFIX = ("改名叫", "改叫", "改名为", "改成", "换成", "叫", "是")
+
+
+def _strip_verb(s):
+    for p in VERB_PREFIX:
+        if s.startswith(p) and len(s) > len(p):
+            return s[len(p):].strip(JUNK)
+    return s
 
 
 def correction(sent, window=12):
@@ -105,8 +118,8 @@ def correction(sent, window=12):
             am = tail.find(aw)
             if am < 0:
                 continue
-            before = sent[bm + len(bw):bm + am].strip(JUNK)
-            after = sent[bm + am + len(aw):bm + am + len(aw) + window].strip(JUNK)
+            before = _strip_verb(sent[bm + len(bw):bm + am].strip(JUNK))
+            after = _strip_verb(sent[bm + am + len(aw):bm + am + len(aw) + window].strip(JUNK))
             if before and after:
                 return {"type": "before_after", "before": before, "after": after}
     # 2. 「X 其实是 / 实际上 / 其实 Y」：before = 标记词之前（可空，句首「其实」只是语气）
@@ -228,7 +241,7 @@ SELFTEST = [
     # (句子, 期望)
     # corr:type 只查类型；corr:type:before:after 额外查 before/after 是否抽准
     ("我还没买过苹果手机", "neg:还没", None),
-    ("以前叫小臭鱼，现在叫汐", "corr:before_after", None),
+    ("以前叫阿青，现在叫阿远", "corr:before_after", None),
     ("其实是记错了，那天没出门", "corr:actually", None),
     ("适者生存其实是稳定者生存", "corr:actually:适者生存:稳定者生存", None),
     ("把「机械臂」改叫「臂」了", "corr:renamed:机械臂:臂", None),
