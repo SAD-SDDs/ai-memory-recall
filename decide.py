@@ -50,6 +50,13 @@ QUESTION_NEG = ("有没有", "是不是", "能不能", "要不要", "会不会",
 # 只由这些字组成的二元组不带内容，不参与「内容重叠」判断
 FUNC_CHARS = set("的 了 是 在 我 你 他 她 它 们 和 与 及 或 有 没 吗 呢 吧 啊 就 都 也 很 太 这 那 个 什 么 怎 为 哪 多 少 请 问 一 下 可 以 会 能 要 过 去 来 说 被".split())
 
+# 数量词不是内容词：问「养了一只猫」不该跟「做一只手」重叠，
+# 问「只有三格」不该跟「只有三条条幅」重叠。数字+量词的二元组一律不算。
+NUM_CHARS = set("一二三四五六七八九十百千万亿两零")
+QUANT_CHARS = set("只个条格页张本片部台辆把份次场米克斤升秒分天年月日岁位层间套双件批期届")
+# 程度/范围副词：修饰语气，不构成可核对的内容
+DEGREE_TERMS = ("只有", "只是", "就是", "还是", "也是", "都是", "才是")
+
 FIRST_PERSON = ("我", "我们", "咱", "咱们")
 # 指称：只有问句真正在问「是不是同一辆/原车」时，原文只说「一辆同型号」才算证据不足。
 # 单纯「这辆/那辆」是随手指向（deixis），不构成身份要求，不能据此否掉「持有」这类事实。
@@ -281,12 +288,41 @@ def content_terms(term_set):
         # 「第 21 页」重叠。数字对齐走 value_mismatch / attr_hit，不走内容重叠。
         if t.isdigit():
             continue
+        # 虚词+数字（有三/了两）是跨词切分，不算内容；数量词「一只/三格」保留在
+        # 词集里（正确证据可能是「三格定稿」），但判定支持时只认实质词，见 substantive_terms
+        if len(t) == 2:
+            if (t[0] in FUNC_CHARS and t[1] in NUM_CHARS) or (t[0] in NUM_CHARS and t[1] in FUNC_CHARS):
+                continue
+        if t in DEGREE_TERMS:
+            continue
         out.add(t)
     return out
 
 
+def substantive_terms(term_set):
+    """共享词里的实质内容：数量词（一只/三格）与程度词（只有）不能单独当支持。"""
+    return {t for t in term_set
+            if not (len(t) == 2 and t[0] in NUM_CHARS and t[1] in QUANT_CHARS)
+            and t not in DEGREE_TERMS}
+
+
 def content_chars(text):
     return set(ch for ch in text if "\u4e00" <= ch <= "\u9fff" and ch not in FUNC_CHARS)
+
+
+def _title_only(sent, piece):
+    """piece 只出现在《书名》里、正文别处没再出现 → 它只是书名的一部分，不是正文内容。
+
+    问「我的漫画只有三格」撞上《理解漫画》的 PDF 记录：那是书名，不是「我的漫画」。
+    """
+    hit = False
+    for m in re.finditer(r"《[^》]{0,40}》", sent):
+        if piece in m.group(0):
+            hit = True
+            outside = sent[:m.start()] + sent[m.end():]
+            if piece in outside:
+                return False
+    return hit
 
 
 def negation_near(sent, terms, window=6):
@@ -406,6 +442,12 @@ def _judge_single(question, sections, top_n=8, min_sim=0.12, title_bonus=True, u
         sent_terms = tokens(sent)
         shared_content = q_content & content_terms(sent_terms)
         shared_chars = q_chars & content_chars(sent)
+        # 单字证据里，「只」「三」这类量词/数字撞了不算内容（「养了一只猫」vs「做一只手」）
+        shared_chars = {c for c in shared_chars if c not in NUM_CHARS and c not in QUANT_CHARS}
+        # 「我的 X」：X 只出现在书名号里 → 那是书名，不是我的东西
+        if q_first_person:
+            shared_content = {t for t in shared_content if not _title_only(sent, t)}
+            shared_chars = {c for c in shared_chars if not _title_only(sent, c)}
         # 日期/版本常写在标题里（"# 2026-03-05 搬家"），核对属性时把标题接上
         a_sent = attrs(s.get("title", "") + "。" + sent)
         # 值是否存在，按「整段」判断：同一段里别处的句子也能证明这个值
@@ -503,7 +545,8 @@ def _judge_single(question, sections, top_n=8, min_sim=0.12, title_bonus=True, u
             kind for kind in ("version", "date", "num")
             if q_attrs[kind] and not (set(q_attrs[kind]) & set(sec_attrs[kind]))
         ]
-        if not missing and (shared_content or shared_chars or not q_content):
+        # 支持必须有实质证据：实义词重叠，或足够强的单字重叠（量词/数字不算）
+        if not missing and (substantive_terms(shared_content) or shared_chars):
             item["why"] = "属性齐、内容重叠（词 %d / 字 %d）" % (len(shared_content), len(shared_chars))
             supports.append(item)
 
