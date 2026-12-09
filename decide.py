@@ -93,6 +93,27 @@ def has_negation(text):
     return any(w in t for w in NEG_WORDS)
 
 
+# 「不」的假否定搭配：不错=好、不一会儿=很快…这些「不」不构成否定
+FALSY_NEG = ("不错", "不赖", "不一会儿", "不巧", "不单", "不只", "不光", "不仅", "不止",
+             "不妨", "不好意思", "了不起", "来不及", "怪不得")
+_RE_NEG = re.compile("|".join(sorted((re.escape(w) for w in NEG_WORDS), key=len, reverse=True)))
+
+
+def neg_parity(text):
+    """窗口里有几处否定：奇数次=被否定，偶数次=双重否定（等于没否定）。
+
+    「那个方案不是不行」= 可行。只数「有没有否定词」会把双重否定读成否定，
+    再把问句的「不行」当成同向支持——方向反了。
+    """
+    t = text
+    for q in QUESTION_NEG:
+        t = t.replace(q, " ")
+    for f in FALSY_NEG:
+        # 等长占位，避免「不错」里的「不」被算成否定；保持位置不变
+        t = t.replace(f, "\u3000" * len(f))
+    return len(_RE_NEG.findall(t)) % 2 == 1
+
+
 def sentences(text):
     parts = re.split(r"(?<=[。！？!?；;\n])", text)
     return [p.strip() for p in parts if p.strip()]
@@ -326,9 +347,10 @@ def _title_only(sent, piece):
 
 
 def negation_near(sent, terms, window=6):
-    """否定词是否紧贴在「与问句重叠的词」旁边。
+    """否定词是否紧贴在「与问句重叠的词」旁边，且该说法的极性被反转。
 
     句子里随便一个「不」不算反证——必须贴在同一个说法上（「没买」「没去过」）。
+    双重否定按偶数次算：「不是不行」= 可行，不能被当成「不行」。
     """
     for term in terms:
         if not term:
@@ -336,10 +358,36 @@ def negation_near(sent, terms, window=6):
         for m in re.finditer(re.escape(term), sent):
             lo = max(0, m.start() - window)
             hi = min(len(sent), m.end() + window)
-            piece = sent[lo:hi]
-            if any(w in piece for w in NEG_WORDS):
+            if neg_parity(sent[lo:hi]):
                 return True
     return False
+
+
+# 未来意向：打算/准备/计划…是「还没发生」，不能当成已经发生的事实
+FUTURE_WORDS = ("打算", "准备", "计划", "将要", "未来", "考虑", "想要", "想过")
+
+
+def future_intent_near(sent, terms, window=10):
+    """未来意向词是否贴着同一说法。命中说明这句只讲打算，事实没发生。"""
+    for w in FUTURE_WORDS:
+        i = sent.find(w)
+        while i >= 0:
+            piece = sent[max(0, i - window): i + len(w) + window]
+            if any(t and t in piece for t in terms):
+                return True
+            i = sent.find(w, i + 1)
+    return False
+
+
+def attr_values_in(q_attrs, sent):
+    """问句里给了、并且在这句里原样出现的属性值（数字/版本/日期/英文标识）。"""
+    out = []
+    low = sent.lower()
+    for kind in ("num", "version", "date", "cnnum", "ascii"):
+        for v in q_attrs.get(kind, []):
+            if v and v.lower() in low:
+                out.append(v)
+    return out
 
 
 NAMING_TERMS = ("叫", "叫做", "称呼", "名字", "名叫", "被称为", "称作")
@@ -396,6 +444,176 @@ def correction_conflict(q_content, q_chars, corr, question=""):
         return None
     return "更正句：原文「%s → %s」，问句问的是更正前的旧说法" % (before, after)
 
+
+
+MOVE_PAT = re.compile(r"从([^，。；;]{1,8}?)搬(?:到|去)")
+
+
+def move_away_conflict(question, sent, shared_content, shared_chars):
+    """「从江城搬到京城」问「现在住江城吗」：X 是搬走的旧地址，不是现在的住处。"""
+    m = MOVE_PAT.search(sent)
+    if not m:
+        return None
+    origin = m.group(1)
+    o_terms = content_terms(tokens(origin))
+    o_chars = content_chars(origin)
+    if (shared_content & o_terms) or (shared_chars & o_chars):
+        return "时间不符：问的是搬走前的旧地址，原文说已从「%s」搬到别处" % origin
+    return None
+
+
+DEVICE_TERMS = ("台式机", "笔记本", "一体机", "平板", "手机", "数位板", "ipad", "主机",
+                "显示器", "服务器", "掌机")
+
+
+def attribution_conflict(question, sent, q_attrs):
+    """「4090 是台式机吗」撞上「台式机配 4080，4090 装在笔记本上」：值绑错了对象。
+
+    只查「X 是 Y 吗」且 Y 是设备类别的问句：在句子里找到 X 所在的子句，
+    若该子句把 X 绑在另一个设备 Z 上，而 Y 出现在别处，就是交叉错位。
+    """
+    q = question.strip(" ？?。！!")
+    if not q.endswith("吗"):
+        return None
+    core = q[:-1]
+    if "是" not in core:
+        return None
+    left, right = core.rsplit("是", 1)
+    right_low = right.lower()
+    dev = [d for d in DEVICE_TERMS if d in right_low]
+    if not dev:
+        return None
+    vals = [v for kind in ("num", "ascii", "version") for v in q_attrs.get(kind, [])]
+    left_terms = content_terms(tokens(left)) | content_chars(left)
+    for clause in re.split(r"[，,；;。]", sent):
+        cl = clause.lower()
+        if vals:
+            hit_left = any(v.lower() in cl for v in vals)
+        else:
+            hit_left = any(t in clause for t in left_terms)
+        if not hit_left:
+            continue
+        other = [d for d in DEVICE_TERMS if d in cl and d not in dev]
+        if other and dev[0] in sent.lower():
+            return "属性错位：原文把这个值绑在「%s」上，不是「%s」" % (other[0], dev[0])
+    return None
+
+
+_RE_ON_LOC = re.compile(r"在\s*([A-Za-z0-9][A-Za-z0-9 ]{0,15}?)\s*上")
+
+PRED_HEADS = ("拿过", "得过", "获得", "买过", "换了", "换过", "去过", "住在", "住",
+              "用", "买", "拿", "吃", "说", "画", "做", "叫", "是", "有", "换",
+              "上色", "连载", "获奖", "投稿")
+
+
+def subject_predicate(question):
+    """把「我的 X + 谓语」拆成 (主语, 谓语)；拆不动返回 None。
+
+    只对含「我的」的问句生效，避免影响普通问句。
+    """
+    if "我的" not in question:
+        return None
+    q = question.strip(" ？?。！!")
+    for f in QUESTION_NEG:
+        q = q.replace(f, "")
+    i = q.find("我的")
+    body = q[i + 2:]
+    if not body:
+        return None
+    best = None
+    for v in PRED_HEADS:
+        j = body.rfind(v)
+        if j < 0:
+            continue
+        # 取最靠后的谓语动词（主语是最长的那个名词短语）；
+        # 同位置时取更长匹配——「漫画拿过奖」的「拿过」胜过「画」被当成动词。
+        if best is None or (j, len(v)) > (best[0], len(best[1])):
+            best = (j, v)
+    if best is None:
+        return None
+    subj, pred = body[:best[0]].strip(" 的"), body[best[0]:]
+    if not subj or not pred:
+        return None
+    return subj, pred
+
+
+def support_shape_ok(question, sent, q_attrs):
+    """支持的形状：问句的主语与谓语都得落在这句里。
+
+    「我的漫画拿过奖吗」只撞上「漫画」（主语）不算支持——谓语「拿过奖」没出现，
+    说明这条事实没被记录；「我的笔刷是在 iPad 上买的吗」只撞上「买」同理。
+    """
+    sp = subject_predicate(question)
+    if not sp:
+        return True
+    subj, pred = sp
+    s_side = content_chars(subj) | content_terms(tokens(subj))
+    p_side = content_chars(pred) | content_terms(tokens(pred))
+    sent_side = content_chars(sent) | content_terms(tokens(sent))
+    vals = attr_values_in(q_attrs, sent)
+    subj_ok = bool(s_side & sent_side) or bool(vals)
+    pred_ok = bool(p_side & sent_side) or bool(vals)
+    # 「在 iPad 上买的」这类地点关系：值、方位词、动词要贴着出现，才算同一句里
+    # 把两者连起来；「笔刷和 iPad 都是上个月买的」只并列了主题词，关系是缺的。
+    loc = _RE_ON_LOC.search(question)
+    if loc:
+        m = re.search(re.escape(loc.group(1)) + r".{0,2}上", sent, re.I)
+        if not m:
+            return False
+        tail = sent[m.end():m.end() + 4]
+        if p_side and not any(t in tail for t in p_side):
+            return False
+    return subj_ok and pred_ok
+
+
+OWNERSHIP_MARK = ("名下", "登记在", "产权", "过户", "贷款", "按揭", "首付", "他出的钱",
+                  "她出的钱", "借钱买的", "挂在他", "挂在她")
+POSSESS_MARK = ("钥匙在我这", "我天天开", "我每天开", "我在开", "我开着", "我天天用",
+                "我在用", "我拿着", "我保管", "停在我", "放我这", "归我用")
+
+
+def ownership_split(question, sections):
+    """「那辆车是我的吗」：持有被支持、所有权不支持 → PARTIAL。
+
+    不拆命题就会整条判成支持（钥匙在我这）或整条判成冲突（登记在我哥名下）。
+    只看问句是否在问「归我所有」，证据里分别找持有线索与所有权线索。
+    """
+    if not re.search(r"(?:是|归|属于)(?:我|我的)的?(?:吗|吧)", question):
+        return None
+    sup, con = [], []
+    for s in sections:
+        t = s.get("text") or s.get("content") or ""
+        for sent in sentences(t):
+            clauses = [c for c in re.split(r"[，,；;、]|但", sent) if c.strip()]
+            for c in clauses:
+                if any(w in c for w in OWNERSHIP_MARK):
+                    con.append(_own_item(s, t, sent, c, "所有权不在「我」名下：%s" % c))
+                elif any(w in c for w in POSSESS_MARK):
+                    sup.append(_own_item(s, t, sent, c, "持有被支持：%s" % c))
+    if not sup and not con:
+        return None
+    if sup and con:
+        verdict = "PARTIAL"
+    elif sup:
+        verdict = "SUPPORT"
+    else:
+        verdict = "CONFLICT"
+    return {"verdict": verdict, "support": sup[:3], "conflict": con[:3]}
+
+
+def _own_item(sec, full_text, sent, clause, why):
+    off = full_text.find(sent)
+    return {
+        "id": sec.get("id", ""),
+        "source": sec.get("source", ""),
+        "lines": sec.get("lines", []),
+        "sim": 1.0,
+        "overlap": len(clause),
+        "quote": sent,
+        "offset": off,
+        "verified": off >= 0 and full_text[off:off + len(sent)] == sent,
+        "why": why,
+    }
 
 
 def _judge_single(question, sections, top_n=8, min_sim=0.12, title_bonus=True, use_rrf=False):
@@ -499,6 +717,19 @@ def _judge_single(question, sections, top_n=8, min_sim=0.12, title_bonus=True, u
         if not shared_content and not shared_chars and not attr_hit and not mm:
             continue
 
+        # 未来意向（「等预算下来打算换张卡」）不是已发生的事实：
+        # 问「换了吗」时它既不能支持、也不能当反证，只能算没记录。
+        probe_terms = list(shared_content) + list(shared_chars) + attr_values_in(q_attrs, sent)
+        if future_intent_near(sent, probe_terms) and any(
+                k in question for k in ("过", "了", "吗", "吧", "没有", "是否")):
+            notes.append({
+                "id": s.get("id", ""), "source": s.get("source", ""),
+                "lines": s.get("lines", []), "sim": round(sim, 4),
+                "quote": sent, "offset": text.find(sent),
+                "why": "原文只是未来意向（打算/准备…），事实还没发生",
+            })
+            continue
+
         # 指称检查：问「原车/同一辆」，原文只写「一辆同型号」→ 不足，不能判支持
         if any(w in question for w in IDENTITY_WORDS) and not any(w in sent for w in ("原", "这辆", "那辆")) \
                 and any(w in sent for w in INDEF_WORDS):
@@ -512,7 +743,7 @@ def _judge_single(question, sections, top_n=8, min_sim=0.12, title_bonus=True, u
 
         reasons = []
         sent_sim = best[0]
-        strong = bool(shared_content) and (sent_sim >= 0.12 or attr_hit)
+        strong = (bool(shared_content) or bool(shared_chars)) and (sent_sim >= 0.12 or attr_hit)
         # 时间态：问句问「现在」，证据句是「当时/后来变了」→ 不能当现在的支持。
         # 关键：时间不符 ≠ 事实冲突。「后来搬到京城」问「现在住京城吗」是支持（新值=现在），
         # 只有问「住江城吗」（旧值）才是冲突。所以按「后来」切新旧两区分别看。
@@ -532,10 +763,21 @@ def _judge_single(question, sections, top_n=8, min_sim=0.12, title_bonus=True, u
             elif temporal_state(sent, temp) == "past":
                 # 只有「当时/那时候」没有「后来」→ 只说当时没说现在，跳过
                 continue
+            mv = move_away_conflict(question, sent, shared_content, shared_chars)
+            if mv:
+                reasons.append(mv)
         if q_first_person and shared_content and not want_attr and any(w in sent for w in OTHER_SUBJECT) and not any(w in sent for w in FIRST_PERSON):
             reasons.append("主体不符（问的是我，原文讲的是别人）")
-        if negation_near(sent, list(shared_content) + list(shared_chars)) != q_neg and strong and not is_wh and not want_attr:
-            reasons.append("否定极性相反（否定词紧贴同一说法）")
+        ac = attribution_conflict(question, sent, q_attrs)
+        if ac:
+            reasons.append(ac)
+        neg_terms = list(shared_content) + list(shared_chars) + attr_values_in(q_attrs, sent)
+        # 问句带具体值时，否定只有贴在那个具体值上才算数（「4090 一直没下单」）；
+        # 不贴值的「不」可能是别的说法，不能拿来翻极性。
+        attr_neg = any(negation_near(sent, [v], window=8) for v in attr_values_in(q_attrs, sent))
+        if negation_near(sent, neg_terms) != q_neg and strong and not is_wh \
+                and (not want_attr or attr_neg):
+            reasons.append("否定极性相反（否定词紧贴同一说法，双重否定按偶数次算）")
         if mm and (shared_content or shared_chars or attr_hit):
             kind, qv_list, sv_list = mm
             reasons.append("值不符（%s）：问句 %s / 原文 %s" % (kind, qv_list, sv_list))
@@ -578,8 +820,11 @@ def _judge_single(question, sections, top_n=8, min_sim=0.12, title_bonus=True, u
             kind for kind in ("version", "date", "num")
             if q_attrs[kind] and not (set(q_attrs[kind]) & set(sec_attrs[kind]))
         ]
+        # 英文标识（iPad / Python）是关系词：它必须在被引用的这句里，不能靠同段别句凑
+        missing_ascii = [v for v in q_attrs.get("ascii", []) if v.lower() not in sent.lower()]
         # 支持必须有实质证据：实义词重叠，或足够强的单字重叠（量词/数字不算）
-        if not missing and (substantive_terms(shared_content) or shared_chars):
+        if not missing and not missing_ascii and (substantive_terms(shared_content) or shared_chars) \
+                and support_shape_ok(question, sent, q_attrs):
             item["why"] = "属性齐、内容重叠（词 %d / 字 %d）" % (len(shared_content), len(shared_chars))
             supports.append(item)
 
@@ -801,6 +1046,22 @@ def judge(question, sections, top_n=8, min_sim=0.12, title_bonus=True, use_rrf=F
             "support": [],
             "conflict": [],
             "considered": [],
+        }
+
+    # 「X 是我的吗」要拆成两条：持有（钥匙/在用）与所有权（登记/贷款）。不拆就会
+    # 整条判成支持或整条判成冲突，丢掉「部分支持」。
+    ow = ownership_split(question, sections)
+    if ow:
+        return {
+            "verdict": ow["verdict"],
+            "question": question,
+            "claims": [question.strip(" ？?。")],
+            "claim_verdicts": [ow["verdict"]],
+            "support": ow["support"],
+            "conflict": ow["conflict"],
+            "notes": [],
+            "considered": [],
+            "min_sim": round(min_sim, 3),
         }
 
     claims = split_claims(question)
