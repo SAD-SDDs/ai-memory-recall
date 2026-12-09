@@ -342,12 +342,41 @@ def negation_near(sent, terms, window=6):
     return False
 
 
-def correction_conflict(q_content, q_chars, corr):
+NAMING_TERMS = ("叫", "叫做", "称呼", "名字", "名叫", "被称为", "称作")
+QUESTION_INDICATORS = ("什么", "啥", "哪", "谁", "怎么", "多少", "几")
+
+def _naming_asserts(question, before):
+    """问句是否在断言「名字 = before」。
+
+    「叫机械臂吗」「名叫机械臂」→ 断言；「叫什么」「什么名字」→ 问名字本身，不算。
+    只认命名动词后紧跟（8 字内）before 的内容词。
+    """
+    if not question:
+        return False
+    if any(w in question for w in ("什么", "啥", "哪", "谁", "怎么", "多少")):
+        return False
+    b_terms = content_terms(tokens(before))
+    if not b_terms:
+        return False
+    for verb in ("叫做", "名叫", "被称为", "称作", "称呼", "叫", "名字"):
+        idx = 0
+        while True:
+            i = question.find(verb, idx)
+            if i < 0:
+                break
+            tail = question[i + len(verb): i + len(verb) + 8]
+            if any(t in tail for t in b_terms):
+                return True
+            idx = i + 1
+    return False
+
+
+def correction_conflict(q_content, q_chars, corr, question=""):
     """问句问的是「更正前的旧说法」→ 这是反证，不是支持。
 
     例：原文「以前叫阿青，现在改叫阿远了」，问「我叫阿青吗」——
     问句内容只命中 before（阿青）、不命中 after（阿远），说明问的是已被句子自己推翻的旧说法。
-    返回 None（不涉及更正 / 问句也命中更正后），否则返回一句人话原因。
+    返回 None（不涉及更正 / 问句也命中更正后 / 问句没在断言 before 是名字），否则返回一句人话原因。
     """
     if not corr:
         return None
@@ -362,7 +391,11 @@ def correction_conflict(q_content, q_chars, corr):
         return None
     if after and (q_content & content_terms(tokens(after))):
         return None  # 问句也命中更正后的说法 → 正常支持 after
+    # 命名断言门：问「机械臂是什么颜色」「机械臂叫什么」不是问旧名，不能拦。
+    if not _naming_asserts(question, before):
+        return None
     return "更正句：原文「%s → %s」，问句问的是更正前的旧说法" % (before, after)
+
 
 
 def _judge_single(question, sections, top_n=8, min_sim=0.12, title_bonus=True, use_rrf=False):
@@ -507,7 +540,7 @@ def _judge_single(question, sections, top_n=8, min_sim=0.12, title_bonus=True, u
             kind, qv_list, sv_list = mm
             reasons.append("值不符（%s）：问句 %s / 原文 %s" % (kind, qv_list, sv_list))
         corr = E.correction(sent)
-        cc = correction_conflict(q_content, q_chars, corr)
+        cc = correction_conflict(q_content, q_chars, corr, q_plain)
         if cc:
             reasons.append(cc)
 
