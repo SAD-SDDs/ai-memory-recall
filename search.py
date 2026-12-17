@@ -18,15 +18,19 @@ import sys
 
 import calibrate as C
 import decide as D
+import rerank as R
 
 
-def rank(question, sections, top_k=5):
-    """与 decide._judge_single 的检索排序一致（余弦 + 标题加权）。"""
-    qv, _ = D.unit_vec(D.tokens(question))
-    q_plain = question
+def rank(question, sections, top_k=5, rerank=None):
+    """与 decide._judge_single 的检索排序一致（余弦 + 标题 + 主题/标签 + 最近提及）。"""
+    cfg = R.resolve(rerank)
+    q_norm = R.alias_text(question, cfg)
+    qv, _ = D.unit_vec(D.tokens(q_norm))
+    q_plain = q_norm
     for f in D.QUESTION_NEG:
         q_plain = q_plain.replace(f, "")
     q_chars = D.content_chars(q_plain)
+    anchor = R.corpus_anchor(sections) if cfg.get("recency", True) else None
 
     scored = []
     for s in sections:
@@ -34,18 +38,21 @@ def rank(question, sections, top_k=5):
         if not body:
             continue
         full = (s.get("title", "") + "。\n" + body).strip()
-        sv, _ = D.unit_vec(D.tokens(full))
+        full_norm = R.alias_text(full, cfg)
+        sv, _ = D.unit_vec(D.tokens(full_norm))
         base = C.cosine(qv, sv)
-        title_chars = D.content_chars(s.get("title", ""))
+        title_chars = D.content_chars(R.alias_text(s.get("title", ""), cfg))
         bonus = min(0.25, 0.05 * len(q_chars & title_chars))
-        scored.append((base + bonus, s))
+        meta_bonus = R.metadata_bonus(q_chars, s, D.content_chars, cfg)
+        rec_bonus = R.recency_bonus(s, anchor, cfg)
+        scored.append((base + bonus + meta_bonus + rec_bonus, s))
     scored.sort(key=lambda x: -x[0])
     return scored[:top_k]
 
 
-def search(question, sections, top_k=5):
+def search(question, sections, top_k=5, rerank=None):
     out = []
-    for i, (score, s) in enumerate(rank(question, sections, top_k), 1):
+    for i, (score, s) in enumerate(rank(question, sections, top_k, rerank=rerank), 1):
         out.append({
             "rank": i,
             "id": s.get("id", ""),
@@ -63,10 +70,14 @@ def main():
     ap.add_argument("query")
     ap.add_argument("--top", type=int, default=5)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--no-alias", action="store_true")
+    ap.add_argument("--no-metadata", action="store_true")
+    ap.add_argument("--no-recency", action="store_true")
     a = ap.parse_args()
 
     sections = json.load(open(a.adj, encoding="utf-8")).get("sections", [])
-    res = search(a.query, sections, a.top)
+    cfg = {"alias": not a.no_alias, "metadata": not a.no_metadata, "recency": not a.no_recency}
+    res = search(a.query, sections, a.top, rerank=cfg)
 
     if a.json:
         print(json.dumps(res, ensure_ascii=False, indent=1))
