@@ -1397,7 +1397,7 @@ def echoes_question(sent, question, win=4):
     return any(core[i:i + win] in sent for i in range(len(core) - win + 1))
 
 
-def evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lines=400):
+def evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lines=400, stats=None):
     """把「段」拆成「句」，只留可能支撑这句话的句子，作为证据池。
 
     为什么要有这一层：按段取证据时，一句关键话会被整段里其它内容稀释，
@@ -1409,11 +1409,17 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lin
     否则 240 段语料超 400 句时会截断丢句。返回的每一项形状与 sections 一致，
     可直接喂 judge()；额外带 offset/full_text，让判定层能把句子回溯到原段落位置
     做 verified 校验、并算准物理行号。
+
+    stats 不为 None 时写入池统计：pool_size / max_lines / cap_hit / truncated /
+    eligible_sentences / dropped_sentences / dropped_ids / candidate_sections。
     """
     def body(s):
         return s.get("text") or s.get("content") or ""
 
     pool = []
+    eligible = 0
+    dropped_sentences = 0
+    dropped_ids = []
     for s in sections:
         t = body(s)
         if not t:
@@ -1432,6 +1438,15 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lin
                 continue
             if pred_terms and not any(p in sent for p in pred_terms):
                 continue
+            eligible += 1
+            if len(pool) >= max_lines:
+                if stats is None:
+                    return pool
+                dropped_sentences += 1
+                sid = s.get("id")
+                if sid is not None and sid not in dropped_ids:
+                    dropped_ids.append(sid)
+                continue
             line_no = base_line + t[:start].count("\n")
             pool.append({
                 "id": s.get("id"),
@@ -1443,8 +1458,18 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lin
                 "offset": start,
                 "full_text": t,
             })
-            if len(pool) >= max_lines:
-                return pool
+    if stats is not None:
+        stats.clear()
+        stats.update({
+            "pool_size": len(pool),
+            "max_lines": max_lines,
+            "cap_hit": bool(max_lines > 0 and len(pool) >= max_lines),
+            "truncated": bool(dropped_sentences > 0),
+            "eligible_sentences": eligible,
+            "dropped_sentences": dropped_sentences,
+            "dropped_ids": dropped_ids,
+            "candidate_sections": len(sections),
+        })
     return pool
 
 
@@ -1536,9 +1561,15 @@ def locate(anchor, sections):
 
 
 def judge(question, sections, top_n=8, min_sim=0.12, title_bonus=True, use_rrf=False,
-          rerank=None, section_min_sim=None, sent_min_sim=None):
+          rerank=None, section_min_sim=None, sent_min_sim=None, pool_stats=None):
+    def attach(out):
+        if pool_stats is not None:
+            out = dict(out)
+            out["pool_stats"] = pool_stats
+        return out
+
     if is_open_question(question):
-        return {
+        return attach({
             "verdict": "OUT_OF_SCOPE",
             "question": question,
             "reason": "开放式问句，不可命题化（这是证据层的覆盖边界，不是判定失败）",
@@ -1546,13 +1577,13 @@ def judge(question, sections, top_n=8, min_sim=0.12, title_bonus=True, use_rrf=F
             "support": [],
             "conflict": [],
             "considered": [],
-        }
+        })
 
     # 「X 是我的吗」要拆成两条：持有（钥匙/在用）与所有权（登记/贷款）。不拆就会
     # 整条判成支持或整条判成冲突，丢掉「部分支持」。
     ow = ownership_split(question, sections)
     if ow:
-        return {
+        return attach({
             "verdict": ow["verdict"],
             "question": question,
             "claims": [question.strip(" ？?。")],
@@ -1562,7 +1593,7 @@ def judge(question, sections, top_n=8, min_sim=0.12, title_bonus=True, use_rrf=F
             "notes": [],
             "considered": [],
             "min_sim": round(min_sim, 3),
-        }
+        })
 
     claims = split_claims(question)
     results = [_judge_single(c, sections, top_n, min_sim, title_bonus, use_rrf, rerank=rerank,
@@ -1593,7 +1624,7 @@ def judge(question, sections, top_n=8, min_sim=0.12, title_bonus=True, use_rrf=F
     else:
         verdict = "INSUFFICIENT"
 
-    return {
+    return attach({
         "verdict": verdict,
         "question": question,
         "claims": claims,
@@ -1603,7 +1634,7 @@ def judge(question, sections, top_n=8, min_sim=0.12, title_bonus=True, use_rrf=F
         "notes": gather("notes"),
         "considered": results[0].get("considered", []) if results else [],
         "min_sim": round(min_sim, 3),
-    }
+    })
 
 
 def main():
