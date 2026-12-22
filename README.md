@@ -4,6 +4,7 @@
 它不是记忆产品，也不替宿主生成记忆；它站在检索之后，检查证据、答案类型和冲突。
 
 > 当前状态：研究原型，不是生产记忆系统。仓库里的数字都是开发期内测记录，不是公开基准成绩。
+> 最近审计更新：2026-12-22（详见下文“审计状态与已知问题”）。
 
 ## 解决什么问题
 
@@ -67,11 +68,9 @@ python selftest_decide.py
 python selftest_claims.py
 python selftest_entities.py
 python selftest_validity.py
-python selftest_rule_guards.py
 python selftest_memory_store.py
 python selftest_temporal.py
 python selftest_min_query.py
-python selftest_module3_alias.py
 python selftest_selection_citation.py
 python selftest_document_evidence.py
 python selftest_scope_conflict.py
@@ -83,6 +82,13 @@ python selftest_answerability_gate.py
 - 旧版 240 段语料上的证据校验自测只用于验证框架接口，不代表通用能力。
 - 外部论文/长对话上的固定题集属于内部实验记录；题目、原文与逐题结果不随仓库发布，避免既污染盲测又暴露私人数据。
 - 任何检索重排权重（别名、元数据、时效）必须先在固定题集和未见过的 holdout 上比较，再决定是否启用；没有通过对照的改动默认不合并。
+
+## 审计状态与已知问题（2026-12-22）
+
+- 上面列出的自测在当前主干 API 上通过；`selftest_state.py` 需要命令行参数，不包含在默认列表里。两份历史本地脚本 `selftest_rule_guards.py`、`selftest_module3_alias.py` 未纳入本次发布，且在当前 `decide.py` / `rerank.py` 上已经变红（缺属性 / 别名规则不一致）；在重建之前不要把它们当成通过项。
+- **旧评测路径的 400 句截断**：`decide.evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lines=400)` 在调用方没有传 `topic_terms` / `pred_terms` 时会先收全部句子再截到前 `max_lines` 句；长对话/多段语料排在后面的证据可能被静默丢掉。`eval_three.py` 的历史调用点就是这种用法。需要可复现的检索评测时请显式传入过滤词，或调大 `max_lines` 并在结果里报告该假设。
+- 这是**本仓库旧评测/调用接口的缺陷**，不等于外部生产记忆系统也走过同一路径；接入方应核对自己的检索入口、默认参数和证据池长度。本仓库没有改动生产记忆本体，也没有自动迁移任何数据。
+- 推荐的外部复核顺序：先固定题集与 holdout，跑现有绿色自测作为回归底线；再单独审计长文/多段证据召回，报告每题的证据命中、是否被截断和误答类型。欢迎带可复现脚本和失败题来提 issue。
 
 ## 已知边界
 
