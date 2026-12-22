@@ -22,6 +22,7 @@ FACT_TYPES = {"Entity", "Event", "State", "Commitment"}
 TIME_CONFIDENCE = {"EXPLICIT", "RELATIVE_RESOLVED", "UNKNOWN"}
 STATUSES = {"CURRENT", "HISTORICAL", "FUTURE", "UNKNOWN", "DISPUTED"}
 CONFLICT_STATES = {"NONE", "POTENTIAL", "CONFIRMED"}
+CONFIRMATION_STATES = {"CONFIRMED", "PENDING"}
 CHANGE_OPS = {"CREATE", "UPDATE", "SUPERSEDE", "INVALIDATE", "DELETE"}
 ID_RE = re.compile(r"^(ev|ft|st|ix)_[0-9a-f]{16}([0-9a-f]{8})?$")
 CHG_RE = re.compile(r"^chg_\d{8}T\d{6}Z_[0-9a-f]{8}$")
@@ -527,6 +528,9 @@ def add_fact(store: dict, data: dict, *, at: str, reason: str = "新增 L1 事�
             raise ValueError(f"missing {key}")
     if "value" not in data:
         raise ValueError("missing value")
+    confirmation_state = data.get("confirmation_state")
+    if confirmation_state is not None and confirmation_state not in CONFIRMATION_STATES:
+        raise ValueError("invalid confirmation_state")
     tags = data.get("tags")
     if not isinstance(tags, list):
         raise ValueError("tags must be list")
@@ -572,6 +576,8 @@ def add_fact(store: dict, data: dict, *, at: str, reason: str = "新增 L1 事�
         "recorded_at": recorded_at,
         "evidence_refs": list(dict.fromkeys(refs)),
     }
+    if confirmation_state is not None:
+        rec["confirmation_state"] = confirmation_state
     if "supersedes" in data:
         rec["supersedes"] = list(data["supersedes"])
     if "conflicts_with" in data:
@@ -590,11 +596,17 @@ def add_fact(store: dict, data: dict, *, at: str, reason: str = "新增 L1 事�
             break
         if ex.get("layer") == "L1":
             before = _record_hash(ex)
+            changed = False
             merged = list(dict.fromkeys((ex.get("evidence_refs") or []) + rec["evidence_refs"]))
             if merged != ex.get("evidence_refs"):
                 ex["evidence_refs"] = merged
+                changed = True
+            if confirmation_state == "CONFIRMED" and ex.get("confirmation_state") == "PENDING":
+                ex["confirmation_state"] = "CONFIRMED"
+                changed = True
+            if changed:
                 _append_change(store, op="UPDATE", target_layer="L1", target_id=ex["id"], at=at,
-                               reason="同内容重复提取：只追加证据引用", before_hash=before,
+                               reason="同内容重复提取：合并证据引用/确认状态", before_hash=before,
                                after_hash=_record_hash(ex), evidence_refs=rec["evidence_refs"])
             return ex
     else:
@@ -604,6 +616,23 @@ def add_fact(store: dict, data: dict, *, at: str, reason: str = "新增 L1 事�
                    reason=reason, evidence_refs=rec["evidence_refs"],
                    after_hash=_record_hash(rec))
     return rec
+
+
+def confirm_fact(store: dict, fact_id: str, *, at: str,
+                 reason: str = "记忆点确认：PENDING→CONFIRMED") -> dict:
+    """把 PENDING 的 L1 事实提升为 CONFIRMED；默认状态无字段时视为 CONFIRMED。"""
+    if not _has_tz(at):
+        raise ValueError("at must be RFC3339 with timezone")
+    fact = next((r for r in store.get("L1_facts", []) if r.get("id") == fact_id), None)
+    if fact is None:
+        raise ValueError(f"unknown fact_id: {fact_id}")
+    state = fact.get("confirmation_state")
+    if state == "PENDING":
+        before = _record_hash(fact)
+        fact["confirmation_state"] = "CONFIRMED"
+        _append_change(store, op="UPDATE", target_layer="L1", target_id=fact_id, at=at,
+                       reason=reason, before_hash=before, after_hash=_record_hash(fact))
+    return fact
 
 
 def derive_state(store: dict, fact_id: str, *, now: str, recorded_at: str | None = None,
@@ -780,6 +809,8 @@ def validate_store(store: dict) -> list[str]:
                 errors.append(f"{rid}: missing {key}")
         if rec.get("time_confidence") not in TIME_CONFIDENCE:
             errors.append(f"{rid}: bad time_confidence")
+        if "confirmation_state" in rec and rec.get("confirmation_state") not in CONFIRMATION_STATES:
+            errors.append(f"{rid}: bad confirmation_state")
         if not _has_tz(rec.get("recorded_at", "")):
             errors.append(f"{rid}: bad recorded_at")
         vt = rec.get("valid_time")

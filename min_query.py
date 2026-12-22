@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import temporal
+from memory_store import quote_hash
 
 TZ = "Asia/Shanghai"
 SH = timezone(timedelta(hours=8))
@@ -157,18 +158,64 @@ def _match_score(question: str, fact: dict) -> float:
     return ascii_frac
 
 
+def _evidence_provenance_issues(ev: dict) -> list[str]:
+    """HELM 式引文出处校验：pointer 必须可解析、quote_hash 必须匹配。"""
+    if not isinstance(ev, dict):
+        return ["not_dict"]
+    issues = []
+    quote = ev.get("quote")
+    if not isinstance(quote, str) or not quote:
+        issues.append("quote_missing")
+    elif ev.get("quote_hash") is not None and ev.get("quote_hash") != quote_hash(quote):
+        issues.append("quote_hash_mismatch")
+    kind = ev.get("source_kind")
+    if kind == "message":
+        for key in ("message_id", "speaker", "message_at"):
+            if not ev.get(key):
+                issues.append(f"missing_{key}")
+    elif kind == "document":
+        if "document_origin" in ev or "doc_id" in ev:
+            cs, ce = ev.get("char_start"), ev.get("char_end")
+            if (cs is None) != (ce is None):
+                issues.append("missing_char_span")
+            elif cs is not None:
+                if not isinstance(cs, int) or not isinstance(ce, int) or cs < 0 or ce <= cs:
+                    issues.append("invalid_char_span")
+            ps, pe = ev.get("page_start"), ev.get("page_end")
+            if (ps is None) != (pe is None):
+                issues.append("missing_page_span")
+            elif ps is not None and (
+                not isinstance(ps, int) or not isinstance(pe, int) or ps < 1 or pe < ps
+            ):
+                issues.append("invalid_page_span")
+        else:
+            if not ev.get("file_path"):
+                issues.append("missing_file_path")
+            ls, le = ev.get("line_start"), ev.get("line_end")
+            if not isinstance(ls, int) or not isinstance(le, int) or ls < 1 or le < ls:
+                issues.append("invalid_line_span")
+    else:
+        issues.append("invalid_source_kind")
+    return issues
+
+
 def _visible_evidence(fact: dict, store: dict):
     ev_by_id = {e.get("id"): e for e in store.get("L0_evidence", [])}
-    visible, deleted = [], []
+    visible, deleted, invalid = [], [], []
     for eid in fact.get("evidence_refs", []):
         ev = ev_by_id.get(eid)
         if ev is None:
+            invalid.append({"evidence_id": eid, "issues": ["unresolved_reference"]})
             continue
         if ev.get("deleted"):
             deleted.append(eid)
         else:
-            visible.append(ev)
-    return visible, deleted
+            issues = _evidence_provenance_issues(ev)
+            if issues:
+                invalid.append({"evidence_id": eid, "issues": issues})
+            else:
+                visible.append(ev)
+    return visible, deleted, invalid
 
 
 def _evidence_out(ev: dict) -> dict:
@@ -380,6 +427,8 @@ def answer(question: str, store: dict, now: str | None = None) -> dict:
     now_text = _now_text(now)
     scored = []
     for fact in store.get("L1_facts", []):
+        if fact.get("confirmation_state") == "PENDING":
+            continue
         s = _match_score(question, fact)
         if s >= MIN_SCORE:
             scored.append((s, fact))
@@ -402,8 +451,14 @@ def answer(question: str, store: dict, now: str | None = None) -> dict:
     live = []
     excluded = []
     for s, f in relevant:
-        vis, deleted = _visible_evidence(f, store)
-        if vis:
+        vis, deleted, invalid = _visible_evidence(f, store)
+        if invalid:
+            excluded.append({
+                "fact_id": f.get("id"),
+                "reason": "provenance_invalid",
+                "invalid_evidence": invalid,
+            })
+        elif vis:
             live.append((s, f, vis))
         else:
             excluded.append({
