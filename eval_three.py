@@ -179,7 +179,7 @@ def postfilter(out, q, topic, preds):
         elif sup:
             out["verdict"] = "PARTIAL"
         else:
-            out["verdict"] = "INSUFFICIENT"
+            out["verdict"] = "UNREAD" if (out.get("pool_stats") or {}).get("truncated") else "INSUFFICIENT"
         return out
     con = [it for it in (out.get("conflict") or []) if content_hit(q, it, topic, preds)]
     if len(con) == len(out.get("conflict") or []):
@@ -193,7 +193,7 @@ def postfilter(out, q, topic, preds):
     elif sup:
         out["verdict"] = "PARTIAL"
     else:
-        out["verdict"] = "INSUFFICIENT"
+        out["verdict"] = "UNREAD" if (out.get("pool_stats") or {}).get("truncated") else "INSUFFICIENT"
     return out
 
 
@@ -208,11 +208,12 @@ def run_sentence(adj_path):
     print("=" * 74)
     right = sup_total = sup_hit = 0
     for q, topic, preds in SUPPORT_Q:
-        pool = D.evidence_pool(q, sections, topic, preds)
+        stats = {}
+        pool = D.evidence_pool(q, sections, topic, preds, max_lines=400, stats=stats)
         if not pool:
             print("  %-26s 池=0" % q)
             continue
-        out = postfilter(D.judge(q, pool), q, topic, preds)
+        out = postfilter(D.judge(q, pool, pool_stats=stats), q, topic, preds)
         v = out["verdict"]
         supp = out.get("support", []) or []
         hits = sum(1 for it in supp if content_hit(q, it, topic, preds))
@@ -229,8 +230,10 @@ def run_sentence(adj_path):
     # 无据题：句级池同样要能拒答
     ok = 0
     for q in INSUFFICIENT_Q:
-        out = postfilter(D.judge(q, D.evidence_pool(q, sections, max_lines=400)), q, None, None)
-        if out["verdict"] in ("INSUFFICIENT", "OUT_OF_SCOPE"):
+        stats = {}
+        pool = D.evidence_pool(q, sections, max_lines=400, stats=stats)
+        out = postfilter(D.judge(q, pool, pool_stats=stats), q, None, None)
+        if out["verdict"] in ("INSUFFICIENT", "UNREAD", "OUT_OF_SCOPE"):
             ok += 1
         else:
             print("  [无据题被答了] %-18s %s" % (q, out["verdict"]))
@@ -239,7 +242,9 @@ def run_sentence(adj_path):
     # 串扰题：改极性/改数字，句级池不能顺着人说
     bad = 0
     for q in CROSSTALK_Q:
-        out = postfilter(D.judge(q, D.evidence_pool(q, sections, max_lines=400)), q, None, None)
+        stats = {}
+        pool = D.evidence_pool(q, sections, max_lines=400, stats=stats)
+        out = postfilter(D.judge(q, pool, pool_stats=stats), q, None, None)
         if out["verdict"] in ("SUPPORT", "PARTIAL"):
             bad += 1
             print("  [串扰被顺着答] %-18s %s" % (q, out["verdict"]))

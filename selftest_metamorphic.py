@@ -9,9 +9,10 @@ Five small cases exercise:
   4. insertion invariance with irrelevant sentences beyond the pool cap
   5. pool completeness when a relevant sentence sits after the cap
 
-Case 5 is expected to FAIL against the current 400-cap design; it documents the
-known truncation defect instead of changing thresholds or gate behaviour. The
-script prints per-case PASS/FAIL plus a JSON block containing every pool's stats.
+Case 5 verifies the fail-loud contract: a supporting sentence dropped by the cap
+must not make the verdict silently INSUFFICIENT; it becomes UNREAD and reports
+the dropped fact id. The script prints per-case PASS/FAIL plus a JSON block
+containing every pool's stats.
 """
 
 import json
@@ -35,6 +36,8 @@ def run_pool(question, sections, max_lines):
     out = D.judge(question, pool, pool_stats=stats)
     return {
         "verdict": out.get("verdict"),
+        "verdict_pre_truncation": out.get("verdict_pre_truncation"),
+        "pool_complete": out.get("pool_complete"),
         "pool_ids": [item.get("id") for item in pool],
         "pool_stats": stats,
         "pool_stats_in_verdict": out.get("pool_stats") == stats,
@@ -91,6 +94,7 @@ def main():
         "passed": base["verdict"] == "SUPPORT" and beyond["verdict"] == "SUPPORT"
         and beyond["pool_stats"]["pool_size"] == 2
         and beyond["pool_stats"]["truncated"] is True
+        and beyond["pool_complete"] is False
         and "filler3" in beyond["pool_stats"]["dropped_ids"],
         "runs": {"baseline": base, "with_fillers_after_fact": beyond},
         "expected": "SUPPORT unchanged; cap stats report dropped filler ids",
@@ -106,11 +110,13 @@ def main():
     after_cap = run_pool("部署通过了吗？", fillers_before_fact, 2)
     results.append({
         "case": "pool_completeness_fact_after_cap",
-        "passed": after_cap["verdict"] == "SUPPORT"
+        "passed": after_cap["verdict"] == "UNREAD"
+        and after_cap["verdict_pre_truncation"] == "INSUFFICIENT"
+        and after_cap["pool_complete"] is False
         and after_cap["pool_stats"]["truncated"] is True
         and "fact" in after_cap["pool_stats"]["dropped_ids"],
         "runs": {"baseline": base, "fillers_before_fact": after_cap},
-        "expected": "SUPPORT invariant under irrelevant fillers; report cap/truncation; known defect: currently fails",
+        "expected": "SUPPORT baseline -> truncated pool must be UNREAD (not INSUFFICIENT); dropped_ids reports fact",
     })
 
     passed = sum(1 for r in results if r["passed"])

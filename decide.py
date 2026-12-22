@@ -1397,7 +1397,11 @@ def echoes_question(sent, question, win=4):
     return any(core[i:i + win] in sent for i in range(len(core) - win + 1))
 
 
-def evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lines=400, stats=None):
+_MAX_LINES_UNSET = object()
+
+
+def evidence_pool(question, sections, topic_terms=None, pred_terms=None,
+                  max_lines=_MAX_LINES_UNSET, stats=None):
     """把「段」拆成「句」，只留可能支撑这句话的句子，作为证据池。
 
     为什么要有这一层：按段取证据时，一句关键话会被整段里其它内容稀释，
@@ -1410,9 +1414,23 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lin
     可直接喂 judge()；额外带 offset/full_text，让判定层能把句子回溯到原段落位置
     做 verified 校验、并算准物理行号。
 
+    max_lines 规则：topic_terms / pred_terms 都为空时，max_lines 必须显式传入
+    （整数 = 上限；None = 不设上限），省略直接 ValueError，避免默认 400 静默截断。
+    两者有任一时，省略 max_lines 仍沿用兼容默认 400。
+
     stats 不为 None 时写入池统计：pool_size / max_lines / cap_hit / truncated /
     eligible_sentences / dropped_sentences / dropped_ids / candidate_sections。
     """
+    if max_lines is _MAX_LINES_UNSET:
+        if not topic_terms and not pred_terms:
+            raise ValueError(
+                "evidence_pool: topic_terms/pred_terms 都为空时必须显式传 max_lines"
+                "（正整数或 None 表示不设上限）"
+            )
+        max_lines = 400
+    if max_lines is not None and (not isinstance(max_lines, int) or isinstance(max_lines, bool) or max_lines <= 0):
+        raise ValueError("evidence_pool: max_lines 必须是正整数或 None")
+
     def body(s):
         return s.get("text") or s.get("content") or ""
 
@@ -1439,7 +1457,7 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lin
             if pred_terms and not any(p in sent for p in pred_terms):
                 continue
             eligible += 1
-            if len(pool) >= max_lines:
+            if max_lines is not None and len(pool) >= max_lines:
                 if stats is None:
                     return pool
                 dropped_sentences += 1
@@ -1463,7 +1481,7 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lin
         stats.update({
             "pool_size": len(pool),
             "max_lines": max_lines,
-            "cap_hit": bool(max_lines > 0 and len(pool) >= max_lines),
+            "cap_hit": bool(max_lines is not None and len(pool) >= max_lines),
             "truncated": bool(dropped_sentences > 0),
             "eligible_sentences": eligible,
             "dropped_sentences": dropped_sentences,
@@ -1566,6 +1584,11 @@ def judge(question, sections, top_n=8, min_sim=0.12, title_bonus=True, use_rrf=F
         if pool_stats is not None:
             out = dict(out)
             out["pool_stats"] = pool_stats
+            truncated = bool(pool_stats.get("truncated"))
+            out["pool_complete"] = not truncated
+            if truncated and out.get("verdict") == "INSUFFICIENT":
+                out["verdict_pre_truncation"] = "INSUFFICIENT"
+                out["verdict"] = "UNREAD"
         return out
 
     if is_open_question(question):
