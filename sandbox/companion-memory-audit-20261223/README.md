@@ -25,6 +25,7 @@
 - `run_dev.mjs` / `diagnose_dev_roles.mjs`：dev 集 A/B/C 与角色/候选诊断；`run_heldout_after_roles.mjs`：机制改动后在冻结 held-out 上的一次性事后评估（不改原基线文件）
 - `diagnose_dev_d1.mjs`：记录 dev 每题 top/被 accept 候选的 rare token 来源与 rank（`out/dev_d1_diagnosis.{json,md}`）；`run_heldout_d1_regression.mjs`：旧 heldout 回归/诊断（非盲），输出 `out/heldout_d1_regression_20261223.{json,md}`
 - `diagnose_strong_channel.mjs` → `out/strong_channel_diagnosis.{json,md}`（hn-multi-1 强通道、hn-neg-1 cue token 表及 dev strong 候选扫描）；`diagnose_dev_d3.mjs` → `out/dev_d3_diagnosis.{json,md}`；`run_heldout_d3_regression.mjs` → `out/heldout_d3_regression_20261223.{json,md}`（旧 heldout，非盲回归）
+- `diagnose_alias_syn_long_tail_d3.mjs` → `out/alias_syn_long_tail_d3_diagnosis.{json,md}`（只读逐类拆解 alias/synonym/long-tail；确认 6/6 gold 均在 top-3 候选、失败在候选内门）
 - `out/original_selfcheck_a/b/c.txt`：原插件 `selfcheck.mjs` 对 A/B/C 的回归结果（均 41/41）
 - `diffs/`：A→B 的 archive-index / engine 分离 diff、B→C 的 archive-index diff
 

@@ -1,0 +1,709 @@
+{
+  "generated_at": "2026-12-23T11:05:17.595Z",
+  "variant": "C",
+  "threshold_note": "官方阈值未改；diagnostic read-only；只统计 alias/synonym/long_tail support",
+  "categories": {
+    "entity_alias": {
+      "queries": 2,
+      "gold_in_top3": 2,
+      "gold_in_candidates": 2,
+      "accepted_gold": 0,
+      "accepted_any": 0,
+      "failure_at_counts": {
+        "in_candidate_gate_failed": 2
+      }
+    },
+    "chinese_synonym": {
+      "queries": 2,
+      "gold_in_top3": 2,
+      "gold_in_candidates": 2,
+      "accepted_gold": 0,
+      "accepted_any": 0,
+      "failure_at_counts": {
+        "in_candidate_gate_failed": 2
+      }
+    },
+    "long_tail": {
+      "queries": 2,
+      "gold_in_top3": 2,
+      "gold_in_candidates": 2,
+      "accepted_gold": 0,
+      "accepted_any": 0,
+      "failure_at_counts": {
+        "in_candidate_gate_failed": 2
+      }
+    }
+  },
+  "rows": [
+    {
+      "qid": "hn-alias-1",
+      "category": "entity_alias",
+      "cue": "阿舟周五放回工具箱的是什么？",
+      "note": "阿舟=周航（别名）",
+      "gold_ids": [
+        "heldout#5"
+      ],
+      "top_id": "heldout#5",
+      "gold_in_candidates": true,
+      "gold_in_top3": true,
+      "gold_best_rank": 1,
+      "accepted": false,
+      "accepted_channel": null,
+      "accepted_candidate_id": null,
+      "failure_at": "in_candidate_gate_failed",
+      "gold_rows": [
+        {
+          "rank": 1,
+          "id": "heldout#5",
+          "is_gold": true,
+          "score": 1,
+          "coverage": 0.4869,
+          "raw_coverage": 0.2891,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "content_matched_count": 5,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": true,
+            "coverage_ge_minCoverage": true,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": true
+          }
+        }
+      ],
+      "top_candidate": {
+        "rank": 1,
+        "id": "heldout#5",
+        "is_gold": true,
+        "score": 1,
+        "coverage": 0.4869,
+        "raw_coverage": 0.2891,
+        "rare_hit": false,
+        "rare_tokens": [],
+        "content_matched_count": 5,
+        "rare_pass": false,
+        "strong_channel": false,
+        "gate_channel": null,
+        "accepted": false,
+        "gate_reasons": {
+          "score_ge_minScore": true,
+          "coverage_ge_minCoverage": true,
+          "rare_pass": false,
+          "strong_channel": false,
+          "content_matched_ge_5": true
+        }
+      },
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#5",
+          "is_gold": true,
+          "score": 1,
+          "coverage": 0.4869,
+          "raw_coverage": 0.2891,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "content_matched_count": 5,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": true,
+            "coverage_ge_minCoverage": true,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": true
+          }
+        },
+        {
+          "rank": 2,
+          "id": "heldout#6",
+          "is_gold": false,
+          "score": 1,
+          "coverage": 0.4869,
+          "raw_coverage": 0.2891,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "content_matched_count": 5,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": true,
+            "coverage_ge_minCoverage": true,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": true
+          }
+        }
+      ]
+    },
+    {
+      "qid": "hn-alias-2",
+      "category": "entity_alias",
+      "cue": "阿舟的生日是哪天？",
+      "note": "阿舟=周航（别名）",
+      "gold_ids": [
+        "heldout#5"
+      ],
+      "top_id": "heldout#5",
+      "gold_in_candidates": true,
+      "gold_in_top3": true,
+      "gold_best_rank": 1,
+      "accepted": false,
+      "accepted_channel": null,
+      "accepted_candidate_id": null,
+      "failure_at": "in_candidate_gate_failed",
+      "gold_rows": [
+        {
+          "rank": 1,
+          "id": "heldout#5",
+          "is_gold": true,
+          "score": 1,
+          "coverage": 0.5324,
+          "raw_coverage": 0.2993,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "content_matched_count": 2,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": true,
+            "coverage_ge_minCoverage": true,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": false
+          }
+        }
+      ],
+      "top_candidate": {
+        "rank": 1,
+        "id": "heldout#5",
+        "is_gold": true,
+        "score": 1,
+        "coverage": 0.5324,
+        "raw_coverage": 0.2993,
+        "rare_hit": false,
+        "rare_tokens": [],
+        "content_matched_count": 2,
+        "rare_pass": false,
+        "strong_channel": false,
+        "gate_channel": null,
+        "accepted": false,
+        "gate_reasons": {
+          "score_ge_minScore": true,
+          "coverage_ge_minCoverage": true,
+          "rare_pass": false,
+          "strong_channel": false,
+          "content_matched_ge_5": false
+        }
+      },
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#5",
+          "is_gold": true,
+          "score": 1,
+          "coverage": 0.5324,
+          "raw_coverage": 0.2993,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "content_matched_count": 2,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": true,
+            "coverage_ge_minCoverage": true,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": false
+          }
+        },
+        {
+          "rank": 2,
+          "id": "heldout#6",
+          "is_gold": false,
+          "score": 1,
+          "coverage": 0.5324,
+          "raw_coverage": 0.2993,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "content_matched_count": 2,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": true,
+            "coverage_ge_minCoverage": true,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": false
+          }
+        }
+      ]
+    },
+    {
+      "qid": "hn-syn-1",
+      "category": "chinese_synonym",
+      "cue": "我上个月薪水是多少？",
+      "note": "薪水≈工资（近义词）",
+      "gold_ids": [
+        "heldout#9"
+      ],
+      "top_id": "heldout#10",
+      "gold_in_candidates": true,
+      "gold_in_top3": true,
+      "gold_best_rank": 2,
+      "accepted": false,
+      "accepted_channel": null,
+      "accepted_candidate_id": null,
+      "failure_at": "in_candidate_gate_failed",
+      "gold_rows": [
+        {
+          "rank": 2,
+          "id": "heldout#9",
+          "is_gold": true,
+          "score": 1,
+          "coverage": 0.2216,
+          "raw_coverage": 0.1595,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "content_matched_count": 1,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": true,
+            "coverage_ge_minCoverage": false,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": false
+          }
+        }
+      ],
+      "top_candidate": {
+        "rank": 1,
+        "id": "heldout#10",
+        "is_gold": false,
+        "score": 1,
+        "coverage": 0.2216,
+        "raw_coverage": 0.1595,
+        "rare_hit": false,
+        "rare_tokens": [],
+        "content_matched_count": 1,
+        "rare_pass": false,
+        "strong_channel": false,
+        "gate_channel": null,
+        "accepted": false,
+        "gate_reasons": {
+          "score_ge_minScore": true,
+          "coverage_ge_minCoverage": false,
+          "rare_pass": false,
+          "strong_channel": false,
+          "content_matched_ge_5": false
+        }
+      },
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#10",
+          "is_gold": false,
+          "score": 1,
+          "coverage": 0.2216,
+          "raw_coverage": 0.1595,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "content_matched_count": 1,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": true,
+            "coverage_ge_minCoverage": false,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": false
+          }
+        },
+        {
+          "rank": 2,
+          "id": "heldout#9",
+          "is_gold": true,
+          "score": 1,
+          "coverage": 0.2216,
+          "raw_coverage": 0.1595,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "content_matched_count": 1,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": true,
+            "coverage_ge_minCoverage": false,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": false
+          }
+        }
+      ]
+    },
+    {
+      "qid": "hn-syn-2",
+      "category": "chinese_synonym",
+      "cue": "我上个月副业收入是多少？",
+      "note": "副业收入≈外快（近义词）",
+      "gold_ids": [
+        "heldout#10"
+      ],
+      "top_id": "heldout#10",
+      "gold_in_candidates": true,
+      "gold_in_top3": true,
+      "gold_best_rank": 1,
+      "accepted": false,
+      "accepted_channel": null,
+      "accepted_candidate_id": null,
+      "failure_at": "in_candidate_gate_failed",
+      "gold_rows": [
+        {
+          "rank": 1,
+          "id": "heldout#10",
+          "is_gold": true,
+          "score": 1,
+          "coverage": 0.1246,
+          "raw_coverage": 0.1246,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "content_matched_count": 1,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": true,
+            "coverage_ge_minCoverage": false,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": false
+          }
+        }
+      ],
+      "top_candidate": {
+        "rank": 1,
+        "id": "heldout#10",
+        "is_gold": true,
+        "score": 1,
+        "coverage": 0.1246,
+        "raw_coverage": 0.1246,
+        "rare_hit": false,
+        "rare_tokens": [],
+        "content_matched_count": 1,
+        "rare_pass": false,
+        "strong_channel": false,
+        "gate_channel": null,
+        "accepted": false,
+        "gate_reasons": {
+          "score_ge_minScore": true,
+          "coverage_ge_minCoverage": false,
+          "rare_pass": false,
+          "strong_channel": false,
+          "content_matched_ge_5": false
+        }
+      },
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#10",
+          "is_gold": true,
+          "score": 1,
+          "coverage": 0.1246,
+          "raw_coverage": 0.1246,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "content_matched_count": 1,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": true,
+            "coverage_ge_minCoverage": false,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": false
+          }
+        },
+        {
+          "rank": 2,
+          "id": "heldout#9",
+          "is_gold": false,
+          "score": 1,
+          "coverage": 0.1246,
+          "raw_coverage": 0.1246,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "content_matched_count": 1,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": true,
+            "coverage_ge_minCoverage": false,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": false
+          }
+        }
+      ]
+    },
+    {
+      "qid": "hn-long-1",
+      "category": "long_tail",
+      "cue": "longtail778 是什么？",
+      "note": "关键事实只在 600 token 之后的尾部",
+      "gold_ids": [
+        "heldout#11"
+      ],
+      "top_id": "heldout#11",
+      "gold_in_candidates": true,
+      "gold_in_top3": true,
+      "gold_best_rank": 1,
+      "accepted": false,
+      "accepted_channel": null,
+      "accepted_candidate_id": null,
+      "failure_at": "in_candidate_gate_failed",
+      "gold_rows": [
+        {
+          "rank": 1,
+          "id": "heldout#11",
+          "is_gold": true,
+          "score": 0.1981,
+          "coverage": 1,
+          "raw_coverage": 0.2609,
+          "rare_hit": true,
+          "rare_tokens": [
+            "longtail778"
+          ],
+          "content_matched_count": 1,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": false,
+            "coverage_ge_minCoverage": true,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": false
+          }
+        }
+      ],
+      "top_candidate": {
+        "rank": 1,
+        "id": "heldout#11",
+        "is_gold": true,
+        "score": 0.1981,
+        "coverage": 1,
+        "raw_coverage": 0.2609,
+        "rare_hit": true,
+        "rare_tokens": [
+          "longtail778"
+        ],
+        "content_matched_count": 1,
+        "rare_pass": false,
+        "strong_channel": false,
+        "gate_channel": null,
+        "accepted": false,
+        "gate_reasons": {
+          "score_ge_minScore": false,
+          "coverage_ge_minCoverage": true,
+          "rare_pass": false,
+          "strong_channel": false,
+          "content_matched_ge_5": false
+        }
+      },
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#11",
+          "is_gold": true,
+          "score": 0.1981,
+          "coverage": 1,
+          "raw_coverage": 0.2609,
+          "rare_hit": true,
+          "rare_tokens": [
+            "longtail778"
+          ],
+          "content_matched_count": 1,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": false,
+            "coverage_ge_minCoverage": true,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": false
+          }
+        }
+      ]
+    },
+    {
+      "qid": "hn-long-2",
+      "category": "long_tail",
+      "cue": "长条目主题代号 longhead221",
+      "note": "头部线索可 accepted，但条目被截断；C 应映射 UNREAD",
+      "gold_ids": [
+        "heldout#11"
+      ],
+      "top_id": "heldout#1",
+      "gold_in_candidates": true,
+      "gold_in_top3": true,
+      "gold_best_rank": 3,
+      "accepted": false,
+      "accepted_channel": null,
+      "accepted_candidate_id": null,
+      "failure_at": "in_candidate_gate_failed",
+      "gold_rows": [
+        {
+          "rank": 3,
+          "id": "heldout#11",
+          "is_gold": true,
+          "score": 0.1981,
+          "coverage": 0.9592,
+          "raw_coverage": 0.9592,
+          "rare_hit": true,
+          "rare_tokens": [
+            "longhead221",
+            "长条",
+            "条目",
+            "目主"
+          ],
+          "content_matched_count": 6,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": false,
+            "coverage_ge_minCoverage": true,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": true
+          }
+        }
+      ],
+      "top_candidate": {
+        "rank": 1,
+        "id": "heldout#1",
+        "is_gold": false,
+        "score": 0.3565,
+        "coverage": 0.2431,
+        "raw_coverage": 0.2431,
+        "rare_hit": false,
+        "rare_tokens": [],
+        "content_matched_count": 2,
+        "rare_pass": false,
+        "strong_channel": false,
+        "gate_channel": null,
+        "accepted": false,
+        "gate_reasons": {
+          "score_ge_minScore": true,
+          "coverage_ge_minCoverage": false,
+          "rare_pass": false,
+          "strong_channel": false,
+          "content_matched_ge_5": false
+        }
+      },
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#1",
+          "is_gold": false,
+          "score": 0.3565,
+          "coverage": 0.2431,
+          "raw_coverage": 0.2431,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "content_matched_count": 2,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": true,
+            "coverage_ge_minCoverage": false,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": false
+          }
+        },
+        {
+          "rank": 2,
+          "id": "heldout#2",
+          "is_gold": false,
+          "score": 0.3238,
+          "coverage": 0.2431,
+          "raw_coverage": 0.2431,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "content_matched_count": 2,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": true,
+            "coverage_ge_minCoverage": false,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": false
+          }
+        },
+        {
+          "rank": 3,
+          "id": "heldout#11",
+          "is_gold": true,
+          "score": 0.1981,
+          "coverage": 0.9592,
+          "raw_coverage": 0.9592,
+          "rare_hit": true,
+          "rare_tokens": [
+            "longhead221",
+            "长条",
+            "条目",
+            "目主"
+          ],
+          "content_matched_count": 6,
+          "rare_pass": false,
+          "strong_channel": false,
+          "gate_channel": null,
+          "accepted": false,
+          "gate_reasons": {
+            "score_ge_minScore": false,
+            "coverage_ge_minCoverage": true,
+            "rare_pass": false,
+            "strong_channel": false,
+            "content_matched_ge_5": true
+          }
+        }
+      ]
+    }
+  ]
+}
