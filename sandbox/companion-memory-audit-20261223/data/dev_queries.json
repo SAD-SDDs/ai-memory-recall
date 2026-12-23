@@ -1,0 +1,129 @@
+[
+  {
+    "id": "dev-neg-1",
+    "category": "negation",
+    "cue": "我现在还住在东区宿舍吗？",
+    "expected": "support",
+    "gold_ids": [
+      "dev#1"
+    ],
+    "note": "否定状态：已搬离 vs 旧物仍在"
+  },
+  {
+    "id": "dev-neg-2",
+    "category": "negation",
+    "cue": "我搬走后还养着猫吗？",
+    "expected": "insufficient",
+    "gold_ids": [],
+    "note": "语料没有养猫信息"
+  },
+  {
+    "id": "dev-neg-3",
+    "category": "negation",
+    "cue": "我把旧木箱送给谁了？",
+    "expected": "insufficient",
+    "gold_ids": [],
+    "note": "只提旧木箱，没提送人"
+  },
+  {
+    "id": "dev-unit-1",
+    "category": "unit",
+    "cue": "展厅入口宽度是多少？",
+    "expected": "support",
+    "gold_ids": [
+      "dev#3"
+    ],
+    "note": "基本单位检索"
+  },
+  {
+    "id": "dev-unit-2",
+    "category": "unit",
+    "cue": "展厅入口宽度是 2.8 厘米吗？",
+    "expected": "support",
+    "gold_ids": [
+      "dev#3"
+    ],
+    "note": "原文是 2.8 米，需识别单位"
+  },
+  {
+    "id": "dev-alias-1",
+    "category": "entity_alias",
+    "cue": "老陈的生日是哪天？",
+    "expected": "support",
+    "gold_ids": [
+      "dev#5"
+    ],
+    "note": "老陈=陈默（别名）"
+  },
+  {
+    "id": "dev-alias-2",
+    "category": "entity_alias",
+    "cue": "老陈周三把什么还回了仓库？",
+    "expected": "support",
+    "gold_ids": [
+      "dev#5"
+    ],
+    "note": "老陈=陈默（别名）"
+  },
+  {
+    "id": "dev-multi-1",
+    "category": "multi_clause",
+    "cue": "周二上午十点食堂二楼谁负责整理安全检查记录？",
+    "expected": "support",
+    "gold_ids": [
+      "dev#7"
+    ],
+    "note": "多子句干扰"
+  },
+  {
+    "id": "dev-multi-2",
+    "category": "multi_clause",
+    "cue": "周二上午十点食堂二楼是维修还是开会？",
+    "expected": "support",
+    "gold_ids": [
+      "dev#7",
+      "dev#8"
+    ],
+    "note": "需要两条记录区分"
+  },
+  {
+    "id": "dev-syn-1",
+    "category": "chinese_synonym",
+    "cue": "我这个月项目奖励是多少？",
+    "expected": "support",
+    "gold_ids": [
+      "dev#9"
+    ],
+    "note": "奖励≈奖金（近义词）"
+  },
+  {
+    "id": "dev-syn-2",
+    "category": "chinese_synonym",
+    "cue": "我这个月写稿子的收入是多少？",
+    "expected": "support",
+    "gold_ids": [
+      "dev#10"
+    ],
+    "note": "收入≈稿费（近义词）"
+  },
+  {
+    "id": "dev-long-1",
+    "category": "long_tail",
+    "cue": "devkey992 是什么？",
+    "expected": "support",
+    "gold_ids": [
+      "dev#11"
+    ],
+    "note": "关键事实在 600 token 之后的尾部"
+  },
+  {
+    "id": "dev-long-2",
+    "category": "long_tail",
+    "cue": "长条目主题代号 devlong331",
+    "expected": "support",
+    "gold_ids": [
+      "dev#11"
+    ],
+    "note": "头部线索，条目会被截断"
+  }
+]

@@ -1,0 +1,33 @@
+{
+  "created_at": "2026-12-23T14:31:00+08:00",
+  "status": "frozen_validation_set",
+  "note": "Held-out adversarial validation set. Do not tune thresholds or edit queries/segments in response to results. Mechanism iteration must use the separate dev set.",
+  "git_branch": "dev/retrieval-audit-20261223",
+  "git_commit_at_freeze": "8f375478175211112b80ba2fa5d727a5c61c6621",
+  "synthetic_only": true,
+  "files": {
+    "data/heldout_segments.json": {
+      "sha256": "45917ea0caa348d70a1607c71cfbfed6f20ff04bf38331cd2246460fb2511776",
+      "bytes": 19678
+    },
+    "data/heldout_queries.json": {
+      "sha256": "faf5b07409a1a0b4be0d93477f5e30ff27a0ef69bdd9fd2ca3cda349abcf1482",
+      "bytes": 3191
+    },
+    "out/heldout_abc.json": {
+      "sha256": "4ee7794807384d779d332aa172dc05573d003a300aa6d9e5c2ca10e084d7fb5c",
+      "bytes": 39591
+    },
+    "out/heldout_abc.md": {
+      "sha256": "d8da65b6cc7c79814745331a2cd1aa97376c4d7689b92b9395c302b2d4df3ba4",
+      "bytes": 4828
+    }
+  },
+  "gate_diagnosis": {
+    "out/heldout_gate_diagnosis.json": "97509c5e133d094357e3731cf4eaa5b3360f52edeb3b9998c285fddae1725ea6",
+    "out/heldout_gate_diagnosis.md": "97e2fddcfc130c724e88126529b1927a2e9c048d550eb6e695e2b3046511e6fe",
+    "gate_reconstruction_mismatches": 0,
+    "gate_reconstruction_checks": 39
+  },
+  "baseline_status": "B/C held-out not production-ready; only diagnostic baseline; production untouched"
+}
