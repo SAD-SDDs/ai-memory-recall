@@ -36,6 +36,8 @@ const segments = [
       '雨伞放在门口鞋柜旁边。fillerdev09',
     ][i],
   })),
+  { kind: 'turn', session_id: 'dev', seq: 21, at: '2026-12-18T09:30:00+08:00', speaker: 'user', text: '巡检排班复核归档，巡检排班复核归档。候选稀有测试 devfiller21' },
+  { kind: 'turn', session_id: 'dev', seq: 22, at: '2026-12-18T09:31:00+08:00', speaker: 'assistant', text: '巡检排班复核归档 devrare77。候选稀有测试 devfiller22' },
 ]
 
 const goldMap = {
@@ -50,6 +52,7 @@ const goldMap = {
   'dev-bonus': 9,
   'dev-side': 10,
   'dev-long': 11,
+  'dev-rare-rank2': 22,
 }
 
 const queries = [
@@ -66,6 +69,7 @@ const queries = [
   { id: 'dev-syn-2', category: 'chinese_synonym', cue: '我这个月写稿子的收入是多少？', expected: 'support', gold_ids: ['dev-side'], note: '收入≈稿费（近义词）' },
   { id: 'dev-long-1', category: 'long_tail', cue: 'devkey992 是什么？', expected: 'support', gold_ids: ['dev-long'], note: '关键事实在 600 token 之后的尾部' },
   { id: 'dev-long-2', category: 'long_tail', cue: '长条目主题代号 devlong331', expected: 'support', gold_ids: ['dev-long'], note: '头部线索，条目会被截断' },
+  { id: 'dev-multi-3', category: 'multi_clause', cue: '巡检排班复核归档 devrare77？', expected: 'support', gold_ids: ['dev-rare-rank2'], note: '候选级 rareGate：top候选缺稀有词，rank2带稀有词应通过' },
 ]
 for (const q of queries) q.gold_ids = q.gold_ids.map((name) => `dev#${goldMap[name]}`)
 

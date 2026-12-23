@@ -1,0 +1,2435 @@
+{
+  "generated_at": "2026-12-23T06:37:58.814Z",
+  "note": [
+    "Dev-only diagnostic (synthetic, anonymous). Held-out was not touched or used.",
+    "B/C role split: function/query-fragment tokens are excluded from canonical coverageDenom and canonical covers; missing content tokens still count with max IDF.",
+    "B/C rareGate is evaluated per candidate; the highest-ranked candidate passing all gates is accepted.",
+    "No thresholds or production code changed."
+  ],
+  "queries": [
+    {
+      "qid": "dev-neg-1",
+      "category": "negation",
+      "cue": "我现在还住在东区宿舍吗？",
+      "expected": "support",
+      "gold_ids": [
+        "dev#1"
+      ],
+      "accepted": true,
+      "verdict": "SUPPORT",
+      "hasLatinCue": false,
+      "bestScore": 1,
+      "bestCoverage": 1,
+      "bestRawCoverage": 0.3876,
+      "coverage_denom_raw": 31.2609,
+      "coverage_denom_canonical": 12.1177,
+      "rareHit": true,
+      "accepted_candidate_id": "dev#1",
+      "accepted_candidate_rank": 1,
+      "top_id": "dev#1",
+      "top_rare_hit": true,
+      "tokenRows": [
+        {
+          "token": "我现",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "现在",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "在还",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "还住",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "住在",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "在东",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "东区",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "区宿",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "宿舍",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "舍吗",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "dev#1",
+          "score": 1,
+          "coverage": 1,
+          "raw_coverage": 0.3876,
+          "rare_hit": true,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": true,
+            "languageGate": true,
+            "pureCjkStrong": true,
+            "scoreGate": true,
+            "coverageGate": true
+          },
+          "gatePass": true
+        },
+        {
+          "id": "dev#2",
+          "score": 0.7317,
+          "coverage": 0.5494,
+          "raw_coverage": 0.213,
+          "rare_hit": false,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": false,
+            "languageGate": false,
+            "pureCjkStrong": false,
+            "scoreGate": true,
+            "coverageGate": true
+          },
+          "gatePass": false
+        }
+      ]
+    },
+    {
+      "qid": "dev-neg-2",
+      "category": "negation",
+      "cue": "我搬走后还养着猫吗？",
+      "expected": "insufficient",
+      "gold_ids": [],
+      "accepted": false,
+      "verdict": "INSUFFICIENT",
+      "hasLatinCue": false,
+      "bestScore": 0,
+      "bestCoverage": 0,
+      "bestRawCoverage": 0,
+      "coverage_denom_raw": 30.6291,
+      "coverage_denom_canonical": 15.3146,
+      "rareHit": false,
+      "accepted_candidate_id": null,
+      "accepted_candidate_rank": null,
+      "top_id": null,
+      "top_rare_hit": false,
+      "tokenRows": [
+        {
+          "token": "我搬",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "搬走",
+          "role": "content",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "走后",
+          "role": "content",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "后还",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "还养",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "养着",
+          "role": "content",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "着猫",
+          "role": "content",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "猫吗",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        }
+      ],
+      "candidates": []
+    },
+    {
+      "qid": "dev-neg-3",
+      "category": "negation",
+      "cue": "我把旧木箱送给谁了？",
+      "expected": "insufficient",
+      "gold_ids": [],
+      "accepted": false,
+      "verdict": "INSUFFICIENT",
+      "hasLatinCue": false,
+      "bestScore": 1,
+      "bestCoverage": 0.4162,
+      "bestRawCoverage": 0.192,
+      "coverage_denom_raw": 28.4319,
+      "coverage_denom_canonical": 13.1173,
+      "rareHit": true,
+      "accepted_candidate_id": null,
+      "accepted_candidate_rank": null,
+      "top_id": "dev#2",
+      "top_rare_hit": true,
+      "tokenRows": [
+        {
+          "token": "我把",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "把旧",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "旧木",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "木箱",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "箱送",
+          "role": "content",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "送给",
+          "role": "content",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "给谁",
+          "role": "query-fragment",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "谁了",
+          "role": "query-fragment",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "dev#2",
+          "score": 1,
+          "coverage": 0.4162,
+          "raw_coverage": 0.192,
+          "rare_hit": true,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": true,
+            "languageGate": false,
+            "pureCjkStrong": false,
+            "scoreGate": true,
+            "coverageGate": true
+          },
+          "gatePass": false
+        }
+      ]
+    },
+    {
+      "qid": "dev-unit-1",
+      "category": "unit",
+      "cue": "展厅入口宽度是多少？",
+      "expected": "support",
+      "gold_ids": [
+        "dev#3"
+      ],
+      "accepted": true,
+      "verdict": "SUPPORT",
+      "hasLatinCue": false,
+      "bestScore": 1,
+      "bestCoverage": 1,
+      "bestRawCoverage": 0.6745,
+      "coverage_denom_raw": 23.5266,
+      "coverage_denom_canonical": 13.6501,
+      "rareHit": true,
+      "accepted_candidate_id": "dev#3",
+      "accepted_candidate_rank": 1,
+      "top_id": "dev#3",
+      "top_rare_hit": true,
+      "tokenRows": [
+        {
+          "token": "展厅",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "厅入",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "入口",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "口宽",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "宽度",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "度是",
+          "role": "function",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "是多",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "多少",
+          "role": "query-fragment",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "dev#3",
+          "score": 1,
+          "coverage": 1,
+          "raw_coverage": 0.6745,
+          "rare_hit": true,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": true,
+            "languageGate": true,
+            "pureCjkStrong": true,
+            "scoreGate": true,
+            "coverageGate": true
+          },
+          "gatePass": true
+        },
+        {
+          "id": "dev#4",
+          "score": 0.2347,
+          "coverage": 0,
+          "raw_coverage": 0.0943,
+          "rare_hit": false,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": false,
+            "languageGate": false,
+            "pureCjkStrong": false,
+            "scoreGate": false,
+            "coverageGate": false
+          },
+          "gatePass": false
+        }
+      ]
+    },
+    {
+      "qid": "dev-unit-2",
+      "category": "unit",
+      "cue": "展厅入口宽度是 2.8 厘米吗？",
+      "expected": "support",
+      "gold_ids": [
+        "dev#3"
+      ],
+      "accepted": true,
+      "verdict": "SUPPORT",
+      "hasLatinCue": false,
+      "bestScore": 1,
+      "bestCoverage": 0.8333,
+      "bestRawCoverage": 0.7076,
+      "coverage_denom_raw": 22.428,
+      "coverage_denom_canonical": 16.3802,
+      "rareHit": true,
+      "accepted_candidate_id": "dev#3",
+      "accepted_candidate_rank": 1,
+      "top_id": "dev#3",
+      "top_rare_hit": true,
+      "tokenRows": [
+        {
+          "token": "展厅",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "厅入",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "入口",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "口宽",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "宽度",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "度是",
+          "role": "function",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "厘米",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "米吗",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "dev#3",
+          "score": 1,
+          "coverage": 0.8333,
+          "raw_coverage": 0.7076,
+          "rare_hit": true,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": true,
+            "languageGate": true,
+            "pureCjkStrong": true,
+            "scoreGate": true,
+            "coverageGate": true
+          },
+          "gatePass": true
+        },
+        {
+          "id": "dev#4",
+          "score": 0.4465,
+          "coverage": 0.1667,
+          "raw_coverage": 0.2207,
+          "rare_hit": true,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": true,
+            "languageGate": false,
+            "pureCjkStrong": false,
+            "scoreGate": true,
+            "coverageGate": false
+          },
+          "gatePass": false
+        }
+      ]
+    },
+    {
+      "qid": "dev-alias-1",
+      "category": "entity_alias",
+      "cue": "老陈的生日是哪天？",
+      "expected": "support",
+      "gold_ids": [
+        "dev#5"
+      ],
+      "accepted": false,
+      "verdict": "INSUFFICIENT",
+      "hasLatinCue": false,
+      "bestScore": 1,
+      "bestCoverage": 0.5369,
+      "bestRawCoverage": 0.303,
+      "coverage_denom_raw": 21.9722,
+      "coverage_denom_canonical": 8.267,
+      "rareHit": false,
+      "accepted_candidate_id": null,
+      "accepted_candidate_rank": null,
+      "top_id": "dev#5",
+      "top_rare_hit": false,
+      "tokenRows": [
+        {
+          "token": "老陈",
+          "role": "content",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "陈的",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "的生",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "生日",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "日是",
+          "role": "function",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "是哪",
+          "role": "query-fragment",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "哪天",
+          "role": "query-fragment",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "dev#5",
+          "score": 1,
+          "coverage": 0.5369,
+          "raw_coverage": 0.303,
+          "rare_hit": false,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": false,
+            "languageGate": false,
+            "pureCjkStrong": false,
+            "scoreGate": true,
+            "coverageGate": true
+          },
+          "gatePass": false
+        },
+        {
+          "id": "dev#6",
+          "score": 1,
+          "coverage": 0.5369,
+          "raw_coverage": 0.303,
+          "rare_hit": false,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": false,
+            "languageGate": false,
+            "pureCjkStrong": false,
+            "scoreGate": true,
+            "coverageGate": true
+          },
+          "gatePass": false
+        }
+      ]
+    },
+    {
+      "qid": "dev-alias-2",
+      "category": "entity_alias",
+      "cue": "老陈周三把什么还回了仓库？",
+      "expected": "support",
+      "gold_ids": [
+        "dev#5"
+      ],
+      "accepted": false,
+      "verdict": "INSUFFICIENT",
+      "hasLatinCue": false,
+      "bestScore": 1,
+      "bestCoverage": 0.6025,
+      "bestRawCoverage": 0.4282,
+      "coverage_denom_raw": 33.4801,
+      "coverage_denom_canonical": 19.2641,
+      "rareHit": true,
+      "accepted_candidate_id": null,
+      "accepted_candidate_rank": null,
+      "top_id": "dev#5",
+      "top_rare_hit": true,
+      "tokenRows": [
+        {
+          "token": "老陈",
+          "role": "content",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "陈周",
+          "role": "content",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "周三",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "三把",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "把什",
+          "role": "query-fragment",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "什么",
+          "role": "query-fragment",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "么还",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "还回",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "回了",
+          "role": "function",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "了仓",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "仓库",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        }
+      ],
+      "candidates": [
+        {
+          "id": "dev#5",
+          "score": 1,
+          "coverage": 0.6025,
+          "raw_coverage": 0.4282,
+          "rare_hit": true,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": true,
+            "languageGate": false,
+            "pureCjkStrong": false,
+            "scoreGate": true,
+            "coverageGate": true
+          },
+          "gatePass": false
+        },
+        {
+          "id": "dev#6",
+          "score": 0.7671,
+          "coverage": 0.4608,
+          "raw_coverage": 0.2651,
+          "rare_hit": false,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": false,
+            "languageGate": false,
+            "pureCjkStrong": false,
+            "scoreGate": true,
+            "coverageGate": true
+          },
+          "gatePass": false
+        }
+      ]
+    },
+    {
+      "qid": "dev-multi-1",
+      "category": "multi_clause",
+      "cue": "周二上午十点食堂二楼谁负责整理安全检查记录？",
+      "expected": "support",
+      "gold_ids": [
+        "dev#7"
+      ],
+      "accepted": false,
+      "verdict": "INSUFFICIENT",
+      "hasLatinCue": false,
+      "bestScore": 1,
+      "bestCoverage": 1,
+      "bestRawCoverage": 0.836,
+      "coverage_denom_raw": 46.6787,
+      "coverage_denom_canonical": 39.0214,
+      "rareHit": false,
+      "accepted_candidate_id": null,
+      "accepted_candidate_rank": null,
+      "top_id": "dev#7",
+      "top_rare_hit": false,
+      "tokenRows": [
+        {
+          "token": "周二",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "二上",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "上午",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "午十",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "十点",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "点食",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "食堂",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "堂二",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "二楼",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "楼谁",
+          "role": "query-fragment",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "谁负",
+          "role": "query-fragment",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "负责",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "责整",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "整理",
+          "role": "content",
+          "df": 4,
+          "dfRatio": 0.1818,
+          "idf": 1.6314,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "理安",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "安全",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "全检",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "检查",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "查记",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "记录",
+          "role": "content",
+          "df": 3,
+          "dfRatio": 0.1364,
+          "idf": 1.8827,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        }
+      ],
+      "candidates": [
+        {
+          "id": "dev#7",
+          "score": 1,
+          "coverage": 1,
+          "raw_coverage": 0.836,
+          "rare_hit": false,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": false,
+            "languageGate": true,
+            "pureCjkStrong": true,
+            "scoreGate": true,
+            "coverageGate": true
+          },
+          "gatePass": false
+        },
+        {
+          "id": "dev#8",
+          "score": 1,
+          "coverage": 1,
+          "raw_coverage": 0.836,
+          "rare_hit": false,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": false,
+            "languageGate": true,
+            "pureCjkStrong": true,
+            "scoreGate": true,
+            "coverageGate": true
+          },
+          "gatePass": false
+        },
+        {
+          "id": "dev#16",
+          "score": 0.0665,
+          "coverage": 0.0418,
+          "raw_coverage": 0.0349,
+          "rare_hit": false,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": false,
+            "languageGate": false,
+            "pureCjkStrong": false,
+            "scoreGate": false,
+            "coverageGate": false
+          },
+          "gatePass": false
+        },
+        {
+          "id": "dev#11",
+          "score": 0.0624,
+          "coverage": 0.0901,
+          "raw_coverage": 0.0753,
+          "rare_hit": false,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": false,
+            "languageGate": false,
+            "pureCjkStrong": false,
+            "scoreGate": false,
+            "coverageGate": false
+          },
+          "gatePass": false
+        }
+      ]
+    },
+    {
+      "qid": "dev-multi-2",
+      "category": "multi_clause",
+      "cue": "周二上午十点食堂二楼是维修还是开会？",
+      "expected": "support",
+      "gold_ids": [
+        "dev#7",
+        "dev#8"
+      ],
+      "accepted": true,
+      "verdict": "SUPPORT",
+      "hasLatinCue": false,
+      "bestScore": 1,
+      "bestCoverage": 0.8927,
+      "bestRawCoverage": 0.5093,
+      "coverage_denom_raw": 44.5761,
+      "coverage_denom_canonical": 25.4329,
+      "rareHit": true,
+      "accepted_candidate_id": "dev#7",
+      "accepted_candidate_rank": 1,
+      "top_id": "dev#7",
+      "top_rare_hit": true,
+      "tokenRows": [
+        {
+          "token": "周二",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "二上",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "上午",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "午十",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "十点",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "点食",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "食堂",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "堂二",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "二楼",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "楼是",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "是维",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "维修",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "修还",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "还是",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "是开",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "开会",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        }
+      ],
+      "candidates": [
+        {
+          "id": "dev#7",
+          "score": 1,
+          "coverage": 0.8927,
+          "raw_coverage": 0.5093,
+          "rare_hit": true,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": true,
+            "languageGate": true,
+            "pureCjkStrong": true,
+            "scoreGate": true,
+            "coverageGate": true
+          },
+          "gatePass": true
+        },
+        {
+          "id": "dev#8",
+          "score": 0.9679,
+          "coverage": 0.8927,
+          "raw_coverage": 0.5093,
+          "rare_hit": true,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": true,
+            "languageGate": true,
+            "pureCjkStrong": true,
+            "scoreGate": true,
+            "coverageGate": true
+          },
+          "gatePass": true
+        }
+      ]
+    },
+    {
+      "qid": "dev-syn-1",
+      "category": "chinese_synonym",
+      "cue": "我这个月项目奖励是多少？",
+      "expected": "support",
+      "gold_ids": [
+        "dev#9"
+      ],
+      "accepted": false,
+      "verdict": "INSUFFICIENT",
+      "hasLatinCue": false,
+      "bestScore": 1,
+      "bestCoverage": 0.6814,
+      "bestRawCoverage": 0.3975,
+      "coverage_denom_raw": 31.7717,
+      "coverage_denom_canonical": 12.0187,
+      "rareHit": true,
+      "accepted_candidate_id": null,
+      "accepted_candidate_rank": null,
+      "top_id": "dev#9",
+      "top_rare_hit": true,
+      "tokenRows": [
+        {
+          "token": "我这",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "这个",
+          "role": "function",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "个月",
+          "role": "function",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "月项",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "项目",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "目奖",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "奖励",
+          "role": "content",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "励是",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "是多",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "多少",
+          "role": "query-fragment",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "dev#9",
+          "score": 1,
+          "coverage": 0.6814,
+          "raw_coverage": 0.3975,
+          "rare_hit": true,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": true,
+            "languageGate": false,
+            "pureCjkStrong": false,
+            "scoreGate": true,
+            "coverageGate": true
+          },
+          "gatePass": false
+        },
+        {
+          "id": "dev#10",
+          "score": 0.552,
+          "coverage": 0,
+          "raw_coverage": 0.1397,
+          "rare_hit": false,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": false,
+            "languageGate": false,
+            "pureCjkStrong": false,
+            "scoreGate": true,
+            "coverageGate": false
+          },
+          "gatePass": false
+        }
+      ]
+    },
+    {
+      "qid": "dev-syn-2",
+      "category": "chinese_synonym",
+      "cue": "我这个月写稿子的收入是多少？",
+      "expected": "support",
+      "gold_ids": [
+        "dev#10"
+      ],
+      "accepted": false,
+      "verdict": "INSUFFICIENT",
+      "hasLatinCue": false,
+      "bestScore": 1,
+      "bestCoverage": 0.3222,
+      "bestRawCoverage": 0.2442,
+      "coverage_denom_raw": 40.5276,
+      "coverage_denom_canonical": 16.946,
+      "rareHit": true,
+      "accepted_candidate_id": null,
+      "accepted_candidate_rank": null,
+      "top_id": "dev#10",
+      "top_rare_hit": true,
+      "tokenRows": [
+        {
+          "token": "我这",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "这个",
+          "role": "function",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "个月",
+          "role": "function",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "月写",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "写稿",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "稿子",
+          "role": "content",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "子的",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "的收",
+          "role": "content",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "收入",
+          "role": "content",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "入是",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "是多",
+          "role": "function",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "多少",
+          "role": "query-fragment",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "dev#10",
+          "score": 1,
+          "coverage": 0.3222,
+          "raw_coverage": 0.2442,
+          "rare_hit": true,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": true,
+            "languageGate": false,
+            "pureCjkStrong": false,
+            "scoreGate": true,
+            "coverageGate": false
+          },
+          "gatePass": false
+        },
+        {
+          "id": "dev#9",
+          "score": 0.6782,
+          "coverage": 0,
+          "raw_coverage": 0.1095,
+          "rare_hit": false,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": false,
+            "languageGate": false,
+            "pureCjkStrong": false,
+            "scoreGate": true,
+            "coverageGate": false
+          },
+          "gatePass": false
+        }
+      ]
+    },
+    {
+      "qid": "dev-long-1",
+      "category": "long_tail",
+      "cue": "devkey992 是什么？",
+      "expected": "support",
+      "gold_ids": [
+        "dev#11"
+      ],
+      "accepted": false,
+      "verdict": "INSUFFICIENT",
+      "hasLatinCue": true,
+      "bestScore": 0.1851,
+      "bestCoverage": 1,
+      "bestRawCoverage": 0.2628,
+      "coverage_denom_raw": 10.3873,
+      "coverage_denom_canonical": 2.73,
+      "rareHit": true,
+      "accepted_candidate_id": null,
+      "accepted_candidate_rank": null,
+      "top_id": "dev#11",
+      "top_rare_hit": true,
+      "tokenRows": [
+        {
+          "token": "devkey992",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "是什",
+          "role": "query-fragment",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        },
+        {
+          "token": "什么",
+          "role": "query-fragment",
+          "df": 0,
+          "dfRatio": 0,
+          "idf": 3.8286,
+          "present": false,
+          "inCoverageDenominator": false,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "dev#11",
+          "score": 0.1851,
+          "coverage": 1,
+          "raw_coverage": 0.2628,
+          "rare_hit": true,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": true,
+            "languageGate": true,
+            "pureCjkStrong": false,
+            "scoreGate": false,
+            "coverageGate": true
+          },
+          "gatePass": false
+        }
+      ]
+    },
+    {
+      "qid": "dev-long-2",
+      "category": "long_tail",
+      "cue": "长条目主题代号 devlong331",
+      "expected": "support",
+      "gold_ids": [
+        "dev#11"
+      ],
+      "accepted": false,
+      "verdict": "INSUFFICIENT",
+      "hasLatinCue": true,
+      "bestScore": 0.353,
+      "bestCoverage": 0.2448,
+      "bestRawCoverage": 0.2448,
+      "coverage_denom_raw": 15.3787,
+      "coverage_denom_canonical": 15.3787,
+      "rareHit": false,
+      "accepted_candidate_id": null,
+      "accepted_candidate_rank": null,
+      "top_id": "dev#1",
+      "top_rare_hit": false,
+      "tokenRows": [
+        {
+          "token": "devlong331",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "长条",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "条目",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "目主",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "主题",
+          "role": "content",
+          "df": 3,
+          "dfRatio": 0.1364,
+          "idf": 1.8827,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "题代",
+          "role": "content",
+          "df": 3,
+          "dfRatio": 0.1364,
+          "idf": 1.8827,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "代号",
+          "role": "content",
+          "df": 11,
+          "dfRatio": 0.5,
+          "idf": 0.6931,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": false,
+          "matchedInAnyGold": true
+        }
+      ],
+      "candidates": [
+        {
+          "id": "dev#1",
+          "score": 0.353,
+          "coverage": 0.2448,
+          "raw_coverage": 0.2448,
+          "rare_hit": false,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": false,
+            "languageGate": true,
+            "pureCjkStrong": false,
+            "scoreGate": true,
+            "coverageGate": false
+          },
+          "gatePass": false
+        },
+        {
+          "id": "dev#2",
+          "score": 0.3415,
+          "coverage": 0.2448,
+          "raw_coverage": 0.2448,
+          "rare_hit": false,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": false,
+            "languageGate": true,
+            "pureCjkStrong": false,
+            "scoreGate": true,
+            "coverageGate": false
+          },
+          "gatePass": false
+        },
+        {
+          "id": "dev#11",
+          "score": 0.1851,
+          "coverage": 0.9549,
+          "raw_coverage": 0.9549,
+          "rare_hit": true,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": true,
+            "languageGate": true,
+            "pureCjkStrong": false,
+            "scoreGate": false,
+            "coverageGate": true
+          },
+          "gatePass": false
+        }
+      ]
+    },
+    {
+      "qid": "dev-multi-3",
+      "category": "multi_clause",
+      "cue": "巡检排班复核归档 devrare77？",
+      "expected": "support",
+      "gold_ids": [
+        "dev#22"
+      ],
+      "accepted": true,
+      "verdict": "SUPPORT",
+      "hasLatinCue": true,
+      "bestScore": 1,
+      "bestCoverage": 0.8505,
+      "bestRawCoverage": 0.8505,
+      "coverage_denom_raw": 18.2645,
+      "coverage_denom_canonical": 18.2645,
+      "rareHit": false,
+      "accepted_candidate_id": "dev#22",
+      "accepted_candidate_rank": 2,
+      "top_id": "dev#21",
+      "top_rare_hit": false,
+      "tokenRows": [
+        {
+          "token": "devrare77",
+          "role": "content",
+          "df": 1,
+          "dfRatio": 0.0455,
+          "idf": 2.73,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": false,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "巡检",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "检排",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "排班",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "班复",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "复核",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "核归",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        },
+        {
+          "token": "归档",
+          "role": "content",
+          "df": 2,
+          "dfRatio": 0.0909,
+          "idf": 2.2192,
+          "present": true,
+          "inCoverageDenominator": true,
+          "matchedInTopCandidate": true,
+          "matchedInAcceptedCandidate": true,
+          "matchedInAnyGold": true
+        }
+      ],
+      "candidates": [
+        {
+          "id": "dev#21",
+          "score": 1,
+          "coverage": 0.8505,
+          "raw_coverage": 0.8505,
+          "rare_hit": false,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": false,
+            "languageGate": true,
+            "pureCjkStrong": false,
+            "scoreGate": true,
+            "coverageGate": true
+          },
+          "gatePass": false
+        },
+        {
+          "id": "dev#22",
+          "score": 1,
+          "coverage": 1,
+          "raw_coverage": 1,
+          "rare_hit": true,
+          "entry_truncated": false,
+          "gates": {
+            "rareGate": true,
+            "languageGate": true,
+            "pureCjkStrong": false,
+            "scoreGate": true,
+            "coverageGate": true
+          },
+          "gatePass": true
+        }
+      ]
+    }
+  ]
+}

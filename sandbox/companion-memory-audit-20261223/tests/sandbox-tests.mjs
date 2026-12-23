@@ -6,9 +6,10 @@ const here = dirname(fileURLToPath(import.meta.url))
 const root = dirname(here)
 const data = join(root, 'data')
 const segments = JSON.parse(readFileSync(join(data, 'synthetic_segments.json'), 'utf8'))
+const devSegments = JSON.parse(readFileSync(join(data, 'dev_segments.json'), 'utf8'))
 
 const { ArchiveIndex: IndexA } = await import('../variants/a/lib/archive-index.js')
-const { ArchiveIndex: IndexB } = await import('../variants/b/lib/archive-index.js')
+const { ArchiveIndex: IndexB, classifyCueTokens } = await import('../variants/b/lib/archive-index.js')
 const { ArchiveIndex: IndexC } = await import('../variants/c/lib/archive-index.js')
 const { resolveConfig, buildSnapshot: snapshotA } = await import('../variants/a/lib/engine.js')
 const { buildSnapshot: snapshotB } = await import('../variants/b/lib/engine.js')
@@ -143,6 +144,34 @@ const snapB2 = snapshotB(storeFrom(makeRecords()), config, fixedNow)
 check('A (Date.now) fails fixed-clock priority: heated ranks first', snapA.hot[0]?.id === 'heated-more-hot', snapA.hot.map((x) => x.id).join(','))
 check('B (now param) ranks ongoing first at fixed clock', snapB.hot[0]?.id === 'ongoing-less-hot', snapB.hot.map((x) => x.id).join(','))
 check('B fixed-clock snapshot is reproducible', JSON.stringify(snapB.hot) === JSON.stringify(snapB2.hot))
+
+// B: query-role separation keeps missing content words in the canonical
+// denominator while dropping pronoun/particle/question-template fragments.
+const roleRows = classifyCueTokens('我现在还住在东区宿舍吗？')
+const roleMap = new Map(roleRows.map((r) => [r.token, r.role]))
+check('role split marks question/particle boundary bigrams as function/query-fragment',
+  roleMap.get('我现') !== 'content' && roleMap.get('舍吗') !== 'content' && roleMap.get('在还') !== 'content' &&
+  roleMap.get('现在') === 'content' && roleMap.get('住在') === 'content' && roleMap.get('宿舍') === 'content',
+  JSON.stringify(roleRows))
+check('role split retains negation as content',
+  classifyCueTokens('不是').every((r) => r.role === 'content') &&
+  classifyCueTokens('没有').every((r) => r.role === 'content'))
+const roleDevB = new IndexB()
+for (const entry of devSegments) roleDevB.addEntry(entry)
+const roleNeg = roleDevB.search('我现在还住在东区宿舍吗？', 3)
+check('role coverage recovers pure-CJK dev support without threshold change',
+  roleNeg.accepted === true && roleNeg.bestCoverage >= 0.7 && roleNeg.accepted_candidate_id === 'dev#1',
+  JSON.stringify({ accepted: roleNeg.accepted, cov: roleNeg.bestCoverage, top: roleNeg.bestCoverage, id: roleNeg.accepted_candidate_id }))
+
+// B: rareGate is evaluated per candidate; rank2 with its own rare hit can win.
+const devRare = roleDevB.search('巡检排班复核归档 devrare77？', 3)
+const devRareWrong = roleDevB.search('巡检排班复核归档', 3)
+check('candidate-level rareGate accepts rank2 when top candidate lacks its own rare hit',
+  devRare.accepted === true && devRare.candidates[0]?.id === 'dev#21' &&
+  devRare.accepted_candidate_id === 'dev#22' && devRare.accepted_candidate_rank === 2 &&
+  devRare.items[0]?.id === 'dev#22',
+  JSON.stringify({ accepted: devRare.accepted, top: devRare.candidates[0]?.id, id: devRare.accepted_candidate_id, rank: devRare.accepted_candidate_rank, items: devRare.items.map((x) => x.id) }))
+check('candidate-level rareGate still rejects when no candidate passes', devRareWrong.accepted === false && devRareWrong.items.length === 0)
 
 console.log(JSON.stringify({ passed, failed }))
 process.exit(failed === 0 ? 0 : 1)

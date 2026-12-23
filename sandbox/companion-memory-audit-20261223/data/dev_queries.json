@@ -125,5 +125,15 @@
       "dev#11"
     ],
     "note": "头部线索，条目会被截断"
+  },
+  {
+    "id": "dev-multi-3",
+    "category": "multi_clause",
+    "cue": "巡检排班复核归档 devrare77？",
+    "expected": "support",
+    "gold_ids": [
+      "dev#22"
+    ],
+    "note": "候选级 rareGate：top候选缺稀有词，rank2带稀有词应通过"
   }
 ]

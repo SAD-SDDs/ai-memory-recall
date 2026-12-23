@@ -158,5 +158,21 @@
     "at": "2026-12-18T09:19:00+08:00",
     "speaker": "user",
     "text": "雨伞放在门口鞋柜旁边。fillerdev09"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev",
+    "seq": 21,
+    "at": "2026-12-18T09:30:00+08:00",
+    "speaker": "user",
+    "text": "巡检排班复核归档，巡检排班复核归档。候选稀有测试 devfiller21"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev",
+    "seq": 22,
+    "at": "2026-12-18T09:31:00+08:00",
+    "speaker": "assistant",
+    "text": "巡检排班复核归档 devrare77。候选稀有测试 devfiller22"
   }
 ]

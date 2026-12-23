@@ -84,3 +84,31 @@
 - `maxEntries=1`：先加入 1 条成功；其余唯一 id 计 dropped；重复 add 同一已丢弃或已加入 id 不重复计数。
 - `rebuild()`：先 `clear()` 再统计，重复 rebuild 不会累计历史 dropped 数（固定为重建后超限的唯一 id 数）。
 - 搜索结果的 `dropped_entries` 与实例计数一致。
+
+## 第三轮增量：查询词角色分离 + 候选级 rareGate（dev 迭代，held-out 一次性评估）
+
+### 1. 改动（未改阈值/默认配置）
+
+- `variants/{b,c}/lib/archive-index.js` 新增并导出 `classifyCueToken` / `classifyCueTokens`：
+  - Latin/数字、否定前缀（不/没/未/无/非/别/莫/否）和例外词 = content；疑问词（什么/怎么/哪些/谁/多少/是否…）和问句模板/语气词碎片 = query-fragment；单字功能字 = function。
+  - canonical coverage：`coverageDenom` / `covers` 只计 `role=content`；同时保留 raw coverage（`raw_coverage`、`bestRawCoverage`、`coverage_denom_raw`、`coverage_denom_canonical`）供审计。`scoreNorm` 未变，阈值未变。
+  - rareGate 从只取 topRow 改为候选级：对每个候选计算 `row.rare_hit && (hasLatinCue || pureCjkStrong(row)) && row.score >= minScore && row.coverage >= minCoverage`，取排名最高的 `gatePass` 候选作为 accepted/support（记录 `accepted_candidate_id/rank/score/coverage/raw_coverage`）；items 只输出 gatePass 候选；全部不通过才 INSUFFICIENT。C 的 `raw_accepted` / `verdict_pre_provenance` / `verdict=UNREAD` 仍按 accepted 后条目触发。
+
+### 2. dev 集（22 段/14 题；只用于机制迭代）
+
+- 新增 dev-multi-3：dev#21（top，高 tf，不含稀有 `devrare77`，rare_hit=false）+ dev#22（rank2，含 `devrare77`，rare_hit=true）→ B/C accepted=dev#22（rank 2，score 1，canonical coverage 0.8505），证明候选级 rareGate 生效；`巡检排班复核归档` 无 rare hit 时仍拒绝。
+- 14 题结果（A / B / C）：
+  - support 正确：8/12 / 5/12 / 5/12；support 误拒：4/12 / 7/12 / 7/12；support 误收：0 / 0 / 0。
+  - insufficient 误支持：1/2 / 0/2 / 0/2；insufficient 正确拒答：1/2 / 2/2 / 2/2；UNREAD 0。
+  - avg result bytes：844.50 / 1033.71 / 1297.93。
+- dev 逐题：新 B 把 dev-neg-1（cov .3843→1）、dev-unit-1（.6721→1）、dev-unit-2（.7061→.8333）、dev-multi-2（.5054→.892）拉回 accepted；dev-neg-3 insufficient 仍被语言门挡；alias1/2、syn1/2、long1/2 仍因词面天花板被拒（syn1 cov .6793，差 .7 一点；未改阈值）；dev-multi-1（top rare=false 且题面无 rare token）仍拒。
+- 测试：`tests/sandbox-tests.mjs` **25/25 PASS**（新增角色分离/否定保留/dev role coverage/候选级 rareGate rank2/全失败拒答 5 项）；`tests/integration-tools.mjs` **4/4 PASS**。
+- 文件哈希：`data/dev_segments.json` cea89ae15effe990a65b725e9646ea1db7a247bc30e0d2bbce16f0a97c17de9e；`data/dev_queries.json` ef31bfc2db4575b2a4aa3b9a22f42828fa0bf51716407c7a76ed701a62e46014；`out/dev_abc.json` 5f183197d0fc19189bd21aa27c4dfb35553cc6b3a2b9a6dc7441bc6f34271a9d；`out/dev_role_diagnosis.json` b283cf2a85da112207888d8717b48ca9baac05569444cd5b629741b0d93969d8。
+
+### 3. 冻结 held-out 一次性事后结果（`out/heldout_abc_after_roles_20261223.{json,md}`）
+
+- 输入仍是冻结的 `heldout_segments.json`（45917ea0…）/ `heldout_queries.json`（faf5b074…），未编辑、未重调、原 `heldout_abc.{json,md}` 基线未覆盖。
+- A / B / C：support 正确 4/11 / 3/11 / 3/11；support 误拒 7/11 / 7/11 / 7/11；support **误收 0/11 / 1/11 / 1/11**；insufficient 误支持 1/2 / 0/2 / 0/2；insufficient 正确拒答 1/2 / 2/2 / 2/2；UNREAD 0；avg result bytes 829.38 / 1104.85 / 1321.31。
+- 预期兑现一部分：B 纯中文误拒确实从基线 11/11 降到 7/11（candidate/coverage 把部分题救回，3 题 accepted）；但**没有达标**：B/C 出现新增 false SUPPORT `hn-multi-1`，原因是干扰条 heldout#8 含疑问模板 bigram `谁负`（df=1），被候选级 rareGate 当成自身 rare hit 而 accepted（gold heldout#7 无该 bigram、rare_hit=false）。这说明角色分离必须同样作用于 rareHit 的稀有词判定；本次按协议不据此调参/不改机制后再刷 held-out，保留失败结论，记入下轮协议建议（held-out 已暴露，不再当未见）。
+- 词面天花板：hn-alias1/2、hn-syn1/2、hn-long1/2 仍拒答；hn-neg-1/2/3、hn-unit-1/2、hn-multi-2 中部分被救回但不足，B/C 未恢复 A 的全部正确接受。
+- 全部数据仍是合成/匿名沙盒，不代表生产；`false_conflict` 不适用（archive-index 无 CONFLICT 判定）；生产插件/数据/`cordis.patch.yml` 本轮到目前未改。

@@ -1,0 +1,191 @@
+﻿diff --git a/sandbox/companion-memory-audit-20261223/variants/b/lib/archive-index.js b/sandbox/companion-memory-audit-20261223/variants/b/lib/archive-index.js
+index 36d63e0..69c863a 100644
+--- a/sandbox/companion-memory-audit-20261223/variants/b/lib/archive-index.js
++++ b/sandbox/companion-memory-audit-20261223/variants/b/lib/archive-index.js
+@@ -11,6 +11,48 @@ import { stat } from 'node:fs/promises'
+ 
+ import { ARCHIVE_INDEX_DEFAULTS, tokenList } from './engine.js'
+ 
++// Query-role classification for CJK bigram coverage. The tokenizer emits
++// overlapping bigrams, including fragments spanning a content word and a
++// pronoun/particle/question template (e.g. 我现 / 舍吗 / 度是 / 多少).
++// Those fragments must not be charged as missing facts in the coverage
++// denominator; real missing content words (including negations and numbers)
++// stay in the denominator with max-IDF.
++const QUESTION_WORDS = new Set([
++  '什么', '怎么', '怎样', '如何', '哪些', '哪个', '哪位', '哪里', '哪儿',
++  '多少', '几点', '几时', '是否', '为何', '为什么', '干嘛', '做什么',
++  '是不是', '有没有', '能不能', '可不可以', '哪天', '请问',
++])
++const QUESTION_CHARS = new Set([...'什怎哪谁啥'])
++const LEADING_FUNCTION_CHARS = new Set([...'我你他她它咱这那还也就都太很再又更最和与及或把被给在是个'])
++const TRAILING_FUNCTION_CHARS = new Set([...'的了吗呢吧啊呀嘛么是还'])
++const NEGATION_PREFIX = /^(?:不|没|未|无|非|别|莫|否)/
++const CONTENT_EXCEPTIONS = new Set([
++  '现在', '在线', '存在', '正在', '实在', '所在', '还在',
++  '归还', '还回', '还清', '还款', '还书', '还钱', '还给', '偿还',
++  '首都', '都市', '太阳', '太极', '成就', '和平', '和谐', '及时',
++])
++
++export function classifyCueToken(token) {
++  if (!token) return 'content'
++  if (/[a-z0-9]/.test(token)) return 'content'
++  if (CONTENT_EXCEPTIONS.has(token)) return 'content'
++  if (NEGATION_PREFIX.test(token)) return 'content'
++  if (QUESTION_WORDS.has(token)) return 'query-fragment'
++  const first = token[0]
++  const last = token[token.length - 1]
++  if (QUESTION_CHARS.has(first) || QUESTION_CHARS.has(last)) return 'query-fragment'
++  if (token.length === 1) {
++    if (LEADING_FUNCTION_CHARS.has(token) || TRAILING_FUNCTION_CHARS.has(token)) return 'function'
++    return 'content'
++  }
++  if (LEADING_FUNCTION_CHARS.has(first) || TRAILING_FUNCTION_CHARS.has(last)) return 'function'
++  return 'content'
++}
++
++export function classifyCueTokens(cue) {
++  return [...new Set(tokenList(cue))].map((token) => ({ token, role: classifyCueToken(token) }))
++}
++
+ function excerptOf(text, cueTokens, width) {
+   if (!text) return ''
+   const lower = text.toLowerCase()
+@@ -165,6 +207,14 @@ export class ArchiveIndex {
+       bestCoverage: 0,
+       hasLatinCue: false,
+       accepted: false,
++      bestRawCoverage: 0,
++      coverage_denom_raw: 0,
++      coverage_denom_canonical: 0,
++      accepted_candidate_id: null,
++      accepted_candidate_rank: null,
++      accepted_candidate_score: 0,
++      accepted_candidate_coverage: 0,
++      accepted_candidate_raw_coverage: 0,
+       rareHit: false,
+       scored: this.entries.length,
+       degraded: this.degraded,
+@@ -174,7 +224,9 @@ export class ArchiveIndex {
+       result.degraded = 'disabled'
+       return result
+     }
+-    const cueTokens = [...new Set(tokenList(cue))]
++    const cueMeta = classifyCueTokens(cue)
++    const cueTokens = cueMeta.map((row) => row.token)
++    const tokenRole = new Map(cueMeta.map((row) => [row.token, row.role]))
+     const total = this.entries.length
+     // 拉丁/数字 token（npm、codearts、api、2019）判别力远高于中文二元组：
+     // 后者会跨词边界产生「站那」「个刷」这种稀有但无意义的碎片。
+@@ -186,19 +238,23 @@ export class ArchiveIndex {
+ 
+     const avgdl = this.totalTokens / total
+     const scores = new Map()
+-    const covers = new Map()
++    const rawCovers = new Map()
++    const contentCovers = new Map()
+     let scoreNorm = 0
+-    let coverageDenom = 0
++    let rawCoverageDenom = 0
++    let canonicalCoverageDenom = 0
+     const rareMatched = new Set()
+ 
+     for (const token of cueTokens) {
+       const list = this.postings.get(token)
+       const df = list ? list.length : 0
+       const dfRatio = df / total
++      const isContent = tokenRole.get(token) === 'content'
+       // Missing terms (df=0) get maximum IDF; high-frequency terms still
+       // contribute to the coverage denominator even when excluded from BM25.
+       const idf = Math.log(1 + (total - df + 0.5) / (df + 0.5))
+-      coverageDenom += idf
++      rawCoverageDenom += idf
++      if (isContent) canonicalCoverageDenom += idf
+       if (!list || df === 0) continue
+       if (dfRatio > this.config.maxDfRatio) continue
+       scoreNorm += idf
+@@ -213,21 +269,34 @@ export class ArchiveIndex {
+         const partial = idf * ((tf * (this.config.k1 + 1)) / (tf + this.config.k1 * norm))
+         scores.set(idx, (scores.get(idx) ?? 0) + partial)
+         // 覆盖率按「命中的线索权重」累加：只有稀有词命中但线索大部分没对上时，覆盖率会很低。
+-        covers.set(idx, (covers.get(idx) ?? 0) + idf)
++        rawCovers.set(idx, (rawCovers.get(idx) ?? 0) + idf)
++        if (isContent) contentCovers.set(idx, (contentCovers.get(idx) ?? 0) + idf)
+       }
+     }
++    result.coverage_denom_raw = Number(rawCoverageDenom.toFixed(4))
++    result.coverage_denom_canonical = Number(canonicalCoverageDenom.toFixed(4))
+ 
+     const ranked = []
+     for (const [idx, raw] of scores) {
+       const entry = this.entries[idx]
+       let score = scoreNorm > 0 ? raw / scoreNorm : 0
+-      const coverage = coverageDenom > 0 ? (covers.get(idx) ?? 0) / coverageDenom : 0
++      const rawCoverage = rawCoverageDenom > 0 ? (rawCovers.get(idx) ?? 0) / rawCoverageDenom : 0
++      const coverage = canonicalCoverageDenom > 0 ? (contentCovers.get(idx) ?? 0) / canonicalCoverageDenom : 0
+       if (entry.speaker === 'user') score *= this.config.userWeight
++      const finalScore = Math.min(1, score)
++      const finalCoverage = Math.min(1, coverage)
++      const topRareHit = rareMatched.has(idx)
++      const pureCjkStrong = !result.hasLatinCue && finalScore >= 0.8 && finalCoverage >= 0.7
+       ranked.push({
+         entry,
+-        score: Math.min(1, score),
+-        coverage: Math.min(1, coverage),
+-        topRareHit: rareMatched.has(idx),
++        score: finalScore,
++        coverage: finalCoverage,
++        rawCoverage: Math.min(1, rawCoverage),
++        topRareHit,
++        gatePass: topRareHit &&
++          (result.hasLatinCue || pureCjkStrong) &&
++          finalScore >= this.config.minScore &&
++          finalCoverage >= this.config.minCoverage,
+       })
+     }
+     // 冷召回：只用分数排序，同分按 id 升序（稳定、可复现）。
+@@ -241,32 +310,35 @@ export class ArchiveIndex {
+       speaker: row.entry.speaker,
+       score: Number(row.score.toFixed(4)),
+       coverage: Number(row.coverage.toFixed(4)),
++      raw_coverage: Number(row.rawCoverage.toFixed(4)),
++      rare_hit: Boolean(row.topRareHit),
+       excerpt: excerptOf(row.entry.text, cueTokens, width),
+     })
+ 
+     const topRow = ranked[0] ?? null
++    const acceptedRow = ranked.find((row) => row.gatePass) ?? null
+     result.bestScore = topRow ? Number(topRow.score.toFixed(4)) : 0
+     result.bestCoverage = topRow ? Number(topRow.coverage.toFixed(4)) : 0
++    result.bestRawCoverage = topRow ? Number(topRow.rawCoverage.toFixed(4)) : 0
+     result.rareHit = Boolean(topRow && topRow.topRareHit)
++    result.accepted_candidate_id = acceptedRow?.entry.id ?? null
++    result.accepted_candidate_rank = acceptedRow ? ranked.indexOf(acceptedRow) + 1 : null
++    result.accepted_candidate_score = acceptedRow ? Number(acceptedRow.score.toFixed(4)) : 0
++    result.accepted_candidate_coverage = acceptedRow ? Number(acceptedRow.coverage.toFixed(4)) : 0
++    result.accepted_candidate_raw_coverage = acceptedRow ? Number(acceptedRow.rawCoverage.toFixed(4)) : 0
+ 
+-    // 判定"已定位"需要四个条件同时成立：
++    // 判定"已定位"需要四个条件同时成立（按候选逐条判定，取排名最高通过者）：
+     // ① 命中稀有词 ② 分数过线 ③ 线索权重覆盖够 ④ 线索含拉丁/数字，或纯中文时覆盖率高到
+     // 不可能靠跨词碎片凑出来。
+     // ④ 的后半是本地补丁（lead, 2026-12-07）：原实现要求 hasLatinCue 硬条件，纯中文线索
+     // （鲸元券/汐牙/机械臂）即使 bestScore=1、bestCoverage=1 也 accepted=false、items 永远空。
+     // 纯中文线索过更严的门（分数 0.8 + 覆盖 0.7，实测真命中 1.0/1.0、0.92/0.77，噪声凑不到）。
+-    const pureCjkStrong =
+-      !result.hasLatinCue && result.bestScore >= 0.8 && result.bestCoverage >= 0.7
+-    result.accepted =
+-      result.rareHit &&
+-      (result.hasLatinCue || pureCjkStrong) &&
+-      result.bestScore >= this.config.minScore &&
+-      result.bestCoverage >= this.config.minCoverage
++    result.accepted = Boolean(acceptedRow)
+ 
+     result.candidates = ranked.slice(0, this.config.maxCandidates).map((row) => build(row, Math.floor(this.config.excerptChars / 2)))
+     result.items = result.accepted
+       ? ranked
+-          .filter((row) => row.score >= this.config.minScore)
++          .filter((row) => row.gatePass)
+           .slice(0, Math.max(0, limit))
+           .map((row) => build(row, this.config.excerptChars))
+       : []
