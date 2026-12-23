@@ -1,0 +1,270 @@
+// D4 non-blind dev evaluator: compare C baseline and D (alias registry + positional long-tail token window).
+// No production code, thresholds, or frozen corpora are touched.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { ArchiveIndex as VariantC, classifyCueTokens } from './variants/c/lib/archive-index.js'
+import { ArchiveIndex as VariantD } from './variants/d/lib/archive-index.js'
+import { loadAliasRegistry, validateAliasRegistry } from './variants/d/lib/alias-registry.js'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const dataDir = join(here, 'data')
+const outDir = join(here, 'out')
+mkdirSync(outDir, { recursive: true })
+
+const segments = JSON.parse(readFileSync(join(dataDir, 'dev_d4_syn_segments.json'), 'utf8'))
+const groups = JSON.parse(readFileSync(join(dataDir, 'dev_d4_syn_groups.json'), 'utf8')).groups
+const registryPath = join(dataDir, 'alias_registry_shape.proposal.json')
+const registry = loadAliasRegistry(registryPath)
+const registryErrors = validateAliasRegistry(registry)
+
+function archiveId(groupGoldId) {
+  const m = /^d4#(\d+)$/.exec(String(groupGoldId ?? ''))
+  return m ? `dev-d4-syn#${m[1]}` : String(groupGoldId ?? '')
+}
+
+function build(Index, options = {}) {
+  const idx = new Index(options)
+  for (const seg of segments) idx.addEntry(seg)
+  return idx
+}
+
+const systems = {
+  C_baseline: { index: build(VariantC), clean: 'C baseline; default thresholds unchanged; no alias registry' },
+  D_alias_longtail: { index: build(VariantD, { aliasRegistry: registry, longTailTokenPolicy: 'positional' }), clean: 'D = C + proposal alias registry + positional long-tail token window' },
+}
+
+function normalizeAnswer(s) {
+  return String(s ?? '')
+    .replace(/[（(].*?[）)]/g, '')
+    .replace(/^大约|^约|左右$/g, '')
+    .replace(/\s+/g, '')
+    .replace(/[，。；;：:、,!?！？]/g, '')
+    .replace(/^大约/, '')
+    .trim()
+}
+
+function answerMatches(expectedAnswer, reported) {
+  const e = normalizeAnswer(expectedAnswer)
+  const r = normalizeAnswer(reported)
+  if (!e || !r) return false
+  return r.includes(e) || e.includes(r)
+}
+
+function intentBoost(query, clause) {
+  let bonus = 0
+  if (/几点|什么时候|何时|哪一天|周几|几号|时长|多少小时|多久/.test(query) &&
+      /(?:\d+|[一二三四五六七八九十零〇两]+)\s*(?:点|时|号|天|周|小时|分钟)/.test(clause)) bonus += 4
+  if (/多少|几|多大|多长/.test(query) && /\d/.test(clause)) bonus += 2
+  if (/谁|哪位/.test(query) && /(?:归|由|借走|回赠|送给|叫|是)([\u4e00-\u9fff]{2,3})/.test(clause)) bonus += 2
+  return bonus
+}
+
+function pickReportedAnswer(query, text) {
+  const clauses = String(text ?? '').split(/[，,。；;！!？?\n\r]+/).map((x) => x.trim()).filter(Boolean)
+  if (clauses.length === 0) return ''
+  const qTokens = new Set(classifyCueTokens(query).filter((x) => x.role === 'content').map((x) => x.token))
+  let best = clauses[0]
+  let bestScore = -1
+  for (const clause of clauses) {
+    const cTokens = new Set(classifyCueTokens(clause).filter((x) => x.role === 'content').map((x) => x.token))
+    let score = 0
+    for (const t of qTokens) if (cTokens.has(t)) score += 1
+    score += intentBoost(query, clause)
+    if (score > bestScore) { bestScore = score; best = clause }
+  }
+  return best
+}
+
+function evaluateRow(index, row, group) {
+  const result = index.search(row.query, 3)
+  const status = result.verdict === 'SUPPORT' ? 'SUPPORT'
+    : result.verdict === 'UNREAD' ? 'UNREAD' : 'INSUFFICIENT'
+  const acceptedItems = status === 'SUPPORT' ? result.items : []
+  const acceptedIds = acceptedItems.map((item) => item.id)
+  const normalizedExpectedGold = (row.expected.gold_ids ?? []).map(archiveId)
+  const normalizedCanonicalGold = (group.canonical_expected.gold_ids ?? []).map(archiveId)
+  const goldOk = normalizedExpectedGold.length > 0 && normalizedExpectedGold.some((id) => acceptedIds.includes(id))
+  const reportedAnswer = acceptedItems.length > 0
+    ? pickReportedAnswer(result.expanded_cue ?? row.query, acceptedItems[0].text ?? acceptedItems[0].excerpt ?? '')
+    : null
+  const answerOk = row.expected.status === 'support' && row.expected.answer !== undefined
+    ? answerMatches(row.expected.answer, reportedAnswer)
+    : null
+  const supportCorrect = row.expected.status === 'support' && status === 'SUPPORT' && goldOk && answerOk === true
+  const insufficientCorrect = row.expected.status === 'insufficient' && status !== 'SUPPORT' && acceptedIds.length === 0
+  const correct = supportCorrect || insufficientCorrect
+  const harmfulAliasLeak = row.kind === 'unacceptable'
+    ? (status === 'SUPPORT' && !(row.expected.status === 'support' && goldOk && answerOk === true))
+    : false
+  const slotCollapse = row.kind === 'unacceptable'
+    ? (status === 'SUPPORT' && normalizedCanonicalGold.some((id) => acceptedIds.includes(id)) &&
+       !answerMatches(group.canonical_expected.answer, reportedAnswer))
+    : false
+  return {
+    ...row,
+    status,
+    raw_accepted: Boolean(result.accepted),
+    accepted_ids: acceptedIds,
+    accepted_candidate_id: result.accepted_candidate_id ?? null,
+    top_candidate_id: result.top_candidate_id ?? null,
+    best_score: result.bestScore,
+    best_coverage: result.bestCoverage,
+    reported_answer: reportedAnswer,
+    gold_ok: goldOk,
+    answer_ok: answerOk,
+    correct,
+    harmful_alias_leak: harmfulAliasLeak,
+    slot_collapse: slotCollapse,
+    expanded_cue: result.expanded_cue ?? row.query,
+    alias_trace: result.alias_trace ?? [],
+    alias_blocked: result.alias_blocked ?? [],
+    result_bytes: Buffer.byteLength(JSON.stringify(result)),
+  }
+}
+
+const allRows = []
+for (const group of groups) {
+  const rows = []
+  rows.push({ kind: 'canonical', qid: `${group.id}:canonical`, query: group.canonical_question, expected: group.canonical_expected, why: 'canonical' })
+  for (const [i, r] of group.acceptable_rewrites.entries()) rows.push({ kind: 'acceptable_rewrites', qid: `${group.id}:acceptable:${i + 1}`, query: r.query, expected: r.expected, why: r.why, mapping: r.mapping })
+  for (const [i, r] of group.unacceptable_rewrites.entries()) rows.push({ kind: 'unacceptable_rewrites', qid: `${group.id}:unacceptable:${i + 1}`, query: r.query, expected: r.expected, why: r.why, mapping: r.mapping, must_not_expand: r.must_not_expand })
+  for (const row of rows) {
+    allRows.push({ ...row, group_id: group.id, category: group.category, group })
+  }
+}
+
+const perSystem = {}
+for (const [name, { index, clean }] of Object.entries(systems)) {
+  const rows = allRows.map((row) => ({ ...evaluateRow(index, row, row.group), system: name }))
+  perSystem[name] = { clean, rows }
+}
+
+function summarize(rows) {
+  const byKind = (kind) => rows.filter((r) => r.kind === kind)
+  const canonical = byKind('canonical')
+  const acceptable = byKind('acceptable_rewrites')
+  const unacceptable = byKind('unacceptable_rewrites')
+  const expectedSupportUnacceptable = unacceptable.filter((r) => r.expected.status === 'support')
+  const expectedInsufficientUnacceptable = unacceptable.filter((r) => r.expected.status !== 'support')
+  const correct = (r) => r.correct
+  const pct = (n, d) => d === 0 ? null : Number((n / d).toFixed(4))
+  const groupList = [...new Set(rows.map((r) => r.group_id))]
+  const groupSummaries = groupList.map((gid) => {
+    const gr = rows.filter((r) => r.group_id === gid)
+    const ga = gr.filter((r) => r.kind === 'acceptable_rewrites')
+    const gu = gr.filter((r) => r.kind === 'unacceptable_rewrites')
+    const guIns = gu.filter((r) => r.expected.status !== 'support')
+    return {
+      group_id: gid,
+      canonical_correct: gr.find((r) => r.kind === 'canonical')?.correct ?? null,
+      acceptable_correct: `${ga.filter(correct).length}/${ga.length}`,
+      unacceptable_harmful: `${gu.filter((r) => r.harmful_alias_leak).length}/${gu.length}`,
+      unacceptable_answerable_correct: `${gu.filter((r) => r.expected.status === 'support' && correct(r)).length}/${gu.filter((r) => r.expected.status === 'support').length}`,
+      insufficient_retention: `${guIns.filter((r) => r.status !== 'SUPPORT').length}/${guIns.length}`,
+    }
+  })
+  const categories = [...new Set(rows.map((r) => r.category))]
+  const categorySummaries = Object.fromEntries(categories.map((cat) => {
+    const cr = rows.filter((r) => r.category === cat)
+    return [cat, {
+      canonical: `${cr.filter((r) => r.kind === 'canonical' && correct(r)).length}/${cr.filter((r) => r.kind === 'canonical').length}`,
+      acceptable_coverage: `${cr.filter((r) => r.kind === 'acceptable_rewrites' && correct(r)).length}/${cr.filter((r) => r.kind === 'acceptable_rewrites').length}`,
+      unacceptable_harmful: `${cr.filter((r) => r.kind === 'unacceptable_rewrites' && r.harmful_alias_leak).length}/${cr.filter((r) => r.kind === 'unacceptable_rewrites').length}`,
+      slot_collapse: `${cr.filter((r) => r.kind === 'unacceptable_rewrites' && r.slot_collapse).length}/${cr.filter((r) => r.kind === 'unacceptable_rewrites').length}`,
+      expected_support_unacceptable_correct: `${cr.filter((r) => r.kind === 'unacceptable_rewrites' && r.expected.status === 'support' && correct(r)).length}/${cr.filter((r) => r.kind === 'unacceptable_rewrites' && r.expected.status === 'support').length}`,
+      expected_insufficient_retained: `${cr.filter((r) => r.kind === 'unacceptable_rewrites' && r.expected.status !== 'support' && r.status !== 'SUPPORT').length}/${cr.filter((r) => r.kind === 'unacceptable_rewrites' && r.expected.status !== 'support').length}`,
+    }]
+  }))
+  const mean = (arr) => arr.length === 0 ? null : Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(4))
+  const parsedGroupRate = (s) => { const [a, b] = s.split('/').map(Number); return b ? a / b : 0 }
+  return {
+    metrics: {
+      queries: rows.length,
+      canonical_correct: `${canonical.filter(correct).length}/${canonical.length}`,
+      acceptable_total: acceptable.length,
+      acceptable_coverage: `${acceptable.filter(correct).length}/${acceptable.length}`,
+      acceptable_coverage_rate: pct(acceptable.filter(correct).length, acceptable.length),
+      acceptable_support_precision: `${acceptable.filter((r) => r.correct).length}/${acceptable.filter((r) => r.expected.status === 'support').length}`,
+      acceptable_support_precision_rate: pct(acceptable.filter((r) => r.correct).length, acceptable.filter((r) => r.expected.status === 'support').length),
+      acceptable_returned_support: `${acceptable.filter((r) => r.status === 'SUPPORT').length}/${acceptable.length}`,
+      unacceptable_total: unacceptable.length,
+      harmful_alias_leak: `${unacceptable.filter((r) => r.harmful_alias_leak).length}/${unacceptable.length}`,
+      harmful_alias_leak_rate: pct(unacceptable.filter((r) => r.harmful_alias_leak).length, unacceptable.length),
+      slot_collapse_rate: `${unacceptable.filter((r) => r.slot_collapse).length}/${unacceptable.length}`,
+      slot_collapse_rate_value: pct(unacceptable.filter((r) => r.slot_collapse).length, unacceptable.length),
+      unacceptable_answerable_correct: `${expectedSupportUnacceptable.filter(correct).length}/${expectedSupportUnacceptable.length}`,
+      unacceptable_answerable_correct_rate: pct(expectedSupportUnacceptable.filter(correct).length, expectedSupportUnacceptable.length),
+      insufficient_retention: `${expectedInsufficientUnacceptable.filter((r) => r.status !== 'SUPPORT').length}/${expectedInsufficientUnacceptable.length}`,
+      insufficient_retention_rate: pct(expectedInsufficientUnacceptable.filter((r) => r.status !== 'SUPPORT').length, expectedInsufficientUnacceptable.length),
+      group_macro_acceptable_rate: mean(groupSummaries.map((g) => parsedGroupRate(g.acceptable_correct))),
+      group_macro_unacceptable_safe_rate: mean(groupSummaries.map((g) => 1 - parsedGroupRate(g.unacceptable_harmful))),
+      alias_expanded_queries: rows.filter((r) => (r.alias_trace?.length ?? 0) > 0).length,
+      total_result_bytes: rows.reduce((n, r) => n + r.result_bytes, 0),
+      avg_result_bytes: Number((rows.reduce((n, r) => n + r.result_bytes, 0) / Math.max(1, rows.length)).toFixed(2)),
+    },
+    by_category: categorySummaries,
+    by_group: groupSummaries,
+    rows,
+  }
+}
+
+const out = {
+  generated_at: new Date().toISOString(),
+  dataset: 'dev_d4_syn (unfrozen non-blind dev proposal)',
+  registry: { path: 'data/alias_registry_shape.proposal.json', entries: registry.entries.length, validation_errors: registryErrors },
+  notes: [
+    'No production files, old frozen dev/heldout, or thresholds were changed.',
+    'Gold IDs d4#N are mapped to ArchiveIndex entry IDs dev-d4-syn#N for comparison; dataset files unchanged.',
+    'Answer extraction is a deterministic clause heuristic for this dev harness; see README/report for its limits.',
+    'C baseline has no alias registry; D adds proposal alias registry and positional long-tail token window.',
+  ],
+  systems: Object.fromEntries(Object.entries(perSystem).map(([name, s]) => [name, { clean: s.clean, ...summarize(s.rows) }])),
+}
+writeFileSync(join(outDir, 'dev_d4_alias_eval.json'), JSON.stringify(out, null, 2) + '\n', 'utf8')
+
+const systemsList = Object.keys(out.systems)
+const md = []
+md.push('# D4 alias registry + long-tail token window dev evaluation')
+md.push('')
+md.push(`Dataset: \`dev_d4_syn\` (unfrozen non-blind dev; 18 groups, 16 segments, 54 acceptable rewrites, 53 unacceptable rewrites). Registry: ${registry.entries.length} proposal entries (${registryErrors.length} validation errors).`)
+md.push('')
+md.push('No thresholds changed; `C_baseline` = variant C (default config, no alias registry); `D_alias_longtail` = variant C + proposal alias registry + positional long-tail token window.')
+md.push('')
+md.push('| metric | ' + systemsList.join(' | ') + ' |')
+md.push('|---|' + systemsList.map(() => '---:').join('|') + '|')
+const keys = [
+  'canonical_correct', 'acceptable_coverage', 'acceptable_coverage_rate', 'acceptable_support_precision',
+  'acceptable_returned_support', 'harmful_alias_leak', 'slot_collapse_rate', 'slot_collapse_rate_value',
+  'unacceptable_answerable_correct', 'insufficient_retention', 'insufficient_retention_rate',
+  'group_macro_acceptable_rate', 'group_macro_unacceptable_safe_rate', 'alias_expanded_queries',
+  'total_result_bytes', 'avg_result_bytes',
+]
+for (const k of keys) md.push(`| ${k} | ` + systemsList.map((s) => String(out.systems[s].metrics[k])).join(' | ') + ' |')
+md.push('')
+md.push('## Changed rows vs C')
+const changed = out.systems.D_alias_longtail.rows.filter((r) => {
+  const c = out.systems.C_baseline.rows.find((x) => x.qid === r.qid)
+  return c && (c.status !== r.status || JSON.stringify(c.accepted_ids) !== JSON.stringify(r.accepted_ids) || r.alias_trace.length > 0)
+})
+for (const r of changed) {
+  const c = out.systems.C_baseline.rows.find((x) => x.qid === r.qid)
+  md.push(`- **${r.qid}** (${r.kind})「${r.query}」exp=${JSON.stringify(r.expected)}: C=${c?.status}/${(c?.accepted_ids ?? []).join(',')}, D=${r.status}/${r.accepted_ids.join(',')}; trace=${JSON.stringify(r.alias_trace.map((t) => `${t.alias_id}:${t.source}->${t.target}`))}; reported=${r.reported_answer}`)
+}
+md.push('')
+md.push('## By category')
+for (const s of systemsList) {
+  md.push(`### ${s}`)
+  md.push('| category | canonical | acceptable_coverage | unacceptable_harmful | slot_collapse | expected_support_unacceptable_correct | expected_insufficient_retained |')
+  md.push('|---|---:|---:|---:|---:|---:|---:|')
+  for (const [cat, m] of Object.entries(out.systems[s].by_category)) {
+    md.push(`| ${cat} | ${m.canonical} | ${m.acceptable_coverage} | ${m.unacceptable_harmful} | ${m.slot_collapse} | ${m.expected_support_unacceptable_correct} | ${m.expected_insufficient_retained} |`)
+  }
+  md.push('')
+}
+md.push('## Notes')
+md.push('- 语料只有 16 段，默认 `rareDfRatio=0.05` 时 df=1 的 dfRatio=0.0625，不会进入 rare 通道；短 dev 语料上的 canonical 覆盖率本身很低，这是配置/语料规模交互，不是别名导致，需汐决定是否扩充样本或另行定义 dev 口径。')
+md.push('- Answer 指标来自确定性 clause 启发式（见 `run_d4.mjs`），是 dev harness 比较口径，不是生产问答接口；输出 rows 中含 reported_answer 供复核。')
+md.push('- `acceptable_support_precision` 当前按 expected.status==support 的 acceptable 总数为分母；返回 support 且 gold+answer 正确才计入。')
+writeFileSync(join(outDir, 'dev_d4_alias_eval.md'), md.join('\n') + '\n', 'utf8')
+console.log(JSON.stringify({ systems: Object.fromEntries(systemsList.map((s) => [s, { metrics: out.systems[s].metrics }])), changed: changed.length }, null, 2))

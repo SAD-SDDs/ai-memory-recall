@@ -1,0 +1,100 @@
+﻿diff --git a/sandbox/companion-memory-audit-20261223/variants/c/lib/archive-index.js b/sandbox/companion-memory-audit-20261223/variants/d/lib/archive-index.js
+index f7c29ac..21c4e0a 100644
+--- a/sandbox/companion-memory-audit-20261223/variants/c/lib/archive-index.js
++++ b/sandbox/companion-memory-audit-20261223/variants/d/lib/archive-index.js
+@@ -10,6 +10,33 @@
+ import { stat } from 'node:fs/promises'
+ 
+ import { ARCHIVE_INDEX_DEFAULTS, tokenList } from './engine.js'
++import { expandAliases } from './alias-registry.js'
++
++/**
++ * Text-order tokenization for entry indexing. The legacy tokenList() emits
++ * all Latin tokens before CJK bigrams, which lets a rare Latin token from a
++ * truncated tail enter the maxEntryTokens window even though the surrounding
++ * text is gone. Variant D keeps textual order before the truncation slice:
++ * long-tail tokens are eligible for rare matching only if they are actually
++ * inside the retained token window.
++ */
++export function tokenListInTextOrder(text) {
++  const out = []
++  if (!text) return out
++  const lower = String(text).toLowerCase()
++  const re = /[a-z0-9]{2,}|[\u3400-\u9fff\uf900-\ufaff]+/g
++  let match
++  while ((match = re.exec(lower)) !== null) {
++    const part = match[0]
++    if (/^[a-z0-9]/.test(part)) {
++      out.push(part)
++    } else {
++      if (part.length === 1) out.push(part)
++      for (let i = 0; i + 1 < part.length; i += 1) out.push(part.slice(i, i + 2))
++    }
++  }
++  return out
++}
+ 
+ // Query-role classification for CJK bigram coverage. The tokenizer emits
+ // overlapping bigrams, including fragments spanning a content word and a
+@@ -78,6 +105,10 @@ export class ArchiveIndex {
+   constructor(rawConfig) {
+     const source = rawConfig && typeof rawConfig === 'object' ? rawConfig : {}
+     this.config = { ...ARCHIVE_INDEX_DEFAULTS, ...source }
++    this.aliasRegistry = source.aliasRegistry && Array.isArray(source.aliasRegistry.entries)
++      ? source.aliasRegistry
++      : null
++    this.longTailTokenPolicy = source.longTailTokenPolicy === 'legacy' ? 'legacy' : 'positional'
+     this.entries = []
+     this.postings = new Map()
+     this.byId = new Map()
+@@ -128,7 +159,9 @@ export class ArchiveIndex {
+       if (this.degraded === null) this.degraded = 'max_entries'
+       return false
+     }
+-    const rawTokens = tokenList(text)
++    const rawTokens = this.longTailTokenPolicy === 'positional'
++      ? tokenListInTextOrder(text)
++      : tokenList(text)
+     const tokens = rawTokens.slice(0, this.config.maxEntryTokens)
+     const entryTruncated = rawTokens.length > tokens.length
+     if (entryTruncated) this.entryTruncatedCount += 1
+@@ -217,8 +250,16 @@ export class ArchiveIndex {
+    */
+   search(cue, limit = 3) {
+     const started = Date.now()
++    const aliasExpansion = this.aliasRegistry
++      ? expandAliases(cue, this.aliasRegistry)
++      : { originalCue: String(cue ?? ''), expandedCue: String(cue ?? ''), trace: [], blocked: [] }
+     const result = {
+       enabled: this.config.enabled,
++      original_cue: aliasExpansion.originalCue,
++      expanded_cue: aliasExpansion.expandedCue,
++      alias_trace: aliasExpansion.trace,
++      alias_blocked: aliasExpansion.blocked,
++      long_tail_token_policy: this.longTailTokenPolicy,
+       items: [],
+       candidates: [],
+       bestScore: 0,
+@@ -255,7 +296,7 @@ export class ArchiveIndex {
+       result.degraded = 'disabled'
+       return result
+     }
+-    const cueMeta = classifyCueTokens(cue)
++    const cueMeta = classifyCueTokens(aliasExpansion.expandedCue)
+     const cueTokens = cueMeta.map((row) => row.token)
+     const tokenRole = new Map(cueMeta.map((row) => [row.token, row.role]))
+     const total = this.entries.length
+@@ -374,6 +415,13 @@ export class ArchiveIndex {
+       strong_channel: Boolean(row.strongCjkPass),
+       gate_channel: row.gateChannel,
+       entry_truncated: row.entry.entry_truncated === true,
++      matched_alias_ids: aliasExpansion.trace.map((entry) => entry.alias_id),
++      matched_aliases: aliasExpansion.trace.map((entry) => ({
++        alias_id: entry.alias_id,
++        source: entry.source,
++        target: entry.target,
++        slot_constraints: entry.slot_constraints,
++      })),
+       excerpt: excerptOf(row.entry.text, cueTokens, width),
+     })
+ 

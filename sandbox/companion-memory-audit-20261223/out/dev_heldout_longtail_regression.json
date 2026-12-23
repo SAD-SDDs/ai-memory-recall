@@ -1,0 +1,812 @@
+{
+  "generated_at": "2026-12-23T12:06:30.871Z",
+  "note": "No alias registry loaded; compares C (legacy tokenList truncation) vs D (positional long-tail token window). Old frozen datasets untouched.",
+  "dev": {
+    "name": "dev",
+    "queries": 14,
+    "status_changed": 0,
+    "candidates_changed": 1,
+    "changed_rows": [
+      {
+        "id": "dev-long-1",
+        "category": "long_tail",
+        "cue": "devkey992 是什么？",
+        "expected": "support",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "dev#11"
+        ],
+        "candidates_d": [],
+        "status_changed": false,
+        "candidates_changed": true,
+        "bestScore_c": 0.1851,
+        "bestScore_d": 0,
+        "bestCoverage_c": 1,
+        "bestCoverage_d": 0,
+        "accepted_c": false,
+        "accepted_d": false
+      }
+    ],
+    "rows": [
+      {
+        "id": "dev-neg-1",
+        "category": "negation",
+        "cue": "我现在还住在东区宿舍吗？",
+        "expected": "support",
+        "status_c": "SUPPORT",
+        "status_d": "SUPPORT",
+        "items_c": [
+          "dev#1"
+        ],
+        "items_d": [
+          "dev#1"
+        ],
+        "candidates_c": [
+          "dev#1",
+          "dev#2"
+        ],
+        "candidates_d": [
+          "dev#1",
+          "dev#2"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 1,
+        "bestCoverage_d": 1,
+        "accepted_c": true,
+        "accepted_d": true
+      },
+      {
+        "id": "dev-neg-2",
+        "category": "negation",
+        "cue": "我搬走后还养着猫吗？",
+        "expected": "insufficient",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [],
+        "candidates_d": [],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 0,
+        "bestScore_d": 0,
+        "bestCoverage_c": 0,
+        "bestCoverage_d": 0,
+        "accepted_c": false,
+        "accepted_d": false
+      },
+      {
+        "id": "dev-neg-3",
+        "category": "negation",
+        "cue": "我把旧木箱送给谁了？",
+        "expected": "insufficient",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "dev#2"
+        ],
+        "candidates_d": [
+          "dev#2"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 0.4162,
+        "bestCoverage_d": 0.4162,
+        "accepted_c": false,
+        "accepted_d": false
+      },
+      {
+        "id": "dev-unit-1",
+        "category": "unit",
+        "cue": "展厅入口宽度是多少？",
+        "expected": "support",
+        "status_c": "SUPPORT",
+        "status_d": "SUPPORT",
+        "items_c": [
+          "dev#3"
+        ],
+        "items_d": [
+          "dev#3"
+        ],
+        "candidates_c": [
+          "dev#3",
+          "dev#4"
+        ],
+        "candidates_d": [
+          "dev#3",
+          "dev#4"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 1,
+        "bestCoverage_d": 1,
+        "accepted_c": true,
+        "accepted_d": true
+      },
+      {
+        "id": "dev-unit-2",
+        "category": "unit",
+        "cue": "展厅入口宽度是 2.8 厘米吗？",
+        "expected": "support",
+        "status_c": "SUPPORT",
+        "status_d": "SUPPORT",
+        "items_c": [
+          "dev#3"
+        ],
+        "items_d": [
+          "dev#3"
+        ],
+        "candidates_c": [
+          "dev#3",
+          "dev#4"
+        ],
+        "candidates_d": [
+          "dev#3",
+          "dev#4"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 0.8333,
+        "bestCoverage_d": 0.8333,
+        "accepted_c": true,
+        "accepted_d": true
+      },
+      {
+        "id": "dev-alias-1",
+        "category": "entity_alias",
+        "cue": "老陈的生日是哪天？",
+        "expected": "support",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "dev#5",
+          "dev#6"
+        ],
+        "candidates_d": [
+          "dev#5",
+          "dev#6"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 0.5369,
+        "bestCoverage_d": 0.5369,
+        "accepted_c": false,
+        "accepted_d": false
+      },
+      {
+        "id": "dev-alias-2",
+        "category": "entity_alias",
+        "cue": "老陈周三把什么还回了仓库？",
+        "expected": "support",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "dev#5",
+          "dev#6"
+        ],
+        "candidates_d": [
+          "dev#5",
+          "dev#6"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 0.6025,
+        "bestCoverage_d": 0.6025,
+        "accepted_c": false,
+        "accepted_d": false
+      },
+      {
+        "id": "dev-multi-1",
+        "category": "multi_clause",
+        "cue": "周二上午十点食堂二楼谁负责整理安全检查记录？",
+        "expected": "support",
+        "status_c": "SUPPORT",
+        "status_d": "SUPPORT",
+        "items_c": [
+          "dev#7",
+          "dev#8"
+        ],
+        "items_d": [
+          "dev#7",
+          "dev#8"
+        ],
+        "candidates_c": [
+          "dev#7",
+          "dev#8",
+          "dev#16",
+          "dev#11"
+        ],
+        "candidates_d": [
+          "dev#7",
+          "dev#8",
+          "dev#16",
+          "dev#11"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 1,
+        "bestCoverage_d": 1,
+        "accepted_c": true,
+        "accepted_d": true
+      },
+      {
+        "id": "dev-multi-2",
+        "category": "multi_clause",
+        "cue": "周二上午十点食堂二楼是维修还是开会？",
+        "expected": "support",
+        "status_c": "SUPPORT",
+        "status_d": "SUPPORT",
+        "items_c": [
+          "dev#7",
+          "dev#8"
+        ],
+        "items_d": [
+          "dev#7",
+          "dev#8"
+        ],
+        "candidates_c": [
+          "dev#7",
+          "dev#8"
+        ],
+        "candidates_d": [
+          "dev#7",
+          "dev#8"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 0.8927,
+        "bestCoverage_d": 0.8927,
+        "accepted_c": true,
+        "accepted_d": true
+      },
+      {
+        "id": "dev-syn-1",
+        "category": "chinese_synonym",
+        "cue": "我这个月项目奖励是多少？",
+        "expected": "support",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "dev#9",
+          "dev#10"
+        ],
+        "candidates_d": [
+          "dev#9",
+          "dev#10"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 0.6814,
+        "bestCoverage_d": 0.6814,
+        "accepted_c": false,
+        "accepted_d": false
+      },
+      {
+        "id": "dev-syn-2",
+        "category": "chinese_synonym",
+        "cue": "我这个月写稿子的收入是多少？",
+        "expected": "support",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "dev#10",
+          "dev#9"
+        ],
+        "candidates_d": [
+          "dev#10",
+          "dev#9"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 0.3222,
+        "bestCoverage_d": 0.3222,
+        "accepted_c": false,
+        "accepted_d": false
+      },
+      {
+        "id": "dev-long-1",
+        "category": "long_tail",
+        "cue": "devkey992 是什么？",
+        "expected": "support",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "dev#11"
+        ],
+        "candidates_d": [],
+        "status_changed": false,
+        "candidates_changed": true,
+        "bestScore_c": 0.1851,
+        "bestScore_d": 0,
+        "bestCoverage_c": 1,
+        "bestCoverage_d": 0,
+        "accepted_c": false,
+        "accepted_d": false
+      },
+      {
+        "id": "dev-long-2",
+        "category": "long_tail",
+        "cue": "长条目主题代号 devlong331",
+        "expected": "support",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "dev#1",
+          "dev#2",
+          "dev#11"
+        ],
+        "candidates_d": [
+          "dev#1",
+          "dev#2",
+          "dev#11"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 0.353,
+        "bestScore_d": 0.353,
+        "bestCoverage_c": 0.2448,
+        "bestCoverage_d": 0.2448,
+        "accepted_c": false,
+        "accepted_d": false
+      },
+      {
+        "id": "dev-multi-3",
+        "category": "multi_clause",
+        "cue": "巡检排班复核归档 devrare77？",
+        "expected": "support",
+        "status_c": "SUPPORT",
+        "status_d": "SUPPORT",
+        "items_c": [
+          "dev#22"
+        ],
+        "items_d": [
+          "dev#22"
+        ],
+        "candidates_c": [
+          "dev#21",
+          "dev#22"
+        ],
+        "candidates_d": [
+          "dev#21",
+          "dev#22"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 0.8505,
+        "bestCoverage_d": 0.8505,
+        "accepted_c": true,
+        "accepted_d": true
+      }
+    ]
+  },
+  "heldout": {
+    "name": "heldout",
+    "queries": 13,
+    "status_changed": 0,
+    "candidates_changed": 1,
+    "changed_rows": [
+      {
+        "id": "hn-long-1",
+        "category": "long_tail",
+        "cue": "longtail778 是什么？",
+        "expected": "support",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "heldout#11"
+        ],
+        "candidates_d": [],
+        "status_changed": false,
+        "candidates_changed": true,
+        "bestScore_c": 0.1981,
+        "bestScore_d": 0,
+        "bestCoverage_c": 1,
+        "bestCoverage_d": 0,
+        "accepted_c": false,
+        "accepted_d": false
+      }
+    ],
+    "rows": [
+      {
+        "id": "hn-neg-1",
+        "category": "negation",
+        "cue": "我现在还每天喝咖啡吗？",
+        "expected": "support",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "heldout#1",
+          "heldout#2"
+        ],
+        "candidates_d": [
+          "heldout#1",
+          "heldout#2"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 0.4798,
+        "bestCoverage_d": 0.4798,
+        "accepted_c": false,
+        "accepted_d": false
+      },
+      {
+        "id": "hn-neg-2",
+        "category": "negation",
+        "cue": "我喝咖啡会加糖吗？",
+        "expected": "insufficient",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "heldout#1",
+          "heldout#2"
+        ],
+        "candidates_d": [
+          "heldout#1",
+          "heldout#2"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 0.1246,
+        "bestCoverage_d": 0.1246,
+        "accepted_c": false,
+        "accepted_d": false
+      },
+      {
+        "id": "hn-neg-3",
+        "category": "negation",
+        "cue": "我的咖啡机收进哪个柜子了？",
+        "expected": "insufficient",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "heldout#1",
+          "heldout#2"
+        ],
+        "candidates_d": [
+          "heldout#1",
+          "heldout#2"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 0.5733,
+        "bestCoverage_d": 0.5733,
+        "accepted_c": false,
+        "accepted_d": false
+      },
+      {
+        "id": "hn-unit-1",
+        "category": "unit",
+        "cue": "工作台宽度是多少？",
+        "expected": "support",
+        "status_c": "SUPPORT",
+        "status_d": "SUPPORT",
+        "items_c": [
+          "heldout#3"
+        ],
+        "items_d": [
+          "heldout#3"
+        ],
+        "candidates_c": [
+          "heldout#3",
+          "heldout#4"
+        ],
+        "candidates_d": [
+          "heldout#3",
+          "heldout#4"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 1,
+        "bestCoverage_d": 1,
+        "accepted_c": true,
+        "accepted_d": true
+      },
+      {
+        "id": "hn-unit-2",
+        "category": "unit",
+        "cue": "工作台宽度是 1.4 厘米吗？",
+        "expected": "support",
+        "status_c": "SUPPORT",
+        "status_d": "SUPPORT",
+        "items_c": [
+          "heldout#3"
+        ],
+        "items_d": [
+          "heldout#3"
+        ],
+        "candidates_c": [
+          "heldout#3",
+          "heldout#4"
+        ],
+        "candidates_d": [
+          "heldout#3",
+          "heldout#4"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 0.8,
+        "bestCoverage_d": 0.8,
+        "accepted_c": true,
+        "accepted_d": true
+      },
+      {
+        "id": "hn-alias-1",
+        "category": "entity_alias",
+        "cue": "阿舟周五放回工具箱的是什么？",
+        "expected": "support",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "heldout#5",
+          "heldout#6"
+        ],
+        "candidates_d": [
+          "heldout#5",
+          "heldout#6"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 0.4869,
+        "bestCoverage_d": 0.4869,
+        "accepted_c": false,
+        "accepted_d": false
+      },
+      {
+        "id": "hn-alias-2",
+        "category": "entity_alias",
+        "cue": "阿舟的生日是哪天？",
+        "expected": "support",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "heldout#5",
+          "heldout#6"
+        ],
+        "candidates_d": [
+          "heldout#5",
+          "heldout#6"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 0.5324,
+        "bestCoverage_d": 0.5324,
+        "accepted_c": false,
+        "accepted_d": false
+      },
+      {
+        "id": "hn-multi-1",
+        "category": "multi_clause",
+        "cue": "周六下午三点图书馆三楼谁负责记录机械臂报告？",
+        "expected": "support",
+        "status_c": "SUPPORT",
+        "status_d": "SUPPORT",
+        "items_c": [
+          "heldout#7",
+          "heldout#8"
+        ],
+        "items_d": [
+          "heldout#7",
+          "heldout#8"
+        ],
+        "candidates_c": [
+          "heldout#7",
+          "heldout#8",
+          "heldout#11"
+        ],
+        "candidates_d": [
+          "heldout#7",
+          "heldout#8",
+          "heldout#11"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 1,
+        "bestCoverage_d": 1,
+        "accepted_c": true,
+        "accepted_d": true
+      },
+      {
+        "id": "hn-multi-2",
+        "category": "multi_clause",
+        "cue": "周六下午三点图书馆三楼是装修还是开会？",
+        "expected": "support",
+        "status_c": "SUPPORT",
+        "status_d": "SUPPORT",
+        "items_c": [
+          "heldout#7",
+          "heldout#8"
+        ],
+        "items_d": [
+          "heldout#7",
+          "heldout#8"
+        ],
+        "candidates_c": [
+          "heldout#7",
+          "heldout#8"
+        ],
+        "candidates_d": [
+          "heldout#7",
+          "heldout#8"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 0.9006,
+        "bestCoverage_d": 0.9006,
+        "accepted_c": true,
+        "accepted_d": true
+      },
+      {
+        "id": "hn-syn-1",
+        "category": "chinese_synonym",
+        "cue": "我上个月薪水是多少？",
+        "expected": "support",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "heldout#10",
+          "heldout#9"
+        ],
+        "candidates_d": [
+          "heldout#10",
+          "heldout#9"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 0.2216,
+        "bestCoverage_d": 0.2216,
+        "accepted_c": false,
+        "accepted_d": false
+      },
+      {
+        "id": "hn-syn-2",
+        "category": "chinese_synonym",
+        "cue": "我上个月副业收入是多少？",
+        "expected": "support",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "heldout#10",
+          "heldout#9"
+        ],
+        "candidates_d": [
+          "heldout#10",
+          "heldout#9"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 1,
+        "bestScore_d": 1,
+        "bestCoverage_c": 0.1246,
+        "bestCoverage_d": 0.1246,
+        "accepted_c": false,
+        "accepted_d": false
+      },
+      {
+        "id": "hn-long-1",
+        "category": "long_tail",
+        "cue": "longtail778 是什么？",
+        "expected": "support",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "heldout#11"
+        ],
+        "candidates_d": [],
+        "status_changed": false,
+        "candidates_changed": true,
+        "bestScore_c": 0.1981,
+        "bestScore_d": 0,
+        "bestCoverage_c": 1,
+        "bestCoverage_d": 0,
+        "accepted_c": false,
+        "accepted_d": false
+      },
+      {
+        "id": "hn-long-2",
+        "category": "long_tail",
+        "cue": "长条目主题代号 longhead221",
+        "expected": "support",
+        "status_c": "INSUFFICIENT",
+        "status_d": "INSUFFICIENT",
+        "items_c": [],
+        "items_d": [],
+        "candidates_c": [
+          "heldout#1",
+          "heldout#2",
+          "heldout#11"
+        ],
+        "candidates_d": [
+          "heldout#1",
+          "heldout#2",
+          "heldout#11"
+        ],
+        "status_changed": false,
+        "candidates_changed": false,
+        "bestScore_c": 0.3565,
+        "bestScore_d": 0.3565,
+        "bestCoverage_c": 0.2431,
+        "bestCoverage_d": 0.2431,
+        "accepted_c": false,
+        "accepted_d": false
+      }
+    ]
+  }
+}

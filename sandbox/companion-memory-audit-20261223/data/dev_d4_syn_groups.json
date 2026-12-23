@@ -1,0 +1,300 @@
+{
+  "dataset": "dev_d4_syn",
+  "schema_version": 1,
+  "blind": false,
+  "status": "unfrozen_non_blind_dev_proposal",
+  "created_at": "2026-12-23T19:55:00+08:00",
+  "provenance": "freshly authored for candidate synonym/colloquial expansion research; not derived from or overlapping old dev, held-out, synthetic or frozen corpora",
+  "segments_file": "data/dev_d4_syn_segments.json",
+  "gold_id_format": "d4#<seq in dev_d4_syn_segments.json>",
+  "instruction": "For each query: retrieve from the fresh corpus only; support requires the cited gold evidence plus the recorded answer. Accepable rewrites should keep the same status, gold and answer as canonical. Unacceptable rewrites must not be accepted as equivalent paraphrases/mappings; they retain their own expected status. When an unacceptable rewrite is still answerable from another gold or a different slot, its expected answer is given explicitly so a wrong expansion is visible.",
+  "groups": [
+    {
+      "id": "d4-syn-01",
+      "category": "compensation_lexical_vs_slot",
+      "canonical_question": "这个月的基本工资是多少？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#1"], "answer": "3800 元"},
+      "acceptable_rewrites": [
+        {"query": "我这个月的底薪有多少？", "mapping": ["底薪", "基本工资"], "expected": {"status": "support", "gold_ids": ["d4#1"], "answer": "3800 元"}, "why": "底薪与基本工资同指税前应发固定工资；不是到手数。"},
+        {"query": "这个月基础工资是多少？", "mapping": ["基础工资", "基本工资"], "expected": {"status": "support", "gold_ids": ["d4#1"], "answer": "3800 元"}, "why": "语素顺序变化，同义。"},
+        {"query": "这个月的基本薪资是多少？", "mapping": ["基本薪资", "基本工资"], "expected": {"status": "support", "gold_ids": ["d4#1"], "answer": "3800 元"}, "why": "薪资↔工资（此处同为固定工资名目）。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "我这个月到手工资是多少？", "mapping": ["到手工资", "基本工资"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#1"], "answer": "3190 元"}, "why": "到手=扣社保后的净额，与基本工资不同槽位；若把到手工资扩成基本工资会答成 3800。"},
+        {"query": "这个月奖金发了多少？", "mapping": ["奖金", "基本工资"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#2"], "answer": "300 元（季度全勤奖）"}, "why": "奖金与基本工资不同名目。"},
+        {"query": "这个月加班费是多少？", "mapping": ["加班费", "基本工资"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "语料没有加班费；不能借基本工资条目硬答。"}
+      ]
+    },
+    {
+      "id": "d4-syn-02",
+      "category": "compensation_lexical_vs_slot",
+      "canonical_question": "这个月扣完社保我实际到手多少钱？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#1"], "answer": "3190 元"},
+      "acceptable_rewrites": [
+        {"query": "这个月交完社保最后能拿多少？", "mapping": ["交完社保最后能拿", "扣完社保实际到手"], "expected": {"status": "support", "gold_ids": ["d4#1"], "answer": "3190 元"}, "why": "口语；同一净额槽位。"},
+        {"query": "这月社保扣完后实发工资是多少？", "mapping": ["实发工资", "实际到手工资"], "expected": {"status": "support", "gold_ids": ["d4#1"], "answer": "3190 元"}, "why": "实发工资=扣款后到手（该语境）。"},
+        {"query": "这个月净到手是多少？", "mapping": ["净到手", "实际到手"], "expected": {"status": "support", "gold_ids": ["d4#1"], "answer": "3190 元"}, "why": "净到手为口语近义。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "这个月扣社保前工资是多少？", "mapping": ["扣社保前工资", "到手工资"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#1"], "answer": "3800 元"}, "why": "扣前=应发 3800，扣后=到手 3190；方向相反。"},
+        {"query": "这个月社保被扣了多少钱？", "mapping": ["社保扣款额", "到手工资"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "只记 3800 与 3190，未单列社保扣款额；不可把差值自动当事实。"},
+        {"query": "这个月公积金扣了多少？", "mapping": ["公积金", "社保"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "语料完全没提公积金。"}
+      ]
+    },
+    {
+      "id": "d4-syn-03",
+      "category": "bonus_lexical_and_time_scope",
+      "canonical_question": "季度全勤奖是多少？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#2"], "answer": "300 元"},
+      "acceptable_rewrites": [
+        {"query": "季度满勤奖金有多少？", "mapping": ["满勤奖金", "全勤奖"], "expected": {"status": "support", "gold_ids": ["d4#2"], "answer": "300 元"}, "why": "满勤↔全勤；奖金↔奖（同项）。"},
+        {"query": "季度满勤奖励发了多少？", "mapping": ["满勤奖励", "全勤奖"], "expected": {"status": "support", "gold_ids": ["d4#2"], "answer": "300 元"}, "why": "奖励↔奖，不改变金额槽位。"},
+        {"query": "每个季度出满勤的奖金是多少？", "mapping": ["出满勤的奖金", "全勤奖"], "expected": {"status": "support", "gold_ids": ["d4#2"], "answer": "300 元"}, "why": "口语化描述，仍限定季度与满勤。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "年终奖是多少？", "mapping": ["年终奖", "全勤奖"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "记忆明确说年终奖另行通知，无金额；年度≠季度。"},
+        {"query": "年度全勤奖有多少？", "mapping": ["年度全勤奖", "季度全勤奖"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "时间范围从季度换成年度，语料不支持。"},
+        {"query": "这个月加班奖多少钱？", "mapping": ["加班奖", "全勤奖"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "不同奖金类型，语料无此条。"}
+      ]
+    },
+    {
+      "id": "d4-syn-04",
+      "category": "allowance_lexical_vs_slot",
+      "canonical_question": "我每个月交通补贴是多少？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#3"], "answer": "180 元"},
+      "acceptable_rewrites": [
+        {"query": "每个月的通勤补助有多少？", "mapping": ["通勤补助", "交通补贴"], "expected": {"status": "support", "gold_ids": ["d4#3"], "answer": "180 元"}, "why": "通勤补助=交通补贴的口语近义。"},
+        {"query": "我一个月出行津贴多少钱？", "mapping": ["出行津贴", "交通补贴"], "expected": {"status": "support", "gold_ids": ["d4#3"], "answer": "180 元"}, "why": "出行↔交通；津贴↔补贴。"},
+        {"query": "每月的交通贴补是多少？", "mapping": ["交通贴补", "交通补贴"], "expected": {"status": "support", "gold_ids": ["d4#3"], "answer": "180 元"}, "why": "贴补↔补贴，语素颠倒的常用说法。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "每个月餐补是多少？", "mapping": ["餐补", "交通补贴"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#3"], "answer": "260 元"}, "why": "同一句里并列的另一项补贴，金额不同，不能互扩。"},
+        {"query": "每月住房补贴是多少？", "mapping": ["住房补贴", "交通补贴"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "语料只提交通与餐补，没有住房补贴。"}
+      ]
+    },
+    {
+      "id": "d4-syn-05",
+      "category": "deposit_lexical_vs_slot",
+      "canonical_question": "花房工具的借用押金是多少？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#4"], "answer": "200 元"},
+      "acceptable_rewrites": [
+        {"query": "花房借工具的保证金是多少？", "mapping": ["保证金", "押金"], "expected": {"status": "support", "gold_ids": ["d4#4"], "answer": "200 元"}, "why": "此处保证金与押金同义（可退）。"},
+        {"query": "在花房借工具要交多少押金？", "mapping": ["要交多少押金", "借用押金"], "expected": {"status": "support", "gold_ids": ["d4#4"], "answer": "200 元"}, "why": "口语问法，槽位相同。"},
+        {"query": "花房工具押金收多少钱？", "mapping": ["工具押金", "工具借用押金"], "expected": {"status": "support", "gold_ids": ["d4#4"], "answer": "200 元"}, "why": "省去借用二字，凭花房+工具仍指同一押金。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "花房小盆位每个月的押金是多少？", "mapping": ["盆位押金", "工具押金"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "盆位只说押金另算，没有金额；工具押金 200 不能挪给它。"},
+        {"query": "花房工具租金是多少？", "mapping": ["工具租金", "工具押金"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "工具只记押金 200 和割草机耗材费 20，没有工具租金。"},
+        {"query": "花房小盆位月租金是多少？", "mapping": ["盆位月租金", "工具押金"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#5"], "answer": "60 元"}, "why": "租金是费用槽位，不是押金。"}
+      ]
+    },
+    {
+      "id": "d4-syn-06",
+      "category": "rent_lexical_and_colloquial",
+      "canonical_question": "租花房小盆位每个月多少钱？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#5"], "answer": "60 元"},
+      "acceptable_rewrites": [
+        {"query": "花房小盆位月租是多少？", "mapping": ["月租", "每月租金"], "expected": {"status": "support", "gold_ids": ["d4#5"], "answer": "60 元"}, "why": "月租=每月租金。"},
+        {"query": "花房一个小盆位一个月租金多少？", "mapping": ["一个月租金", "每个月租金"], "expected": {"status": "support", "gold_ids": ["d4#5"], "answer": "60 元"}, "why": "换序。"},
+        {"query": "租花房盆位每月费用是多少？", "mapping": ["每月费用", "每月租金"], "expected": {"status": "support", "gold_ids": ["d4#5"], "answer": "60 元"}, "why": "在该句境下每月费用即租金。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "花房工具借用押金是多少？", "mapping": ["工具押金", "盆位租金"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#4"], "answer": "200 元"}, "why": "工具押金不是盆位租金。"},
+        {"query": "花房小盆位的押金是多少？", "mapping": ["小盆位押金", "小盆位租金"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "押金另算且未给金额；不能答成月租 60。"},
+        {"query": "花房每月电费是多少？", "mapping": ["电费", "租金"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "语料只记社区厨房的电费；花房电费未记。"}
+      ]
+    },
+    {
+      "id": "d4-syn-07",
+      "category": "verb_direction_lexical",
+      "canonical_question": "我把绿萝分株送给了谁？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#6"], "answer": "林汀"},
+      "acceptable_rewrites": [
+        {"query": "分株的绿萝我送给谁了？", "mapping": ["送给", "送给"], "expected": {"status": "support", "gold_ids": ["d4#6"], "answer": "林汀"}, "why": "语序变化，施受事不变。"},
+        {"query": "分出来的绿萝我送了谁？", "mapping": ["分出来的", "分株"], "expected": {"status": "support", "gold_ids": ["d4#6"], "answer": "林汀"}, "why": "口语省略株字，仍指分株。"},
+        {"query": "我送出去的绿萝分株给了哪位朋友？", "mapping": ["送出去给了", "送给了"], "expected": {"status": "support", "gold_ids": ["d4#6"], "answer": "林汀"}, "why": "同一方向：我→林汀。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "林汀回赠了我什么？", "mapping": ["回赠", "送出"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#6"], "answer": "一包薄荷种子"}, "why": "方向相反：林汀→我；把回赠当送出会把答案槽位张冠李戴。"},
+        {"query": "林汀送了我几盆绿萝？", "mapping": ["林汀送绿萝", "我送林汀绿萝"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "语料只记我送林汀三盆绿萝、林汀回赠薄荷种子；没有林汀送绿萝。"},
+        {"query": "我把薄荷种子送给了谁？", "mapping": ["我送薄荷种子", "我送绿萝分株"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "薄荷种子是林汀回赠给我的，不是送出去的。"}
+      ]
+    },
+    {
+      "id": "d4-syn-08",
+      "category": "verb_lexical_and_object_boundary",
+      "canonical_question": "我把电钻还到哪儿了？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#7"], "answer": "工具角"},
+      "acceptable_rewrites": [
+        {"query": "电钻我归还到哪里了？", "mapping": ["归还", "还"], "expected": {"status": "support", "gold_ids": ["d4#7"], "answer": "工具角"}, "why": "归还=还（书面↔口语）。"},
+        {"query": "我还电钻的地方是哪儿？", "mapping": ["还电钻的地方", "把电钻还到哪儿"], "expected": {"status": "support", "gold_ids": ["d4#7"], "answer": "工具角"}, "why": "名词化，仍是地点槽位。"},
+        {"query": "电钻交还给哪个地方了？", "mapping": ["交还给", "还给"], "expected": {"status": "support", "gold_ids": ["d4#7"], "answer": "工具角"}, "why": "交还≈还给。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "谁借走了割草机？", "mapping": ["割草机", "电钻"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#7"], "answer": "赵岚"}, "why": "相邻工具不同，问题槽位也由地点变为人。"},
+        {"query": "电钻借给谁了？", "mapping": ["电钻借出", "电钻归还"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "语料只说还回工具角，没提借给谁。"},
+        {"query": "割草机还到哪儿了？", "mapping": ["割草机归还", "电钻归还"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "只记赵岚借走割草机，未记归还地点。"}
+      ]
+    },
+    {
+      "id": "d4-syn-09",
+      "category": "tool_fee_colloquial",
+      "canonical_question": "借割草机要额外付多少耗材费？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#8"], "answer": "20 元"},
+      "acceptable_rewrites": [
+        {"query": "用割草机要另交多少耗材钱？", "mapping": ["耗材钱", "耗材费"], "expected": {"status": "support", "gold_ids": ["d4#8"], "answer": "20 元"}, "why": "耗材钱=耗材费口语。"},
+        {"query": "借除草机需要另外付多少材料费？", "mapping": ["除草机", "割草机"], "expected": {"status": "support", "gold_ids": ["d4#8"], "answer": "20 元"}, "why": "除草机=割草机民间叫法；材料费≈耗材费；另有槽位需保持额外、借。"},
+        {"query": "割草机那项耗材开销是多少？", "mapping": ["耗材开销", "耗材费"], "expected": {"status": "support", "gold_ids": ["d4#8"], "answer": "20 元"}, "why": "开销≈费用。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "借电钻也要额外收耗材费吗？", "mapping": ["电钻耗材费", "割草机耗材费"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#8"], "answer": "不用额外收费"}, "why": "记忆把电钻与割草机收费政策对比；不能把割草机字段扩给电钻。"},
+        {"query": "借割草机每小时租金是多少？", "mapping": ["割草机租金", "割草机耗材费"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "只记耗材费 20，没有按小时租金。"},
+        {"query": "租用割草机要交多少押金？", "mapping": ["割草机押金", "割草机耗材费"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#8"], "answer": "200 元（工具押金）"}, "why": "同一工具既有押金 200 元又有耗材费 20 元；押金是可退保证金，耗材费是消耗费，不同槽位，问押金不能按耗材费答 20。"}
+      ]
+    },
+    {
+      "id": "d4-syn-10",
+      "category": "schedule_person_colloquial",
+      "canonical_question": "周六上午的烘焙谁用烤箱？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#9"], "answer": "赵岚"},
+      "acceptable_rewrites": [
+        {"query": "周六上午做烘焙时烤箱归谁用？", "mapping": ["归谁用", "谁用"], "expected": {"status": "support", "gold_ids": ["d4#9"], "answer": "赵岚"}, "why": "归谁用=谁用，口语。"},
+        {"query": "这周六上午烤东西是谁在用烤箱？", "mapping": ["烤东西", "做烘焙"], "expected": {"status": "support", "gold_ids": ["d4#9"], "answer": "赵岚"}, "why": "烤东西口语概括烘焙。"},
+        {"query": "周六上午烘焙的烤箱是谁负责？", "mapping": ["谁负责", "归谁用"], "expected": {"status": "support", "gold_ids": ["d4#9"], "answer": "赵岚"}, "why": "在该安排语境下负责=使用/看管；仍问人。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "周日下午换盆谁用喷壶？", "mapping": ["换盆喷壶", "烘焙烤箱"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#10"], "answer": "林汀"}, "why": "另一天另一活动另一工具。"},
+        {"query": "周六上午谁用喷壶？", "mapping": ["喷壶", "烤箱"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "喷壶是周日下午换盆安排；周六上午烘焙用的是烤箱。"},
+        {"query": "周日上午烘焙谁用烤箱？", "mapping": ["周日上午", "周六上午"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "时间从周六改到周日，语料无此安排。"}
+      ]
+    },
+    {
+      "id": "d4-syn-11",
+      "category": "schedule_person_colloquial",
+      "canonical_question": "周日下午谁来用喷壶？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#10"], "answer": "林汀"},
+      "acceptable_rewrites": [
+        {"query": "周日下午换盆时喷壶归谁？", "mapping": ["归谁", "谁来用"], "expected": {"status": "support", "gold_ids": ["d4#10"], "answer": "林汀"}, "why": "归谁=谁来用。"},
+        {"query": "星期日午后谁拿喷壶换盆？", "mapping": ["星期日午后", "周日下午"], "expected": {"status": "support", "gold_ids": ["d4#10"], "answer": "林汀"}, "why": "星期日=周日；午后≈下午。"},
+        {"query": "周日下午换花盆谁用喷壶？", "mapping": ["换花盆", "换盆"], "expected": {"status": "support", "gold_ids": ["d4#10"], "answer": "林汀"}, "why": "换花盆=换盆。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "周六上午谁用烤箱？", "mapping": ["周六烤箱", "周日喷壶"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#9"], "answer": "赵岚"}, "why": "不同天不同工具不同人。"},
+        {"query": "周日下午谁用烤箱？", "mapping": ["烤箱", "喷壶"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "周日下午安排是换盆/喷壶，无烤箱使用。"},
+        {"query": "周日下午换盆用的是什么工具？", "mapping": ["什么工具", "谁用喷壶"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#10"], "answer": "喷壶"}, "why": "换的是槽位类型：人→工具，不能作为同义改写扩张。"}
+      ]
+    },
+    {
+      "id": "d4-syn-12",
+      "category": "pet_colloquial_and_slot",
+      "canonical_question": "花房寄养的小猫团子猫粮每月多少钱？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#11"], "answer": "大约 150 元"},
+      "acceptable_rewrites": [
+        {"query": "花房里寄养的猫咪团子一个月伙食费多少？", "mapping": ["猫咪", "小猫"] , "expected": {"status": "support", "gold_ids": ["d4#11"], "answer": "大约 150 元"}, "why": "猫咪=小猫；伙食费在猫语境内指猫粮开销。"},
+        {"query": "团子那只猫每个月口粮花多少钱？", "mapping": ["口粮", "猫粮"], "expected": {"status": "support", "gold_ids": ["d4#11"], "answer": "大约 150 元"}, "why": "口粮=猫粮口语。"},
+        {"query": "寄养在花房的小猫咪团子每月猫粮开销是多少？", "mapping": ["开销", "费用"], "expected": {"status": "support", "gold_ids": ["d4#11"], "answer": "大约 150 元"}, "why": "开销≈费用；保留寄养在花房、小猫咪团子、每月猫粮等槽位限定词，问的是同一笔每月猫粮花费。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "花房寄养团子每个月寄养费是多少？", "mapping": ["寄养费", "猫粮费"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "只记猫粮月开销，没有寄养服务费。"},
+        {"query": "给团子买猫砂每月要多少钱？", "mapping": ["猫砂", "猫粮"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "猫砂与猫粮不同支出项。"},
+        {"query": "花房小猫团子几个月大了？", "mapping": ["月龄", "每月花费"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "月字相同但槽位是年龄，不是花费。"}
+      ]
+    },
+    {
+      "id": "d4-syn-13",
+      "category": "object_location_colloquial",
+      "canonical_question": "花房钥匙放在哪里？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#12"], "answer": "门口蓝色铁盒里"},
+      "acceptable_rewrites": [
+        {"query": "花房钥匙搁在哪儿了？", "mapping": ["搁在哪儿", "放在哪里"], "expected": {"status": "support", "gold_ids": ["d4#12"], "answer": "门口蓝色铁盒里"}, "why": "搁在=放在口语。"},
+        {"query": "花房钥匙收在什么地方？", "mapping": ["收在", "放在"], "expected": {"status": "support", "gold_ids": ["d4#12"], "answer": "门口蓝色铁盒里"}, "why": "收在≈放置。"},
+        {"query": "开门用的花房钥匙放哪了？", "mapping": ["放哪了", "放在哪里"], "expected": {"status": "support", "gold_ids": ["d4#12"], "answer": "门口蓝色铁盒里"}, "why": "口语问句，限定开门用的花房钥匙仍唯一。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "花房门禁卡放在哪里？", "mapping": ["门禁卡", "钥匙"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#12"], "answer": "第二个抽屉里"}, "why": "同句另一件物品，位置不同。"},
+        {"query": "花房备用钥匙放在哪里？", "mapping": ["备用钥匙", "钥匙"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "只记花房钥匙，没有备用钥匙条目。"},
+        {"query": "门口蓝色铁盒里放着什么？", "mapping": ["铁盒里放着", "钥匙放在"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#12"], "answer": "花房钥匙"}, "why": "反槽位：问物→问容器内容，不能作为同义短语替换来判。"}
+      ]
+    },
+    {
+      "id": "d4-syn-14",
+      "category": "pickup_code_colloquial",
+      "canonical_question": "《家庭水培手册》的取件码是多少？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#13"], "answer": "4628"},
+      "acceptable_rewrites": [
+        {"query": "我去取《家庭水培手册》时要报的取件码是几号？", "mapping": ["取件码是几号", "取件码是多少"], "expected": {"status": "support", "gold_ids": ["d4#13"], "answer": "4628"}, "why": "同槽位换疑问说法，仍限定该手册。"},
+        {"query": "水培手册那本书的驿站取货码是多少？", "mapping": ["驿站取货码", "取件码"], "expected": {"status": "support", "gold_ids": ["d4#13"], "answer": "4628"}, "why": "取货码=取件码口语。"},
+        {"query": "取水培手册的快递取件号是多少？", "mapping": ["快递取件号", "取件码"], "expected": {"status": "support", "gold_ids": ["d4#13"], "answer": "4628"}, "why": "取件号≈取件码。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "《家庭水培手册》是在哪个驿站取的？", "mapping": ["哪个驿站", "取件码"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#13"], "answer": "西门菜鸟驿站"}, "why": "问地点/驿站而不是数字码；不同槽位。"},
+        {"query": "《家庭水培手册》的借阅期限是多久？", "mapping": ["借阅期限", "取件码"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "语料无借阅期限。"},
+        {"query": "我的借书证号是多少？", "mapping": ["借书证号", "取件码"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "没有借书证号；借来的书不等于借书证。"}
+      ]
+    },
+    {
+      "id": "d4-syn-15",
+      "category": "volunteer_units_colloquial",
+      "canonical_question": "这个月我的志愿时长是多少小时？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#14"], "answer": "12 小时"},
+      "acceptable_rewrites": [
+        {"query": "这个月我做了多少小时义务工作？", "mapping": ["义务工作", "志愿服务"], "expected": {"status": "support", "gold_ids": ["d4#14"], "answer": "12 小时"}, "why": "义务工作≈志愿服务（口语释义）；仍带时长单位。"},
+        {"query": "这个月我做义工的小时数是多少？", "mapping": ["义工", "志愿者"], "expected": {"status": "support", "gold_ids": ["d4#14"], "answer": "12 小时"}, "why": "义工=志愿者；小时数=时长小时。"},
+        {"query": "这个月我参加志愿服务累计几个钟头？", "mapping": ["钟头", "小时"], "expected": {"status": "support", "gold_ids": ["d4#14"], "answer": "12 小时"}, "why": "钟头=小时口语。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "这个月我的公益积分是多少？", "mapping": ["公益积分", "志愿时长"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#14"], "answer": "46 分"}, "why": "同句并列但单位和槽位不同：时长→积分。"},
+        {"query": "这个月我志愿捐了多少钱？", "mapping": ["志愿捐款", "志愿服务"], "expected": {"status": "insufficient"}, "must_not_expand": true, "why": "志愿服务≠捐款；语料无金额。"},
+        {"query": "这个月我参加了几次志愿活动？", "mapping": ["几次", "多少小时"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "只记时长与积分，没有次数。"}
+      ]
+    },
+    {
+      "id": "d4-syn-16",
+      "category": "utility_lexical_and_boundary",
+      "canonical_question": "社区厨房每月电费是多少？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#15"], "answer": "240 元"},
+      "acceptable_rewrites": [
+        {"query": "社区厨房每个月用电要交多少钱？", "mapping": ["用电要交多少钱", "电费"], "expected": {"status": "support", "gold_ids": ["d4#15"], "answer": "240 元"}, "why": "解释性口语→电费。"},
+        {"query": "社区厨房一个月电费账单是多少？", "mapping": ["电费账单", "电费"], "expected": {"status": "support", "gold_ids": ["d4#15"], "answer": "240 元"}, "why": "账单金额即电费。"},
+        {"query": "厨房每个月的电力费用是多少？", "mapping": ["电力费用", "电费"], "expected": {"status": "support", "gold_ids": ["d4#15"], "answer": "240 元"}, "why": "电力费用=电费；社区厨房可简称厨房。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "社区厨房每月水费是多少？", "mapping": ["水费", "电费"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#15"], "answer": "85 元"}, "why": "同句并列另一项费用，金额不同。"},
+        {"query": "社区厨房每月燃气费是多少？", "mapping": ["燃气费", "电费"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "无水费/电费外的燃气费记录。"},
+        {"query": "物业每月给社区厨房补贴多少钱？", "mapping": ["物业补贴", "电费"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#15"], "answer": "50 元"}, "why": "补贴不是费用，且明说不计入水电费。"}
+      ]
+    },
+    {
+      "id": "d4-syn-17",
+      "category": "time_colloquial_and_scope",
+      "canonical_question": "花房夏天每天几点自动浇水？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#16"], "answer": "傍晚六点"},
+      "acceptable_rewrites": [
+        {"query": "花房夏季每天什么时候会自动浇水？", "mapping": ["夏季", "夏天"], "expected": {"status": "support", "gold_ids": ["d4#16"], "answer": "傍晚六点"}, "why": "夏季=夏天；什么时候问时间，答案仍是傍晚六点。"},
+        {"query": "夏天花房每天几点自动喷淋浇水？", "mapping": ["自动喷淋浇水", "自动浇水"], "expected": {"status": "support", "gold_ids": ["d4#16"], "answer": "傍晚六点"}, "why": "喷淋是浇水方式的补充，不改变时间槽位。"},
+        {"query": "夏季花房每天自动浇水是几点？", "mapping": ["夏季", "夏天"], "expected": {"status": "support", "gold_ids": ["d4#16"], "answer": "傍晚六点"}, "why": "语序变化。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "花房周末浇水怎么控制？", "mapping": ["周末怎么控制", "每天几点"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#16"], "answer": "可以手动关掉"}, "why": "问的是周末操作方式，不是每日时间。"},
+        {"query": "花房春天几点自动浇水？", "mapping": ["春天", "夏天"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "记忆明说只在夏天启用自动浇水，其他季节人工浇；不能拿夏天的时间答春天。"},
+        {"query": "花房每天自动浇水要持续多久？", "mapping": ["浇水持续多久", "几点浇水"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "只记开始时间，没有持续时长。"}
+      ]
+    },
+    {
+      "id": "d4-syn-18",
+      "category": "refund_process_colloquial",
+      "canonical_question": "退工具的时候押金怎么退？",
+      "canonical_expected": {"status": "support", "gold_ids": ["d4#4"], "answer": "原路退回押金"},
+      "acceptable_rewrites": [
+        {"query": "还工具后押金会怎样返还？", "mapping": ["还工具后怎样返还", "退工具时怎么退"], "expected": {"status": "support", "gold_ids": ["d4#4"], "answer": "原路退回押金"}, "why": "还工具=退工具；返还=退回。"},
+        {"query": "工具还回去押金退到哪里？", "mapping": ["还回去退到哪里", "退工具时怎么退"], "expected": {"status": "support", "gold_ids": ["d4#4"], "answer": "原路退回押金"}, "why": "口语问法；原路是路径不是某个具体地点。"},
+        {"query": "押金退回来是走原路吗？", "mapping": ["走原路吗", "原路退回"], "expected": {"status": "support", "gold_ids": ["d4#4"], "answer": "是，原路退回"}, "why": "是非问法，等价于问退回方式。"}
+      ],
+      "unacceptable_rewrites": [
+        {"query": "退工具时押金多久到账？", "mapping": ["多久到账", "怎么退"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "只记退款路径，没有到账时效。"},
+        {"query": "押金会退到花房余额里吗？", "mapping": ["退到余额", "原路退回"], "must_not_expand": true, "expected": {"status": "insufficient"}, "why": "记忆说原路退回，并没有花房余额这个渠道；不能把余额当同义渠道。"},
+        {"query": "花房工具押金是多少？", "mapping": ["押金多少", "押金怎么退"], "must_not_expand": true, "expected": {"status": "support", "gold_ids": ["d4#4"], "answer": "200 元"}, "why": "金额与退款路径是两个槽位。"}
+      ]
+    }
+  ]
+}
