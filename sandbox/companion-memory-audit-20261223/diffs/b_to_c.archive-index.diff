@@ -1,0 +1,72 @@
+﻿diff --git variants/b/lib/archive-index.js variants/c/lib/archive-index.js
+index 36d63e0..bac5f5c 100644
+--- variants/b/lib/archive-index.js
++++ variants/c/lib/archive-index.js
+@@ -36,6 +36,8 @@ export class ArchiveIndex {
+     this.byId = new Map()
+     this.totalTokens = 0
+     this.degraded = null
++    this.entryTruncatedCount = 0
++    this.droppedEntries = 0
+     this.builtOnce = false
+     this.builtAt = 0
+     this.lastCheckAt = 0
+@@ -52,6 +54,8 @@ export class ArchiveIndex {
+     this.byId = new Map()
+     this.totalTokens = 0
+     this.degraded = null
++    this.entryTruncatedCount = 0
++    this.droppedEntries = 0
+     this.builtOnce = false
+     this.builtAt = 0
+     this.lastFileBytes = -1
+@@ -70,10 +74,14 @@ export class ArchiveIndex {
+     const id = `${entry.session_id ?? '?'}#${entry.seq ?? '?'}`
+     if (this.byId.has(id)) return false
+     if (this.entries.length >= this.config.maxEntries) {
++      this.droppedEntries += 1
+       if (this.degraded === null) this.degraded = 'max_entries'
+       return false
+     }
+-    const tokens = tokenList(text).slice(0, this.config.maxEntryTokens)
++    const rawTokens = tokenList(text)
++    const tokens = rawTokens.slice(0, this.config.maxEntryTokens)
++    const entryTruncated = rawTokens.length > tokens.length
++    if (entryTruncated) this.entryTruncatedCount += 1
+     if (tokens.length === 0) return false
+ 
+     const tf = new Map()
+@@ -89,6 +97,7 @@ export class ArchiveIndex {
+       speaker: entry.speaker ?? 'unknown',
+       text,
+       len: tokens.length,
++      entry_truncated: entryTruncated,
+       tf,
+     })
+     this.byId.set(id, idx)
+@@ -168,6 +177,8 @@ export class ArchiveIndex {
+       rareHit: false,
+       scored: this.entries.length,
+       degraded: this.degraded,
++      entry_truncated_count: this.entryTruncatedCount,
++      dropped_entries: this.droppedEntries,
+       ms: 0,
+     }
+     if (!this.config.enabled) {
+@@ -241,6 +252,7 @@ export class ArchiveIndex {
+       speaker: row.entry.speaker,
+       score: Number(row.score.toFixed(4)),
+       coverage: Number(row.coverage.toFixed(4)),
++      entry_truncated: row.entry.entry_truncated === true,
+       excerpt: excerptOf(row.entry.text, cueTokens, width),
+     })
+ 
+@@ -285,6 +297,8 @@ export class ArchiveIndex {
+       avgTokensPerEntry: this.entries.length > 0 ? Number((this.totalTokens / this.entries.length).toFixed(1)) : 0,
+       builtAt: this.builtAt > 0 ? new Date(this.builtAt).toISOString() : null,
+       degraded: this.degraded,
++      entry_truncated_count: this.entryTruncatedCount,
++      dropped_entries: this.droppedEntries,
+       minScore: this.config.minScore,
+       minCoverage: this.config.minCoverage,
+       maxEntries: this.config.maxEntries,

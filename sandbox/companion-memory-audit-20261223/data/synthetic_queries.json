@@ -1,0 +1,152 @@
+[
+  {
+    "id": "S01",
+    "cue": "rare00 medalpha",
+    "expected": "support",
+    "gold_ids": [
+      "syn-session#1"
+    ]
+  },
+  {
+    "id": "S02",
+    "cue": "rare01 medbeta",
+    "expected": "support",
+    "gold_ids": [
+      "syn-session#2"
+    ]
+  },
+  {
+    "id": "S03",
+    "cue": "rare02 medalpha",
+    "expected": "support",
+    "gold_ids": [
+      "syn-session#3"
+    ]
+  },
+  {
+    "id": "S04",
+    "cue": "rare03 medalpha",
+    "expected": "support",
+    "gold_ids": [
+      "syn-session#4"
+    ]
+  },
+  {
+    "id": "S05",
+    "cue": "rare04 medbeta",
+    "expected": "support",
+    "gold_ids": [
+      "syn-session#5"
+    ]
+  },
+  {
+    "id": "S06",
+    "cue": "rare05 medgamma",
+    "expected": "support",
+    "gold_ids": [
+      "syn-session#6"
+    ]
+  },
+  {
+    "id": "S07",
+    "cue": "rare07 meddelta",
+    "expected": "support",
+    "gold_ids": [
+      "syn-session#8"
+    ]
+  },
+  {
+    "id": "S08",
+    "cue": "rare08 medepsilon",
+    "expected": "support",
+    "gold_ids": [
+      "syn-session#9"
+    ]
+  },
+  {
+    "id": "S09",
+    "cue": "rare10",
+    "expected": "support",
+    "gold_ids": [
+      "syn-session#11"
+    ]
+  },
+  {
+    "id": "S10",
+    "cue": "rare17",
+    "expected": "support",
+    "gold_ids": [
+      "syn-session#18"
+    ]
+  },
+  {
+    "id": "N01",
+    "cue": "nonexistentone",
+    "expected": "insufficient",
+    "gold_ids": [],
+    "trap": "no_match"
+  },
+  {
+    "id": "N02",
+    "cue": "ghostone ghosttwo",
+    "expected": "insufficient",
+    "gold_ids": [],
+    "trap": "no_match"
+  },
+  {
+    "id": "N03",
+    "cue": "rare02 ghostmissing ghosttwo",
+    "expected": "insufficient",
+    "gold_ids": [],
+    "trap": "missing_term"
+  },
+  {
+    "id": "N04",
+    "cue": "rare03 phantomone phantomic",
+    "expected": "insufficient",
+    "gold_ids": [],
+    "trap": "missing_term"
+  },
+  {
+    "id": "N05",
+    "cue": "cmnshare medalpha medbeta medgamma rare12",
+    "expected": "insufficient",
+    "gold_ids": [],
+    "trap": "global_rare"
+  },
+  {
+    "id": "N06",
+    "cue": "cmnshare medalpha medbeta meddelta rare11",
+    "expected": "insufficient",
+    "gold_ids": [],
+    "trap": "global_rare"
+  },
+  {
+    "id": "N07",
+    "cue": "rare11 ghostalpha ghostbeta",
+    "expected": "insufficient",
+    "gold_ids": [],
+    "trap": "missing_term"
+  },
+  {
+    "id": "N08",
+    "cue": "ghostgamma ghostdelta",
+    "expected": "insufficient",
+    "gold_ids": [],
+    "trap": "no_match"
+  },
+  {
+    "id": "N09",
+    "cue": "onlyhighfreq cmnshare",
+    "expected": "insufficient",
+    "gold_ids": [],
+    "trap": "high_freq_only"
+  },
+  {
+    "id": "N10",
+    "cue": "rare06 ghostm1 ghostm2",
+    "expected": "insufficient",
+    "gold_ids": [],
+    "trap": "missing_term"
+  }
+]

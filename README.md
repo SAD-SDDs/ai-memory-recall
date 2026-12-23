@@ -101,6 +101,15 @@ python selftest_pool_provenance.py
 - 没有后台自动写入、向量库或在线学习；记忆写入由宿主导入或脚本显式完成。
 - 当前评测数字来自开发期，不能当作独立第三方复现结果。
 
+## `dsh-companion-memory` 审计发现与路线图（2026-12-23，沙盒，未上线）
+
+只读审计生产插件（`C:\Users\cheng\.dsh\profiles\desktop\node_modules\dsh-companion-memory`）发现以下已知限制；修复只在 `sandbox/companion-memory-audit-20261223/` 的 A/B/C 副本中验证，未改生产 `cordis.patch.yml`、archive、records 或生产插件文件：
+
+- `lib/archive-index.js`：`maxEntryTokens=600` 静默截断，无 `entry_truncated`；超过 `maxEntries` 只设 `degraded='max_entries'`，无 `dropped_entries`/dropped 计数。沙盒 C 版已加字段和回归测试（>600 token、>maxEntries），待另审批后才可移植到生产。
+- `lib/archive-index.js`：coverage 分母只累计语料中存在且未被 `maxDfRatio` 过滤的 token，漏掉 missing term 与高频词；`rareHit` 是查询级全局判断，而不是最终 top 条目是否含稀有查询词。沙盒 B 版按“missing term 按 df=0 最大 IDF、高频词仍计入 coverage 分母、rareHit 要求 top 条目命中”修复；阈值未在测试集上调。
+- `lib/engine.js`：`priorityOf(record)` 使用 `Date.now()` 而非传入的 `now`，固定时钟不可复现；沙盒 B/C 版改为 `priorityOf(record, now)` 并加固定时钟测试。
+- 路线图：先以合成/匿名数据保持 A/B/C 基线（指标含 recall@3、false SUPPORT/CONFLICT[N-A]、UNREAD/正确拒答、结果字节/条目开销），再单独评审生产补丁、迁移方案与真实数据离线验证；不把沙盒结果当生产上线依据。
+
 ## 设计原则
 
 - **先有证据，再有结论**：证据不足就承认不足。

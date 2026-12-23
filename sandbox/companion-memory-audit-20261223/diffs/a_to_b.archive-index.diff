@@ -1,0 +1,85 @@
+﻿diff --git variants/a/lib/archive-index.js variants/b/lib/archive-index.js
+index 043f386..36d63e0 100644
+--- variants/a/lib/archive-index.js
++++ variants/b/lib/archive-index.js
+@@ -187,17 +187,24 @@ export class ArchiveIndex {
+     const avgdl = this.totalTokens / total
+     const scores = new Map()
+     const covers = new Map()
+-    let maxIdfSum = 0
+-    let rareHit = false
++    let scoreNorm = 0
++    let coverageDenom = 0
++    const rareMatched = new Set()
+ 
+     for (const token of cueTokens) {
+       const list = this.postings.get(token)
+-      if (!list || list.length === 0) continue
+-      const dfRatio = list.length / total
++      const df = list ? list.length : 0
++      const dfRatio = df / total
++      // Missing terms (df=0) get maximum IDF; high-frequency terms still
++      // contribute to the coverage denominator even when excluded from BM25.
++      const idf = Math.log(1 + (total - df + 0.5) / (df + 0.5))
++      coverageDenom += idf
++      if (!list || df === 0) continue
+       if (dfRatio > this.config.maxDfRatio) continue
+-      const idf = Math.log(1 + (total - list.length + 0.5) / (list.length + 0.5))
+-      maxIdfSum += idf
+-      if (dfRatio <= this.config.rareDfRatio) rareHit = true
++      scoreNorm += idf
++      if (dfRatio <= this.config.rareDfRatio) {
++        for (const idx of list) rareMatched.add(idx)
++      }
+       for (const idx of list) {
+         const entry = this.entries[idx]
+         const tf = entry.tf.get(token) ?? 0
+@@ -213,10 +220,15 @@ export class ArchiveIndex {
+     const ranked = []
+     for (const [idx, raw] of scores) {
+       const entry = this.entries[idx]
+-      let score = maxIdfSum > 0 ? raw / maxIdfSum : 0
+-      const coverage = maxIdfSum > 0 ? (covers.get(idx) ?? 0) / maxIdfSum : 0
++      let score = scoreNorm > 0 ? raw / scoreNorm : 0
++      const coverage = coverageDenom > 0 ? (covers.get(idx) ?? 0) / coverageDenom : 0
+       if (entry.speaker === 'user') score *= this.config.userWeight
+-      ranked.push({ entry, score: Math.min(1, score), coverage: Math.min(1, coverage) })
++      ranked.push({
++        entry,
++        score: Math.min(1, score),
++        coverage: Math.min(1, coverage),
++        topRareHit: rareMatched.has(idx),
++      })
+     }
+     // 冷召回：只用分数排序，同分按 id 升序（稳定、可复现）。
+     ranked.sort((a, b) => b.score - a.score || (a.entry.id < b.entry.id ? -1 : 1))
+@@ -232,9 +244,10 @@ export class ArchiveIndex {
+       excerpt: excerptOf(row.entry.text, cueTokens, width),
+     })
+ 
+-    result.bestScore = ranked.length > 0 ? Number(ranked[0].score.toFixed(4)) : 0
+-    result.bestCoverage = ranked.length > 0 ? Number(ranked[0].coverage.toFixed(4)) : 0
+-    result.rareHit = rareHit
++    const topRow = ranked[0] ?? null
++    result.bestScore = topRow ? Number(topRow.score.toFixed(4)) : 0
++    result.bestCoverage = topRow ? Number(topRow.coverage.toFixed(4)) : 0
++    result.rareHit = Boolean(topRow && topRow.topRareHit)
+ 
+     // 判定"已定位"需要四个条件同时成立：
+     // ① 命中稀有词 ② 分数过线 ③ 线索权重覆盖够 ④ 线索含拉丁/数字，或纯中文时覆盖率高到
+@@ -245,7 +258,7 @@ export class ArchiveIndex {
+     const pureCjkStrong =
+       !result.hasLatinCue && result.bestScore >= 0.8 && result.bestCoverage >= 0.7
+     result.accepted =
+-      rareHit &&
++      result.rareHit &&
+       (result.hasLatinCue || pureCjkStrong) &&
+       result.bestScore >= this.config.minScore &&
+       result.bestCoverage >= this.config.minCoverage
+@@ -277,4 +290,4 @@ export class ArchiveIndex {
+       maxEntries: this.config.maxEntries,
+     }
+   }
+-}
+\ No newline at end of file
++}

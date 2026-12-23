@@ -1,0 +1,33 @@
+﻿diff --git variants/a/lib/engine.js variants/b/lib/engine.js
+index 4a9ea14..1faa7ab 100644
+--- variants/a/lib/engine.js
++++ variants/b/lib/engine.js
+@@ -457,10 +457,10 @@ function lastMentionOf(record) {
+   return Number.isFinite(at) ? at : 0
+ }
+ 
+-function priorityOf(record) {
++function priorityOf(record, now) {
+   if (record.recall_only) return -1
+   const deadline = Date.parse(record.ongoing_until)
+-  if (Number.isFinite(deadline) && deadline > Date.now()) return 2
++  if (Number.isFinite(deadline) && deadline > now) return 2
+   return record.pinned ? 1 : 0
+ }
+ 
+@@ -500,7 +500,7 @@ export function buildSnapshot(store, config, now) {
+   const hotPool = records
+     .filter((record) => !(record.pinned || record.tier === 'pinned') && record.tier === 'hot' && !record.recall_only)
+     .sort((a, b) => {
+-      const priority = priorityOf(b) - priorityOf(a)
++      const priority = priorityOf(b, now) - priorityOf(a, now)
+       if (priority !== 0) return priority
+       if ((b.heat ?? 0) !== (a.heat ?? 0)) return (b.heat ?? 0) - (a.heat ?? 0)
+       if (lastMentionOf(b) !== lastMentionOf(a)) return lastMentionOf(b) - lastMentionOf(a)
+@@ -546,4 +546,4 @@ export function buildSnapshot(store, config, now) {
+     },
+     overflow: { pinned: store.state.pin_overflow ?? [], pinnedTotal: pinnedPool.length, pinnedBudgetCut },
+   }
+-}
+\ No newline at end of file
++}

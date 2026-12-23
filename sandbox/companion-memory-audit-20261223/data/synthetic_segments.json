@@ -1,0 +1,182 @@
+[
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 1,
+    "at": "2026-12-20T10:00:00.000Z",
+    "speaker": "user",
+    "system_context": false,
+    "text": "entry0 cmnshare medalpha medbeta medgamma rare00 synthetic topic zero about alpha beta gamma"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 2,
+    "at": "2026-12-20T10:01:00.000Z",
+    "speaker": "assistant",
+    "system_context": false,
+    "text": "entry1 cmnshare medalpha medbeta meddelta rare01 synthetic topic one about alpha beta delta"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 3,
+    "at": "2026-12-20T10:02:00.000Z",
+    "speaker": "user",
+    "system_context": false,
+    "text": "entry2 cmnshare medalpha medbeta rare02 synthetic topic two about alpha beta"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 4,
+    "at": "2026-12-20T10:03:00.000Z",
+    "speaker": "assistant",
+    "system_context": false,
+    "text": "entry3 cmnshare medalpha rare03 synthetic topic three about alpha"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 5,
+    "at": "2026-12-20T10:04:00.000Z",
+    "speaker": "user",
+    "system_context": false,
+    "text": "entry4 cmnshare medbeta rare04 synthetic topic four about beta"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 6,
+    "at": "2026-12-20T10:05:00.000Z",
+    "speaker": "assistant",
+    "system_context": false,
+    "text": "entry5 cmnshare medgamma rare05 synthetic topic five about gamma"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 7,
+    "at": "2026-12-20T10:06:00.000Z",
+    "speaker": "user",
+    "system_context": false,
+    "text": "entry6 cmnshare medgamma rare06 synthetic topic six about gamma"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 8,
+    "at": "2026-12-20T10:07:00.000Z",
+    "speaker": "assistant",
+    "system_context": false,
+    "text": "entry7 cmnshare meddelta rare07 synthetic topic seven about delta"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 9,
+    "at": "2026-12-20T10:08:00.000Z",
+    "speaker": "user",
+    "system_context": false,
+    "text": "entry8 medepsilon rare08 synthetic topic eight about epsilon"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 10,
+    "at": "2026-12-20T10:09:00.000Z",
+    "speaker": "assistant",
+    "system_context": false,
+    "text": "entry9 cmnshare medepsilon rare09 synthetic topic nine about epsilon"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 11,
+    "at": "2026-12-20T10:10:00.000Z",
+    "speaker": "user",
+    "system_context": false,
+    "text": "entry10 rare10 synthetic topic ten"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 12,
+    "at": "2026-12-20T10:11:00.000Z",
+    "speaker": "assistant",
+    "system_context": false,
+    "text": "entry11 rare11 synthetic topic eleven"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 13,
+    "at": "2026-12-20T10:12:00.000Z",
+    "speaker": "user",
+    "system_context": false,
+    "text": "entry12 rare12 synthetic topic twelve"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 14,
+    "at": "2026-12-20T10:13:00.000Z",
+    "speaker": "assistant",
+    "system_context": false,
+    "text": "entry13 rare13 synthetic topic thirteen"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 15,
+    "at": "2026-12-20T10:14:00.000Z",
+    "speaker": "user",
+    "system_context": false,
+    "text": "entry14 cmnshare rare14 synthetic topic fourteen"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 16,
+    "at": "2026-12-20T10:15:00.000Z",
+    "speaker": "assistant",
+    "system_context": false,
+    "text": "entry15 rare15 synthetic topic fifteen"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 17,
+    "at": "2026-12-20T10:16:00.000Z",
+    "speaker": "user",
+    "system_context": false,
+    "text": "entry16 rare16 synthetic topic sixteen"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 18,
+    "at": "2026-12-20T10:17:00.000Z",
+    "speaker": "user",
+    "system_context": false,
+    "text": "entry17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17 rare17"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 19,
+    "at": "2026-12-20T10:18:00.000Z",
+    "speaker": "assistant",
+    "system_context": false,
+    "text": "entry18 tail filltail0 filltail1 filltail2 filltail3 filltail4 filltail5 filltail6 filltail7 filltail8 filltail9 filltail10 filltail11 filltail12 filltail13 filltail14 filltail15 filltail16 filltail17 filltail18 filltail19 filltail20 filltail21 filltail22 filltail23 filltail24 filltail25 filltail26 filltail27 filltail28 filltail29 filltail30 filltail31 filltail32 filltail33 filltail34 filltail35 filltail36 filltail37 filltail38 filltail39 filltail40 filltail41 filltail42 filltail43 filltail44 filltail45 filltail46 filltail47 filltail48 filltail49 filltail50 filltail51 filltail52 filltail53 filltail54 filltail55 filltail56 filltail57 filltail58 filltail59 filltail60 filltail61 filltail62 filltail63 filltail64 filltail65 filltail66 filltail67 filltail68 filltail69 filltail70 filltail71 filltail72 filltail73 filltail74 filltail75 filltail76 filltail77 filltail78 filltail79 filltail80 filltail81 filltail82 filltail83 filltail84 filltail85 filltail86 filltail87 filltail88 filltail89 filltail90 filltail91 filltail92 filltail93 filltail94 filltail95 filltail96 filltail97 filltail98 filltail99 filltail100 filltail101 filltail102 filltail103 filltail104 filltail105 filltail106 filltail107 filltail108 filltail109 filltail110 filltail111 filltail112 filltail113 filltail114 filltail115 filltail116 filltail117 filltail118 filltail119 filltail120 filltail121 filltail122 filltail123 filltail124 filltail125 filltail126 filltail127 filltail128 filltail129 filltail130 filltail131 filltail132 filltail133 filltail134 filltail135 filltail136 filltail137 filltail138 filltail139 filltail140 filltail141 filltail142 filltail143 filltail144 filltail145 filltail146 filltail147 filltail148 filltail149 filltail150 filltail151 filltail152 filltail153 filltail154 filltail155 filltail156 filltail157 filltail158 filltail159 filltail160 filltail161 filltail162 filltail163 filltail164 filltail165 filltail166 filltail167 filltail168 filltail169 filltail170 filltail171 filltail172 filltail173 filltail174 filltail175 filltail176 filltail177 filltail178 filltail179 filltail180 filltail181 filltail182 filltail183 filltail184 filltail185 filltail186 filltail187 filltail188 filltail189 filltail190 filltail191 filltail192 filltail193 filltail194 filltail195 filltail196 filltail197 filltail198 filltail199 filltail200 filltail201 filltail202 filltail203 filltail204 filltail205 filltail206 filltail207 filltail208 filltail209 filltail210 filltail211 filltail212 filltail213 filltail214 filltail215 filltail216 filltail217 filltail218 filltail219 filltail220 filltail221 filltail222 filltail223 filltail224 filltail225 filltail226 filltail227 filltail228 filltail229 filltail230 filltail231 filltail232 filltail233 filltail234 filltail235 filltail236 filltail237 filltail238 filltail239 filltail240 filltail241 filltail242 filltail243 filltail244 filltail245 filltail246 filltail247 filltail248 filltail249 filltail250 filltail251 filltail252 filltail253 filltail254 filltail255 filltail256 filltail257 filltail258 filltail259 filltail260 filltail261 filltail262 filltail263 filltail264 filltail265 filltail266 filltail267 filltail268 filltail269 filltail270 filltail271 filltail272 filltail273 filltail274 filltail275 filltail276 filltail277 filltail278 filltail279 filltail280 filltail281 filltail282 filltail283 filltail284 filltail285 filltail286 filltail287 filltail288 filltail289 filltail290 filltail291 filltail292 filltail293 filltail294 filltail295 filltail296 filltail297 filltail298 filltail299 filltail300 filltail301 filltail302 filltail303 filltail304 filltail305 filltail306 filltail307 filltail308 filltail309 filltail310 filltail311 filltail312 filltail313 filltail314 filltail315 filltail316 filltail317 filltail318 filltail319 filltail320 filltail321 filltail322 filltail323 filltail324 filltail325 filltail326 filltail327 filltail328 filltail329 filltail330 filltail331 filltail332 filltail333 filltail334 filltail335 filltail336 filltail337 filltail338 filltail339 filltail340 filltail341 filltail342 filltail343 filltail344 filltail345 filltail346 filltail347 filltail348 filltail349 filltail350 filltail351 filltail352 filltail353 filltail354 filltail355 filltail356 filltail357 filltail358 filltail359 filltail360 filltail361 filltail362 filltail363 filltail364 filltail365 filltail366 filltail367 filltail368 filltail369 filltail370 filltail371 filltail372 filltail373 filltail374 filltail375 filltail376 filltail377 filltail378 filltail379 filltail380 filltail381 filltail382 filltail383 filltail384 filltail385 filltail386 filltail387 filltail388 filltail389 filltail390 filltail391 filltail392 filltail393 filltail394 filltail395 filltail396 filltail397 filltail398 filltail399 filltail400 filltail401 filltail402 filltail403 filltail404 filltail405 filltail406 filltail407 filltail408 filltail409 filltail410 filltail411 filltail412 filltail413 filltail414 filltail415 filltail416 filltail417 filltail418 filltail419 filltail420 filltail421 filltail422 filltail423 filltail424 filltail425 filltail426 filltail427 filltail428 filltail429 filltail430 filltail431 filltail432 filltail433 filltail434 filltail435 filltail436 filltail437 filltail438 filltail439 filltail440 filltail441 filltail442 filltail443 filltail444 filltail445 filltail446 filltail447 filltail448 filltail449 filltail450 filltail451 filltail452 filltail453 filltail454 filltail455 filltail456 filltail457 filltail458 filltail459 filltail460 filltail461 filltail462 filltail463 filltail464 filltail465 filltail466 filltail467 filltail468 filltail469 filltail470 filltail471 filltail472 filltail473 filltail474 filltail475 filltail476 filltail477 filltail478 filltail479 filltail480 filltail481 filltail482 filltail483 filltail484 filltail485 filltail486 filltail487 filltail488 filltail489 filltail490 filltail491 filltail492 filltail493 filltail494 filltail495 filltail496 filltail497 filltail498 filltail499 filltail500 filltail501 filltail502 filltail503 filltail504 filltail505 filltail506 filltail507 filltail508 filltail509 filltail510 filltail511 filltail512 filltail513 filltail514 filltail515 filltail516 filltail517 filltail518 filltail519 filltail520 filltail521 filltail522 filltail523 filltail524 filltail525 filltail526 filltail527 filltail528 filltail529 filltail530 filltail531 filltail532 filltail533 filltail534 filltail535 filltail536 filltail537 filltail538 filltail539 filltail540 filltail541 filltail542 filltail543 filltail544 filltail545 filltail546 filltail547 filltail548 filltail549 filltail550 filltail551 filltail552 filltail553 filltail554 filltail555 filltail556 filltail557 filltail558 filltail559 filltail560 filltail561 filltail562 filltail563 filltail564 filltail565 filltail566 filltail567 filltail568 filltail569 filltail570 filltail571 filltail572 filltail573 filltail574 filltail575 filltail576 filltail577 filltail578 filltail579 filltail580 filltail581 filltail582 filltail583 filltail584 filltail585 filltail586 filltail587 filltail588 filltail589 filltail590 filltail591 filltail592 filltail593 filltail594 filltail595 filltail596 filltail597 filltail598 filltail599 filltail600 filltail601 filltail602 filltail603 filltail604 filltail605 filltail606 filltail607 filltail608 filltail609 filltail610 filltail611 filltail612 filltail613 filltail614 filltail615 filltail616 filltail617 filltail618 filltail619 filltail620 filltail621 filltail622 filltail623 filltail624 filltail625 filltail626 filltail627 filltail628 filltail629 filltail630 filltail631 filltail632 filltail633 filltail634 filltail635 filltail636 filltail637 filltail638 filltail639 filltail640 filltail641 filltail642 filltail643 filltail644 filltail645 filltail646 filltail647 filltail648 filltail649 rare18"
+  },
+  {
+    "kind": "turn",
+    "session_id": "syn-session",
+    "seq": 20,
+    "at": "2026-12-20T10:19:00.000Z",
+    "speaker": "user",
+    "system_context": false,
+    "text": "entry19 rare19 final synthetic topic"
+  }
+]
