@@ -58,6 +58,7 @@ check('B rareHit is top-entry-specific and rejects', rareB.accepted === false &&
 const longC = c.search('rare17')
 const longCLow = build(IndexC, { minScore: 0.2 }).search('rare17')
 check('C marks >600-token top item entry_truncated', longCLow.accepted === true && longCLow.items[0]?.entry_truncated === true && longC.candidates[0]?.entry_truncated === true, JSON.stringify({ lowItem: longCLow.items[0] || null, cand: longC.candidates[0] || null }))
+check('C maps accepted+truncated item to UNREAD while preserving raw verdict', longCLow.raw_accepted === true && longCLow.accepted === true && longCLow.verdict_pre_provenance === 'SUPPORT' && longCLow.verdict === 'UNREAD' && longCLow.truncated_accepted_count === 1, JSON.stringify({ raw: longCLow.raw_accepted, accepted: longCLow.accepted, pre: longCLow.verdict_pre_provenance, verdict: longCLow.verdict, n: longCLow.truncated_accepted_count }))
 check('C search result reports counts', longC.entry_truncated_count === 2 && longC.dropped_entries === 0, JSON.stringify({ t: longC.entry_truncated_count, d: longC.dropped_entries }))
 check('C stats reports counts', c.stats().entry_truncated_count === 2 && c.stats().dropped_entries === 0)
 
@@ -68,6 +69,31 @@ const second = capC.addEntry({ kind: 'turn', session_id: 'cap', seq: 2, speaker:
 const capResult = capC.search('rare10')
 check('C counts maxEntries drops and preserves degraded', first === true && second === false && capResult.dropped_entries === 1 && capC.degraded === 'max_entries', JSON.stringify({ first, second, degraded: capC.degraded, result: capResult.dropped_entries }))
 check('C stats includes dropped_entries', capC.stats().dropped_entries === 1)
+
+// C: droppedEntries boundary and dedupe semantics.
+const e1 = { kind: 'turn', session_id: 'cap2', seq: 1, speaker: 'user', text: 'rare10 first' }
+const e2 = { kind: 'turn', session_id: 'cap2', seq: 2, speaker: 'user', text: 'rare20 second' }
+const e3 = { kind: 'turn', session_id: 'cap2', seq: 3, speaker: 'user', text: 'rare30 third' }
+const capDup = new IndexC({ maxEntries: 1 })
+const dupSeq = [
+  capDup.addEntry(e1), // true, fills capacity
+  capDup.addEntry(e2), // false, dropped #1
+  capDup.addEntry(e2), // duplicate dropped id must not recount
+  capDup.addEntry(e1), // duplicate already-indexed id must not count as dropped
+  capDup.addEntry(e3), // false, dropped #2
+]
+check('maxEntries=1 drops count unique over-cap ids once', dupSeq[0] === true && dupSeq[1] === false && dupSeq[2] === false && dupSeq[3] === false && dupSeq[4] === false && capDup.size === 1 && capDup.droppedEntries === 2 && capDup.degraded === 'max_entries', JSON.stringify({ seq: dupSeq, size: capDup.size, dropped: capDup.droppedEntries }))
+check('maxEntries=1 search reports dropped_entries=2', capDup.search('rare10').dropped_entries === 2)
+const capZero = new IndexC({ maxEntries: 0 })
+check('maxEntries=0 rejects all entries and counts each unique id as dropped', capZero.addEntry(e1) === false && capZero.addEntry(e2) === false && capZero.addEntry(e1) === false && capZero.size === 0 && capZero.droppedEntries === 2 && capZero.degraded === 'max_entries', JSON.stringify({ size: capZero.size, dropped: capZero.droppedEntries }))
+check('maxEntries=1 accepts exactly one entry without degraded', capZero.degraded === 'max_entries' && new IndexC({ maxEntries: 1 }).addEntry(e1) === true && new IndexC({ maxEntries: 1 }).degraded === null)
+const rebuildIndex = new IndexC({ maxEntries: 1 })
+const rebuildStore = { readArchiveLines: async () => [e1, e2, e2, e3] }
+await rebuildIndex.rebuild(rebuildStore)
+const firstRebuild = { size: rebuildIndex.size, dropped: rebuildIndex.droppedEntries, degraded: rebuildIndex.degraded }
+await rebuildIndex.rebuild(rebuildStore)
+const secondRebuild = { size: rebuildIndex.size, dropped: rebuildIndex.droppedEntries, degraded: rebuildIndex.degraded }
+check('C rebuild resets dropped count instead of accumulating across rebuilds', firstRebuild.size === 1 && secondRebuild.size === 1 && firstRebuild.dropped === 2 && secondRebuild.dropped === 2 && JSON.stringify(firstRebuild) === JSON.stringify(secondRebuild), JSON.stringify({ firstRebuild, secondRebuild }))
 
 // B/C: priorityOf uses the passed now; fixed-clock reproducibility.
 const fixedNow = Date.parse('2020-01-10T12:00:00.000Z')

@@ -34,6 +34,7 @@ export class ArchiveIndex {
     this.entries = []
     this.postings = new Map()
     this.byId = new Map()
+    this.seenIds = new Set()
     this.totalTokens = 0
     this.degraded = null
     this.entryTruncatedCount = 0
@@ -52,6 +53,7 @@ export class ArchiveIndex {
     this.entries = []
     this.postings = new Map()
     this.byId = new Map()
+    this.seenIds = new Set()
     this.totalTokens = 0
     this.degraded = null
     this.entryTruncatedCount = 0
@@ -72,8 +74,9 @@ export class ArchiveIndex {
     const text = typeof entry.text === 'string' ? entry.text.trim() : ''
     if (!text) return false
     const id = `${entry.session_id ?? '?'}#${entry.seq ?? '?'}`
-    if (this.byId.has(id)) return false
+    if (this.byId.has(id) || this.seenIds.has(id)) return false
     if (this.entries.length >= this.config.maxEntries) {
+      this.seenIds.add(id)
       this.droppedEntries += 1
       if (this.degraded === null) this.degraded = 'max_entries'
       return false
@@ -101,6 +104,7 @@ export class ArchiveIndex {
       tf,
     })
     this.byId.set(id, idx)
+    this.seenIds.add(id)
     for (const token of tf.keys()) {
       let list = this.postings.get(token)
       if (!list) {
@@ -174,6 +178,10 @@ export class ArchiveIndex {
       bestCoverage: 0,
       hasLatinCue: false,
       accepted: false,
+      raw_accepted: false,
+      verdict_pre_provenance: 'INSUFFICIENT',
+      verdict: 'INSUFFICIENT',
+      truncated_accepted_count: 0,
       rareHit: false,
       scored: this.entries.length,
       degraded: this.degraded,
@@ -282,6 +290,13 @@ export class ArchiveIndex {
           .slice(0, Math.max(0, limit))
           .map((row) => build(row, this.config.excerptChars))
       : []
+    // Keep `accepted` as the raw index verdict for diagnostics, and expose the
+    // post-provenance verdict separately for recall/judge consumers.
+    result.raw_accepted = result.accepted
+    result.verdict_pre_provenance = result.accepted ? 'SUPPORT' : 'INSUFFICIENT'
+    const truncatedAccepted = result.accepted ? result.items.filter((item) => item.entry_truncated === true) : []
+    result.truncated_accepted_count = truncatedAccepted.length
+    result.verdict = result.accepted && truncatedAccepted.length > 0 ? 'UNREAD' : result.verdict_pre_provenance
     result.ms = Date.now() - started
     return result
   }

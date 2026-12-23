@@ -51,3 +51,36 @@
 - 合成数据用拉丁 token 控制 df，不是真实中文记忆分布；只用于机制对照，不可当生产效果证明。
 - `archive-index` 无 CONFLICT 判定，`false_conflict` 标 N/A；不涉及向量库、并发写入、真实记录持久化、生产插件安装。
 - 生产文件、`cordis.patch.yml`、archive/records 全程未动；接入生产需另开审批和真实数据离线验证。
+
+## 第二轮增量：held-out 对抗集、C 工具路径接入、droppedEntries
+
+### 1. Held-out 对抗集（`out/heldout_abc.md` / `out/heldout_abc.json`）
+
+20 条合成/匿名片段、13 题（11 support + 2 insufficient），覆盖 negation / unit / entity_alias / multi_clause / chinese_synonym / long_tail；未改阈值、未改基线配置。结果：
+
+| 指标 | A | B | C |
+|---|---:|---:|---:|
+| `recall_at_3_candidates` | 11/11 | 11/11 | 11/11 |
+| support 正确 SUPPORT（accepted 含 gold） | 4/11 | 0/11 | 0/11 |
+| support 误拒答 | 7/11 | 11/11 | 11/11 |
+| insufficient false SUPPORT | 1/2 | 0/2 | 0/2 |
+| insufficient 正确拒答 | 1/2 | 2/2 | 2/2 |
+| UNREAD（held-out 内触发） | 0 | 0 | 0 |
+| avg result bytes | 829.38 | 669.31 | 879.92 |
+
+- B 的 coverage 分母修复确实消掉了 A 的 `hn-neg-3` false SUPPORT；但同时所有 11 条自然中文 support 查询都变成 INSUFFICIENT（B/C）。机制上：coverage 分母加入 missing/高频 token 后，纯中文线索不再过 `pureCjkStrong` 的 coverage≥0.7 门。**这轮只报事实，不调阈值；B 尚未达到可上线状态。**
+- 长条目 `hn-long-2`（头部线索）在三变体下 raw accepted 均为 false（score 0.3565 / coverage 0.2431），因此 held-out 本身没有触发 C 的 UNREAD；尾部线索 `hn-long-1` 三变体均拒答。两者都说明 provenance 只暴露出“被截断/可能不完整”，不恢复尾部内容。
+- 本批仍是合成/匿名沙盒数据，不可推广为生产效果；archive-index 不判 CONFLICT，`false_conflict` 仍记 N/A。
+
+### 2. C 的 UNREAD 接入 `memory_recall`（`tests/integration-tools.mjs`）
+
+- 新增 `variants/c/lib/tools.js`（生产 `lib/tools.js` 沙盒副本 + memory_recall 集成）：当 archive raw accepted 且 accepted 条目 `entry_truncated` 时，search 结果 `verdict='UNREAD'`（`raw_accepted=true`、`verdict_pre_provenance='SUPPORT'`、`accepted` 保留原始布尔）；`memory_recall` 输出 `status='unread'`、items 为空、channels.archive 记录 raw/emitted 数、entry_truncated_count、dropped_entries 与 hint 提示不要补全截断内容。
+- 4/4 PASS：UNREAD 映射（用专门的 `unreadkey552` 长条目夹具触发 raw accepted+truncated）、正常短条目 matched/SUPPORT、尾部 token miss 仍 INSUFFICIENT 不误判 UNREAD、`memory_status` 固定时钟端到端快照可复现。
+- 注意：这是沙盒路径，**生产 tools.js 未改**。
+
+### 3. `droppedEntries` 语义（`tests/sandbox-tests.mjs`，20/20 PASS）
+
+- `maxEntries=0`：所有唯一 id 都被拒，每条计一次 dropped，`degraded='max_entries'`。
+- `maxEntries=1`：先加入 1 条成功；其余唯一 id 计 dropped；重复 add 同一已丢弃或已加入 id 不重复计数。
+- `rebuild()`：先 `clear()` 再统计，重复 rebuild 不会累计历史 dropped 数（固定为重建后超限的唯一 id 数）。
+- 搜索结果的 `dropped_entries` 与实例计数一致。
