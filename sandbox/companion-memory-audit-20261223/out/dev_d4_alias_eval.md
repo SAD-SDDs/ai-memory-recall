@@ -19,9 +19,9 @@ No thresholds changed; `C_baseline` = variant C (default config, no alias regist
 | insufficient_retention_rate | 1 | 1 |
 | group_macro_acceptable_rate | 0 | 0.0185 |
 | group_macro_unacceptable_safe_rate | 1 | 1 |
-| alias_expanded_queries | 0 | 25 |
-| total_result_bytes | 249501 | 310871 |
-| avg_result_bytes | 1996.01 | 2486.97 |
+| alias_expanded_queries | 0 | 26 |
+| total_result_bytes | 249501 | 311941 |
+| avg_result_bytes | 1996.01 | 2495.53 |
 
 ## Changed rows vs C
 - **d4-syn-01:acceptable:1** (acceptable_rewrites)「我这个月的底薪有多少？」exp={"status":"support","gold_ids":["d4#1"],"answer":"3800 元"}: C=INSUFFICIENT/, D=INSUFFICIENT/; trace=["d4-alias-001:底薪->基本工资"]; reported=null
@@ -43,9 +43,10 @@ No thresholds changed; `C_baseline` = variant C (default config, no alias regist
 - **d4-syn-09:acceptable:3** (acceptable_rewrites)「割草机那项耗材开销是多少？」exp={"status":"support","gold_ids":["d4#8"],"answer":"20 元"}: C=INSUFFICIENT/, D=INSUFFICIENT/; trace=["d4-alias-015:耗材开销->耗材费"]; reported=null
 - **d4-syn-12:acceptable:1** (acceptable_rewrites)「花房里寄养的猫咪团子一个月伙食费多少？」exp={"status":"support","gold_ids":["d4#11"],"answer":"大约 150 元"}: C=INSUFFICIENT/, D=INSUFFICIENT/; trace=["d4-alias-018:猫咪->小猫"]; reported=null
 - **d4-syn-12:acceptable:2** (acceptable_rewrites)「团子那只猫每个月口粮花多少钱？」exp={"status":"support","gold_ids":["d4#11"],"answer":"大约 150 元"}: C=INSUFFICIENT/, D=INSUFFICIENT/; trace=["d4-alias-019:口粮->猫粮"]; reported=null
-- **d4-syn-12:acceptable:3** (acceptable_rewrites)「寄养在花房的小猫咪团子每月猫粮开销是多少？」exp={"status":"support","gold_ids":["d4#11"],"answer":"大约 150 元"}: C=INSUFFICIENT/, D=INSUFFICIENT/; trace=["d4-alias-018:猫咪->小猫"]; reported=null
 - **d4-syn-14:acceptable:2** (acceptable_rewrites)「水培手册那本书的驿站取货码是多少？」exp={"status":"support","gold_ids":["d4#13"],"answer":"4628"}: C=INSUFFICIENT/, D=INSUFFICIENT/; trace=["d4-alias-016:取货码->取件码"]; reported=null
 - **d4-syn-14:acceptable:3** (acceptable_rewrites)「取水培手册的快递取件号是多少？」exp={"status":"support","gold_ids":["d4#13"],"answer":"4628"}: C=INSUFFICIENT/, D=INSUFFICIENT/; trace=["d4-alias-017:取件号->取件码"]; reported=null
+- **d4-syn-15:acceptable:1** (acceptable_rewrites)「这个月我做了多少小时义务工作？」exp={"status":"support","gold_ids":["d4#14"],"answer":"12 小时"}: C=INSUFFICIENT/, D=INSUFFICIENT/; trace=["d4-alias-020:义务工作->志愿服务"]; reported=null
+- **d4-syn-15:acceptable:3** (acceptable_rewrites)「这个月我参加志愿服务累计几个钟头？」exp={"status":"support","gold_ids":["d4#14"],"answer":"12 小时"}: C=INSUFFICIENT/, D=INSUFFICIENT/; trace=["d4-alias-021:钟头->小时"]; reported=null
 - **d4-syn-16:acceptable:3** (acceptable_rewrites)「厨房每个月的电力费用是多少？」exp={"status":"support","gold_ids":["d4#15"],"answer":"240 元"}: C=INSUFFICIENT/, D=INSUFFICIENT/; trace=["d4-alias-022:电力费用->电费"]; reported=null
 - **d4-syn-17:acceptable:1** (acceptable_rewrites)「花房夏季每天什么时候会自动浇水？」exp={"status":"support","gold_ids":["d4#16"],"answer":"傍晚六点"}: C=INSUFFICIENT/, D=INSUFFICIENT/; trace=["d4-alias-023:夏季->夏天"]; reported=null
 - **d4-syn-17:acceptable:3** (acceptable_rewrites)「夏季花房每天自动浇水是几点？」exp={"status":"support","gold_ids":["d4#16"],"answer":"傍晚六点"}: C=INSUFFICIENT/, D=INSUFFICIENT/; trace=["d4-alias-023:夏季->夏天"]; reported=null

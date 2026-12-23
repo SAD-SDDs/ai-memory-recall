@@ -139,9 +139,9 @@
 ### 1. 数据与改动
 
 - D4_B 数据（汐提供、still untracked；本轮不改写）：`data/dev_d4_syn_segments.json`（16 段）、`data/dev_d4_syn_groups.json`（18 组）、`data/alias_registry_shape.proposal.json`（23 条 proposed）、`out/dev_d4_synonym_expansion_criteria.md`。复核后 groups=18、acceptable=54、unacceptable=53，mapping 均 2 元素字符串、canonical+rewrite query 无重复；criteria 第 7 节记录复核修订。数据为**非盲 dev proposal**，不是冻结盲集。
-- `variants/d/lib/alias-registry.js`：加载/校验 15 必需字段与方向/重复 source；`expandAliases` 按 source 长度降序，检查 `must_not_map_to` 与 `CONTEXT_GUARDS`（小关键词 guard，未知上下文默认不扩），对套用/阻止均输出 trace；source→target 字面替换并吞掉重复末字。
+- `variants/d/lib/alias-registry.js`：加载/校验 15 必需字段与方向/重复 source；复核修正后增加 relation/review_status 枚举校验、context_required→`CONTEXT_GUARDS` 覆盖校验；`CONTEXT_GUARDS` 对 020 增加小时/钟头、对 021 数字正则加入「几」；`expandAliases` 按 source 长度降序，检查 `must_not_map_to` 与 guard（未知上下文/缺 guard 默认不扩，缺 guard 记 `context_required_no_guard`），对套用/阻止均输出 trace；source→target 字面替换并吞掉重复末字，跳过落在已有 target 内的 source（不再把「每月租金」变成「每每月租金」）。`proposed` 默认不展开，仅 `loadAliasRegistry(path, { allowProposed: true })` 显式 dev opt-in 后生效，`approved_for_dev` 默认生效；`direction` 仅枚举校验与 trace 记录（target 为 canonical，方向保持 source→target）。
 - `variants/d/lib/archive-index.js`：新增 `tokenListInTextOrder`（按文本位置交错拉丁词与中文二元组）；`ArchiveIndex` 支持 `aliasRegistry` 与 `longTailTokenPolicy`（默认 `positional`，可选 `legacy`）；search 前展开 aliases，结果含 `original_cue`/`expanded_cue`/`alias_trace`/`alias_blocked`/`long_tail_token_policy`；保留 C 的全部 provenance/UNREAD 逻辑与阈值默认。
-- 测试：`tests/d4-tests.mjs` **11/11 PASS**（registry 校验/扩展 trace/context/must_not_map_to/unit guard/锚点不动/位置序长尾窗口）；原有 `tests/sandbox-tests.mjs` **31/31 PASS**、`tests/integration-tools.mjs` **4/4 PASS**。
+- 测试：`tests/d4-tests.mjs` **16/16 PASS**（新增：已有 target 内 source 不二次替换；volunteer 两条 guard 改写放开；proposed opt-in/approved 默认可扩；relation/review_status 枚举与 guard 覆盖；无 guard 阻止）；原有 `tests/sandbox-tests.mjs` **31/31 PASS**、`tests/integration-tools.mjs` **4/4 PASS**。D4 复核意见 m10418 的 1) 二次替换、2) 两条 guard 误拦、3) guard 覆盖/枚举/review_status 门禁均已修。
 
 ### 2. D4 非盲 dev 结果（`run_d4.mjs` → `out/dev_d4_alias_eval.{json,md}`）
 
@@ -154,10 +154,10 @@
 | slot_collapse | 0/53 | 0/53 |
 | unacceptable_answerable_correct | 1/21 | 2/21 |
 | insufficient_retention | 32/32 | 32/32 |
-| alias_expanded_queries | 0 | 25 |
-| avg result bytes | 1996.01 | 2486.97 |
+| alias_expanded_queries | 0 | 26 |
+| avg result bytes | 1996.01 | 2495.53 |
 
-- D 唯一新增 acceptable 为 `d4-syn-06`「花房小盆位月租是多少？」（月租→每月租金，→ d4#5，60 元）；D 新增的 `unacceptable_answerable_correct` 2/21 其一为本来就可答的 `d4-syn-05` 月租改写（非 harmful）。25 条 query 触发别名展开；无 harmful leak、无 slot collapse、insufficient retention 保持 32/32。
+- D 唯一新增 acceptable 为 `d4-syn-06`「花房小盆位月租是多少？」（月租→每月租金，→ d4#5，60 元）；D 新增的 `unacceptable_answerable_correct` 2/21 其一为本来就可答的 `d4-syn-05` 月租改写（非 harmful）。复核修正后 26 条 query 触发别名展开（两条 volunteer guard 改写现在展开，但尚未改变状态；acceptable 仍 1/54）；无 harmful leak、无 slot collapse、insufficient retention 保持 32/32。
 - **重要限制（必须向汐报）**：D4 语料仅 16 段；默认 `rareDfRatio=0.05` 时 df=1 的 dfRatio=0.0625 > 0.05，任何单段稀有内容 token 都不会进入 rare 通道，加上 16 段下 coverage/分数门非常窄，canonical 仅 2/18、acceptable C=0/54、D=1/54。这个低覆盖主要是 dev 语料规模与默认配置交互，不是别名表失效；因此本轮只能当非盲 dev 机制/安全性诊断，**不能当成别名表效果结论**，也不能据此宣称 D 在自然语料可用。需汐决定：扩充 D4 段数（≥20 以外更稳）或为 dev 单独定义评测口径；本轮不改阈值。
 - 答案指标用 `run_d4.mjs` 的 clause 启发式抽出 `reported_answer`（按 content-token 命中 + 时间/数字/人名意图 boost），是 dev harness 比较用口径，不是生产问答接口；原始 rows 中保留 `reported_answer` 供复核。D4 的 `d4#N` gold 在脚本中映射为 ArchiveIndex id `dev-d4-syn#N`（数据文件未改）。
 
@@ -168,5 +168,5 @@
 
 ### 4. 待办/需要汐决定
 
-- D4 16 段下 rare 通道不触发使 canonical/acceptable 覆盖率极低；是否扩充 D4 dev 语料/补足背景段（不触发冻结/阈值）或接受“非盲 dev 只作机制验证”的定位；确认后我再更新评测口径与报告。未改是否同意按现状提交 D4 文件（untracked）并 commit/push 沙盒分支。
+- 已按汐 m10418 复核意见完成 1)2)3) 修复并重跑测试/回归；提交并报汐复核。D4 16 段下 rare 通道不触发使 canonical/acceptable 覆盖率极低；是否扩充 D4 dev 语料/补足背景段（不触发冻结/阈值）或接受“非盲 dev 只作机制验证”的定位；确认后我再更新评测口径与报告。
 - 生产插件、`cordis.patch.yml`、archive/records、旧冻结 dev/heldout 全程未动；D4 只写沙盒和 out 文件。

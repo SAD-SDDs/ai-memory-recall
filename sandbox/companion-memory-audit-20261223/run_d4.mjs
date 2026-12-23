@@ -15,7 +15,7 @@ mkdirSync(outDir, { recursive: true })
 const segments = JSON.parse(readFileSync(join(dataDir, 'dev_d4_syn_segments.json'), 'utf8'))
 const groups = JSON.parse(readFileSync(join(dataDir, 'dev_d4_syn_groups.json'), 'utf8')).groups
 const registryPath = join(dataDir, 'alias_registry_shape.proposal.json')
-const registry = loadAliasRegistry(registryPath)
+const registry = loadAliasRegistry(registryPath, { allowProposed: true })
 const registryErrors = validateAliasRegistry(registry)
 
 function archiveId(groupGoldId) {
@@ -212,12 +212,13 @@ function summarize(rows) {
 const out = {
   generated_at: new Date().toISOString(),
   dataset: 'dev_d4_syn (unfrozen non-blind dev proposal)',
-  registry: { path: 'data/alias_registry_shape.proposal.json', entries: registry.entries.length, validation_errors: registryErrors },
+  registry: { path: 'data/alias_registry_shape.proposal.json', entries: registry.entries.length, validation_errors: registryErrors, allow_proposed_for_dev: true },
   notes: [
     'No production files, old frozen dev/heldout, or thresholds were changed.',
     'Gold IDs d4#N are mapped to ArchiveIndex entry IDs dev-d4-syn#N for comparison; dataset files unchanged.',
     'Answer extraction is a deterministic clause heuristic for this dev harness; see README/report for its limits.',
     'C baseline has no alias registry; D adds proposal alias registry and positional long-tail token window.',
+    'Proposed entries are applied only via explicit dev opt-in; approved_for_dev can expand without it.',
   ],
   systems: Object.fromEntries(Object.entries(perSystem).map(([name, s]) => [name, { clean: s.clean, ...summarize(s.rows) }])),
 }

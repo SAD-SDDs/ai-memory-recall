@@ -10,7 +10,8 @@ import { tokenList } from '../variants/c/lib/engine.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..')
-const registry = loadAliasRegistry(join(root, 'data', 'alias_registry_shape.proposal.json'))
+const registryPath = join(root, 'data', 'alias_registry_shape.proposal.json')
+const registry = loadAliasRegistry(registryPath, { allowProposed: true })
 const segments = JSON.parse(readFileSync(join(root, 'data', 'dev_d4_syn_segments.json'), 'utf8'))
 
 let passed = 0
@@ -80,6 +81,62 @@ check('D4 must_not_map_to blocks forbidden expansion', () => {
   const blocked = expandAliases('底薪和实发工资分别是多少？', registry)
   assert.ok(!blocked.expandedCue.includes('基本工资'))
   assert.ok(blocked.blocked.some((b) => b.alias_id === 'd4-alias-001' && b.reason === 'must_not_map_to' && b.term === '实发工资'))
+})
+
+check('D4 does not re-expand a source inside an existing target', () => {
+  const q = '花房小盆位每月租金是多少？'
+  const out = expandAliases(q, registry)
+  assert.equal(out.expandedCue, q)
+  assert.ok(!out.trace.some((t) => t.alias_id === 'd4-alias-012'))
+  const mixed = expandAliases('花房小盆位月租和每月租金各是多少？', registry)
+  assert.equal(mixed.expandedCue, '花房小盆位每月租金和每月租金各是多少？')
+  assert.equal(mixed.trace.find((t) => t.alias_id === 'd4-alias-012')?.occurrences, 1)
+})
+
+check('D4 guards allow the two volunteer duration acceptable rewrites', () => {
+  const a = expandAliases('这个月我做了多少小时义务工作？', registry)
+  assert.ok(a.expandedCue.includes('志愿服务'))
+  assert.ok(a.trace.some((t) => t.alias_id === 'd4-alias-020'))
+  const b = expandAliases('这个月我参加志愿服务累计几个钟头？', registry)
+  assert.ok(b.expandedCue.includes('小时'))
+  assert.ok(b.trace.some((t) => t.alias_id === 'd4-alias-021'))
+  const blocked = expandAliases('义务工作多少钱？', registry)
+  assert.ok(!blocked.expandedCue.includes('志愿服务'))
+  assert.ok(blocked.blocked.some((x) => x.alias_id === 'd4-alias-020' && x.reason === 'context_required'))
+})
+
+check('D4 proposed entries require explicit dev opt-in; approved entries expand', () => {
+  const plain = loadAliasRegistry(registryPath)
+  const none = expandAliases('底薪有多少？', plain)
+  assert.equal(none.expandedCue, '底薪有多少？')
+  assert.equal(none.trace.length, 0)
+  const approvedDoc = { entries: [{ ...registry.entries[0], review_status: 'approved_for_dev' }] }
+  const ok = expandAliases('底薪有多少？', approvedDoc)
+  assert.ok(ok.expandedCue.includes('基本工资'))
+  assert.ok(ok.trace.some((t) => t.review_status === 'approved_for_dev'))
+})
+
+check('D4 validation rejects bad relation/status and unguarded context', () => {
+  const base = registry.entries[0]
+  const bad = {
+    entries: [
+      { ...base, relation: 'made_up' },
+      { ...base, alias_id: 'x5', source: '测试词甲', review_status: 'unknown' },
+      { ...base, alias_id: 'x6', source: '测试词乙', context_required: '需要上下文但没有 guard' },
+    ],
+  }
+  const errors = validateAliasRegistry(bad)
+  assert.ok(errors.some((e) => e.includes('bad relation')))
+  assert.ok(errors.some((e) => e.includes('bad review_status')))
+  assert.ok(errors.some((e) => e.includes('context_required without CONTEXT_GUARDS entry')))
+})
+
+check('D4 expand refuses unguarded context_required entry even without validate', () => {
+  const base = registry.entries.find((e) => e.alias_id === 'd4-alias-012')
+  const raw = { entries: [{ ...base, alias_id: 'x7', source: '月月', review_status: 'approved_for_dev' }] }
+  const out = expandAliases('花房月月是多少？', raw)
+  assert.equal(out.expandedCue, '花房月月是多少？')
+  assert.ok(out.blocked.some((b) => b.alias_id === 'x7' && b.reason === 'context_required_no_guard'))
 })
 
 check('D4 preserves provenance anchors while expanding aliases', () => {

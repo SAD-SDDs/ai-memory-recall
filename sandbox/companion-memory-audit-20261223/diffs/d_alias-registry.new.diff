@@ -1,8 +1,8 @@
-﻿diff --git a/sandbox/companion-memory-audit-20261223/out/_empty_tmp_for_diff b/sandbox/companion-memory-audit-20261223/variants/d/lib/alias-registry.js
-index 8b13789..a451b85 100644
+diff --git a/sandbox/companion-memory-audit-20261223/out/_empty_tmp_for_diff b/sandbox/companion-memory-audit-20261223/variants/d/lib/alias-registry.js
+index 8b13789..45114db 100644
 --- a/sandbox/companion-memory-audit-20261223/out/_empty_tmp_for_diff
 +++ b/sandbox/companion-memory-audit-20261223/variants/d/lib/alias-registry.js
-@@ -1 +1,139 @@
+@@ -1 +1,175 @@
 +/**
 + * D4 protected alias registry (sandbox, dev-only).
 + *
@@ -12,8 +12,10 @@ index 8b13789..a451b85 100644
 + */
 +import { readFileSync } from 'node:fs'
  
-+const ALLOWED_STATUS = new Set(['proposed', 'approved_for_dev'])
++const ALLOWED_REVIEW_STATUS = new Set(['proposed', 'approved_for_dev', 'rejected'])
++const EXPANDABLE_STATUS = new Set(['approved_for_dev'])
 +const ALLOWED_DIRECTION = new Set(['symmetric', 'directional'])
++const ALLOWED_RELATIONS = new Set(['colloquial', 'lexical_synonym', 'context_paraphrase', 'unit_synonym'])
 +const REQUIRED = [
 +  'alias_id', 'source', 'target', 'direction', 'relation', 'domain',
 +  'slot_constraints', 'context_required', 'must_not_map_to', 'unit_guard',
@@ -34,8 +36,15 @@ index 8b13789..a451b85 100644
 +    }
 +    if (typeof entry.source !== 'string' || !entry.source.trim()) errors.push(`${id}: empty source`)
 +    if (typeof entry.target !== 'string' || !entry.target.trim()) errors.push(`${id}: empty target`)
++    if (typeof entry.alias_id !== 'string' || !entry.alias_id.trim()) errors.push(`${id}: empty alias_id`)
 +    if (!ALLOWED_DIRECTION.has(entry.direction)) errors.push(`${id}: bad direction`)
++    if (!ALLOWED_RELATIONS.has(entry.relation)) errors.push(`${id}: bad relation`)
++    if (!ALLOWED_REVIEW_STATUS.has(entry.review_status)) errors.push(`${id}: bad review_status`)
 +    if (entry.direction === 'symmetric' && entry.source === entry.target) errors.push(`${id}: symmetric no-op`)
++    if (entry.context_required !== null && typeof entry.context_required !== 'string') errors.push(`${id}: context_required must be string or null`)
++    if (typeof entry.context_required === 'string' && entry.context_required.trim() && !CONTEXT_GUARDS.has(entry.alias_id)) {
++      errors.push(`${id}: context_required without CONTEXT_GUARDS entry`)
++    }
 +    if (seen.has(entry.source)) errors.push(`${id}: duplicate source ${entry.source}`)
 +    seen.add(entry.source)
 +    if (!Array.isArray(entry.slot_constraints)) errors.push(`${id}: slot_constraints not array`)
@@ -45,11 +54,16 @@ index 8b13789..a451b85 100644
 +  return errors
 +}
 +
-+export function loadAliasRegistry(filePath) {
++export function loadAliasRegistry(filePath, options = {}) {
 +  const doc = JSON.parse(readFileSync(filePath, 'utf8'))
 +  const errors = validateAliasRegistry(doc)
 +  if (errors.length > 0) {
 +    throw new Error(`invalid alias registry ${filePath}: ${errors.join('; ')}`)
++  }
++  if (options.allowProposed === true) {
++    // opt-in only for explicit non-blind dev runs; proposed entries are not
++    // expandable by default.
++    Object.defineProperty(doc, 'allowProposed', { value: true, enumerable: false })
 +  }
 +  return doc
 +}
@@ -69,8 +83,8 @@ index 8b13789..a451b85 100644
 +  ['d4-alias-016', /驿站|取件|取货|快递/],
 +  ['d4-alias-017', /驿站|取件|取货|快递/],
 +  ['d4-alias-019', /猫|团子|宠物/],
-+  ['d4-alias-020', /志愿|公益|义工|时长|服务/],
-+  ['d4-alias-021', /(?:[0-9零〇一二三四五六七八九十百两]+)\s*个?钟头/],
++  ['d4-alias-020', /志愿|公益|义工|时长|服务|小时|钟头/],
++  ['d4-alias-021', /(?:[0-9零〇一二三四五六七八九十百两几]+)\s*个?钟头/],
 +  ['d4-alias-022', /厨房|水电|电费|账单|社区/],
 +])
 +
@@ -82,12 +96,26 @@ index 8b13789..a451b85 100644
 +
 +/** Replace source occurrences with target, consuming a duplicated final target char. */
 +function replaceAlias(text, source, target) {
++  const targetSpans = []
++  let scan = 0
++  while (scan < text.length) {
++    const pos = text.indexOf(target, scan)
++    if (pos < 0) break
++    targetSpans.push([pos, pos + target.length])
++    scan = pos + Math.max(1, target.length)
++  }
++  const insideExistingTarget = (pos) => targetSpans.some(([start, end]) => pos >= start && pos < end)
 +  let output = ''
 +  let cursor = 0
 +  let count = 0
 +  while (cursor < text.length) {
 +    const pos = text.indexOf(source, cursor)
 +    if (pos < 0) break
++    if (insideExistingTarget(pos)) {
++      output += text.slice(cursor, pos + source.length)
++      cursor = pos + source.length
++      continue
++    }
 +    output += text.slice(cursor, pos)
 +    let end = pos + source.length
 +    const next = text[end]
@@ -100,10 +128,12 @@ index 8b13789..a451b85 100644
 +  return { text: output, count }
 +}
 +
-+export function expandAliases(cue, registry) {
++export function expandAliases(cue, registry, options = {}) {
 +  const original = typeof cue === 'string' ? cue : String(cue ?? '')
++  const allowProposed = options.allowProposed === true || registry?.allowProposed === true
 +  const entries = (registry?.entries ?? [])
-+    .filter((entry) => entry && ALLOWED_STATUS.has(entry.review_status))
++    .filter((entry) => entry && ALLOWED_DIRECTION.has(entry.direction))
++    .filter((entry) => entry && (EXPANDABLE_STATUS.has(entry.review_status) || (allowProposed && entry.review_status === 'proposed')))
 +    .filter((entry) => typeof entry.source === 'string' && typeof entry.target === 'string' && entry.source && entry.target)
 +    .slice()
 +    .sort((a, b) => b.source.length - a.source.length || a.alias_id.localeCompare(b.alias_id))
@@ -121,6 +151,11 @@ index 8b13789..a451b85 100644
 +      continue
 +    }
 +    const guard = CONTEXT_GUARDS.get(entry.alias_id)
++    const needsContext = typeof entry.context_required === 'string' && entry.context_required.trim()
++    if (!guard && needsContext) {
++      blocked.push({ alias_id: entry.alias_id, source: entry.source, target: entry.target, reason: 'context_required_no_guard' })
++      continue
++    }
 +    if (guard && !guard.test(original)) {
 +      blocked.push({ alias_id: entry.alias_id, source: entry.source, target: entry.target, reason: 'context_required' })
 +      continue
@@ -134,6 +169,7 @@ index 8b13789..a451b85 100644
 +        target: entry.target,
 +        direction: entry.direction,
 +        relation: entry.relation,
++        review_status: entry.review_status,
 +        domain: entry.domain,
 +        slot_constraints: entry.slot_constraints,
 +        occurrences: replaced.count,

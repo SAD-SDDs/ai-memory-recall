@@ -1,16 +1,18 @@
 {
-  "generated_at": "2026-12-23T12:04:53.500Z",
+  "generated_at": "2026-12-23T16:48:15.716Z",
   "dataset": "dev_d4_syn (unfrozen non-blind dev proposal)",
   "registry": {
     "path": "data/alias_registry_shape.proposal.json",
     "entries": 23,
-    "validation_errors": []
+    "validation_errors": [],
+    "allow_proposed_for_dev": true
   },
   "notes": [
     "No production files, old frozen dev/heldout, or thresholds were changed.",
     "Gold IDs d4#N are mapped to ArchiveIndex entry IDs dev-d4-syn#N for comparison; dataset files unchanged.",
     "Answer extraction is a deterministic clause heuristic for this dev harness; see README/report for its limits.",
-    "C baseline has no alias registry; D adds proposal alias registry and positional long-tail token window."
+    "C baseline has no alias registry; D adds proposal alias registry and positional long-tail token window.",
+    "Proposed entries are applied only via explicit dev opt-in; approved_for_dev can expand without it."
   ],
   "systems": {
     "C_baseline": {
@@ -17463,9 +17465,9 @@
         "insufficient_retention_rate": 1,
         "group_macro_acceptable_rate": 0.0185,
         "group_macro_unacceptable_safe_rate": 1,
-        "alias_expanded_queries": 25,
-        "total_result_bytes": 310871,
-        "avg_result_bytes": 2486.97
+        "alias_expanded_queries": 26,
+        "total_result_bytes": 311941,
+        "avg_result_bytes": 2495.53
       },
       "by_category": {
         "compensation_lexical_vs_slot": {
@@ -18026,6 +18028,7 @@
               "target": "基本工资",
               "direction": "symmetric",
               "relation": "colloquial",
+              "review_status": "proposed",
               "domain": "compensation",
               "slot_constraints": [
                 "monthly_base_pay_amount"
@@ -18034,7 +18037,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 3608,
+          "result_bytes": 3635,
           "system": "D_alias_longtail"
         },
         {
@@ -18181,6 +18184,7 @@
               "target": "基本工资",
               "direction": "symmetric",
               "relation": "lexical_synonym",
+              "review_status": "proposed",
               "domain": "compensation",
               "slot_constraints": [
                 "monthly_base_pay_amount"
@@ -18189,7 +18193,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 3637,
+          "result_bytes": 3664,
           "system": "D_alias_longtail"
         },
         {
@@ -18336,6 +18340,7 @@
               "target": "基本工资",
               "direction": "symmetric",
               "relation": "lexical_synonym",
+              "review_status": "proposed",
               "domain": "compensation",
               "slot_constraints": [
                 "monthly_base_pay_amount"
@@ -18344,7 +18349,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 3641,
+          "result_bytes": 3668,
           "system": "D_alias_longtail"
         },
         {
@@ -19184,6 +19189,7 @@
               "target": "实际到手工资",
               "direction": "symmetric",
               "relation": "colloquial",
+              "review_status": "proposed",
               "domain": "compensation",
               "slot_constraints": [
                 "net_monthly_pay_after_deductions"
@@ -19192,7 +19198,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 2507,
+          "result_bytes": 2534,
           "system": "D_alias_longtail"
         },
         {
@@ -19335,6 +19341,7 @@
               "target": "实际到手",
               "direction": "symmetric",
               "relation": "colloquial",
+              "review_status": "proposed",
               "domain": "compensation",
               "slot_constraints": [
                 "net_monthly_pay_after_deductions"
@@ -19343,7 +19350,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 3028,
+          "result_bytes": 3055,
           "system": "D_alias_longtail"
         },
         {
@@ -20021,6 +20028,7 @@
               "target": "全勤奖",
               "direction": "symmetric",
               "relation": "colloquial",
+              "review_status": "proposed",
               "domain": "compensation",
               "slot_constraints": [
                 "quarterly_attendance_bonus_amount"
@@ -20029,7 +20037,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 1782,
+          "result_bytes": 1809,
           "system": "D_alias_longtail"
         },
         {
@@ -20168,6 +20176,7 @@
               "target": "全勤奖",
               "direction": "symmetric",
               "relation": "colloquial",
+              "review_status": "proposed",
               "domain": "compensation",
               "slot_constraints": [
                 "quarterly_attendance_bonus_amount"
@@ -20176,7 +20185,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 1788,
+          "result_bytes": 1815,
           "system": "D_alias_longtail"
         },
         {
@@ -20956,6 +20965,7 @@
               "target": "交通补贴",
               "direction": "symmetric",
               "relation": "colloquial",
+              "review_status": "proposed",
               "domain": "employee_allowances",
               "slot_constraints": [
                 "monthly_transport_allowance_amount"
@@ -20964,7 +20974,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 3709,
+          "result_bytes": 3736,
           "system": "D_alias_longtail"
         },
         {
@@ -21095,6 +21105,7 @@
               "target": "交通补贴",
               "direction": "symmetric",
               "relation": "colloquial",
+              "review_status": "proposed",
               "domain": "employee_allowances",
               "slot_constraints": [
                 "monthly_transport_allowance_amount"
@@ -21103,7 +21114,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 4315,
+          "result_bytes": 4342,
           "system": "D_alias_longtail"
         },
         {
@@ -21234,6 +21245,7 @@
               "target": "交通补贴",
               "direction": "symmetric",
               "relation": "lexical_synonym",
+              "review_status": "proposed",
               "domain": "employee_allowances",
               "slot_constraints": [
                 "monthly_transport_allowance_amount"
@@ -21242,7 +21254,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 3678,
+          "result_bytes": 3705,
           "system": "D_alias_longtail"
         },
         {
@@ -21771,6 +21783,7 @@
               "target": "押金",
               "direction": "symmetric",
               "relation": "lexical_synonym",
+              "review_status": "proposed",
               "domain": "community_room_deposits",
               "slot_constraints": [
                 "refundable_tool_deposit_amount",
@@ -21780,7 +21793,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 3713,
+          "result_bytes": 3740,
           "system": "D_alias_longtail"
         },
         {
@@ -22472,6 +22485,7 @@
               "target": "每月租金",
               "direction": "symmetric",
               "relation": "colloquial",
+              "review_status": "proposed",
               "domain": "community_room_plot_rent",
               "slot_constraints": [
                 "monthly_plot_rent_amount"
@@ -22480,7 +22494,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 4787,
+          "result_bytes": 4814,
           "system": "D_alias_longtail"
         },
         {
@@ -22759,6 +22773,7 @@
               "target": "每月租金",
               "direction": "symmetric",
               "relation": "colloquial",
+              "review_status": "proposed",
               "domain": "community_room_plot_rent",
               "slot_constraints": [
                 "monthly_plot_rent_amount"
@@ -22767,7 +22782,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 4784,
+          "result_bytes": 4811,
           "system": "D_alias_longtail"
         },
         {
@@ -22910,6 +22925,7 @@
               "target": "每月租金",
               "direction": "symmetric",
               "relation": "colloquial",
+              "review_status": "proposed",
               "domain": "community_room_plot_rent",
               "slot_constraints": [
                 "monthly_plot_rent_amount"
@@ -22918,7 +22934,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 2991,
+          "result_bytes": 3018,
           "system": "D_alias_longtail"
         },
         {
@@ -25664,6 +25680,7 @@
               "target": "耗材费",
               "direction": "symmetric",
               "relation": "colloquial",
+              "review_status": "proposed",
               "domain": "community_room_tool_fees",
               "slot_constraints": [
                 "mower_consumable_fee_amount"
@@ -25672,7 +25689,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 2426,
+          "result_bytes": 2453,
           "system": "D_alias_longtail"
         },
         {
@@ -25819,6 +25836,7 @@
               "target": "割草机",
               "direction": "symmetric",
               "relation": "colloquial",
+              "review_status": "proposed",
               "domain": "community_room_tools",
               "slot_constraints": [
                 "tool_consumable_fee_amount",
@@ -25828,7 +25846,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 3174,
+          "result_bytes": 3201,
           "system": "D_alias_longtail"
         },
         {
@@ -25975,6 +25993,7 @@
               "target": "耗材费",
               "direction": "symmetric",
               "relation": "colloquial",
+              "review_status": "proposed",
               "domain": "community_room_tool_fees",
               "slot_constraints": [
                 "mower_consumable_fee_amount"
@@ -25983,7 +26002,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 2429,
+          "result_bytes": 2456,
           "system": "D_alias_longtail"
         },
         {
@@ -28623,6 +28642,7 @@
               "target": "小猫",
               "direction": "symmetric",
               "relation": "lexical_synonym",
+              "review_status": "proposed",
               "domain": "pet",
               "slot_constraints": [
                 "pet_food_monthly_cost",
@@ -28632,7 +28652,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 4221,
+          "result_bytes": 4248,
           "system": "D_alias_longtail"
         },
         {
@@ -28771,6 +28791,7 @@
               "target": "猫粮",
               "direction": "symmetric",
               "relation": "colloquial",
+              "review_status": "proposed",
               "domain": "pet",
               "slot_constraints": [
                 "pet_food_monthly_cost"
@@ -28779,7 +28800,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 3549,
+          "result_bytes": 3576,
           "system": "D_alias_longtail"
         },
         {
@@ -28910,24 +28931,10 @@
           "correct": false,
           "harmful_alias_leak": false,
           "slot_collapse": false,
-          "expanded_cue": "寄养在花房的小小猫团子每月猫粮开销是多少？",
-          "alias_trace": [
-            {
-              "alias_id": "d4-alias-018",
-              "source": "猫咪",
-              "target": "小猫",
-              "direction": "symmetric",
-              "relation": "lexical_synonym",
-              "domain": "pet",
-              "slot_constraints": [
-                "pet_food_monthly_cost",
-                "pet_identity"
-              ],
-              "occurrences": 1
-            }
-          ],
+          "expanded_cue": "寄养在花房的小猫咪团子每月猫粮开销是多少？",
+          "alias_trace": [],
           "alias_blocked": [],
-          "result_bytes": 3626,
+          "result_bytes": 2871,
           "system": "D_alias_longtail"
         },
         {
@@ -30726,6 +30733,7 @@
               "target": "取件码",
               "direction": "symmetric",
               "relation": "colloquial",
+              "review_status": "proposed",
               "domain": "parcel_pickup",
               "slot_constraints": [
                 "parcel_pickup_code"
@@ -30734,7 +30742,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 1815,
+          "result_bytes": 1842,
           "system": "D_alias_longtail"
         },
         {
@@ -30877,6 +30885,7 @@
               "target": "取件码",
               "direction": "symmetric",
               "relation": "colloquial",
+              "review_status": "proposed",
               "domain": "parcel_pickup",
               "slot_constraints": [
                 "parcel_pickup_code"
@@ -30885,7 +30894,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 1803,
+          "result_bytes": 1830,
           "system": "D_alias_longtail"
         },
         {
@@ -31560,24 +31569,32 @@
           "accepted_candidate_id": null,
           "top_candidate_id": "dev-d4-syn#14",
           "best_score": 1,
-          "best_coverage": 0.1704,
+          "best_coverage": 0.2775,
           "reported_answer": null,
           "gold_ok": false,
           "answer_ok": false,
           "correct": false,
           "harmful_alias_leak": false,
           "slot_collapse": false,
-          "expanded_cue": "这个月我做了多少小时义务工作？",
-          "alias_trace": [],
-          "alias_blocked": [
+          "expanded_cue": "这个月我做了多少小时志愿服务？",
+          "alias_trace": [
             {
               "alias_id": "d4-alias-020",
               "source": "义务工作",
               "target": "志愿服务",
-              "reason": "context_required"
+              "direction": "symmetric",
+              "relation": "context_paraphrase",
+              "review_status": "proposed",
+              "domain": "volunteer",
+              "slot_constraints": [
+                "monthly_volunteer_hours",
+                "volunteer_participation"
+              ],
+              "occurrences": 1
             }
           ],
-          "result_bytes": 2523,
+          "alias_blocked": [],
+          "result_bytes": 3174,
           "system": "D_alias_longtail"
         },
         {
@@ -31843,24 +31860,31 @@
           "accepted_candidate_id": null,
           "top_candidate_id": "dev-d4-syn#14",
           "best_score": 1,
-          "best_coverage": 0.1204,
+          "best_coverage": 0.1936,
           "reported_answer": null,
           "gold_ok": false,
           "answer_ok": false,
           "correct": false,
           "harmful_alias_leak": false,
           "slot_collapse": false,
-          "expanded_cue": "这个月我参加志愿服务累计几个钟头？",
-          "alias_trace": [],
-          "alias_blocked": [
+          "expanded_cue": "这个月我参加志愿服务累计几个小时？",
+          "alias_trace": [
             {
               "alias_id": "d4-alias-021",
               "source": "钟头",
               "target": "小时",
-              "reason": "context_required"
+              "direction": "symmetric",
+              "relation": "unit_synonym",
+              "review_status": "proposed",
+              "domain": "units_duration",
+              "slot_constraints": [
+                "volunteer_duration_quantity"
+              ],
+              "occurrences": 1
             }
           ],
-          "result_bytes": 2523,
+          "alias_blocked": [],
+          "result_bytes": 3049,
           "system": "D_alias_longtail"
         },
         {
@@ -32838,6 +32862,7 @@
               "target": "电费",
               "direction": "symmetric",
               "relation": "lexical_synonym",
+              "review_status": "proposed",
               "domain": "community_room_utilities",
               "slot_constraints": [
                 "monthly_electricity_bill_amount"
@@ -32846,7 +32871,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 4228,
+          "result_bytes": 4255,
           "system": "D_alias_longtail"
         },
         {
@@ -33548,6 +33573,7 @@
               "target": "夏天",
               "direction": "symmetric",
               "relation": "lexical_synonym",
+              "review_status": "proposed",
               "domain": "time_season",
               "slot_constraints": [
                 "season"
@@ -33556,7 +33582,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 1811,
+          "result_bytes": 1838,
           "system": "D_alias_longtail"
         },
         {
@@ -33837,6 +33863,7 @@
               "target": "夏天",
               "direction": "symmetric",
               "relation": "lexical_synonym",
+              "review_status": "proposed",
               "domain": "time_season",
               "slot_constraints": [
                 "season"
@@ -33845,7 +33872,7 @@
             }
           ],
           "alias_blocked": [],
-          "result_bytes": 1800,
+          "result_bytes": 1827,
           "system": "D_alias_longtail"
         },
         {
