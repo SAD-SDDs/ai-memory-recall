@@ -76,6 +76,7 @@ python selftest_document_evidence.py
 python selftest_scope_conflict.py
 python selftest_answer_schema.py
 python selftest_answerability_gate.py
+python selftest_pool_provenance.py
 ```
 
 评测说明：
@@ -86,7 +87,9 @@ python selftest_answerability_gate.py
 ## 审计状态与已知问题（2026-12-22）
 
 - 上面列出的自测在当前主干 API 上通过；`selftest_state.py` 需要命令行参数，不包含在默认列表里。两份历史本地脚本 `selftest_rule_guards.py`、`selftest_module3_alias.py` 未纳入本次发布，且在当前 `decide.py` / `rerank.py` 上已经变红（缺属性 / 别名规则不一致）；在重建之前不要把它们当成通过项。
-- **旧评测路径的 400 句截断**：`decide.evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lines=400)` 在调用方没有传 `topic_terms` / `pred_terms` 时会先收全部句子再截到前 `max_lines` 句；长对话/多段语料排在后面的证据可能被静默丢掉。`eval_three.py` 的历史调用点就是这种用法。需要可复现的检索评测时请显式传入过滤词，或调大 `max_lines` 并在结果里报告该假设。
+- **证据池截断的显式契约（dev 分支修复）**：`decide.evidence_pool(question, sections, topic_terms=None, pred_terms=None, max_lines=...)` 在 `topic_terms` / `pred_terms` 都为空时必须显式传 `max_lines`：省略会抛 `ValueError`；传 `None` 表示不设上限；传正整数表示上限。只要显式上限导致句子被截掉，`stats` 就记录 `pool_size / max_lines / cap_hit / truncated / eligible_sentences / dropped_sentences / dropped_ids / candidate_sections`。`judge()` 会把这些统计挂到结果上并附 `pool_complete = not truncated`；截断池若本来会判 `INSUFFICIENT`，则返回 `UNREAD`，原判定留在 `verdict_pre_truncation`，`SUPPORT` / `CONFLICT` 不因截断改判但保留 `pool_complete=false`。
+- `dropped_ids` 的口径：被上限截掉的**句子所属 section id**，按首次被截的顺序去重；同一 section 如果既有保留句又有被截句，它的 id 可以同时在 `pool` 和 `dropped_ids` 里，所以它不是“初始 id 集合减去保留 id 集合”的严格差集。相同输入重跑时顺序稳定。
+- 当前仓库是单进程内存工具，**没有**并发写层、持久化 offset、continuation token 或配置继承层；`ValueError` 在 `evidence_pool()` 返回池、进入 `judge()` 之前抛出。cursor paging / 证据泄漏对抗测试留待后续；不要在外部包装里用配置默认值偷偷绕过显式 `max_lines`。
 - 这是**本仓库旧评测/调用接口的缺陷**，不等于外部生产记忆系统也走过同一路径；接入方应核对自己的检索入口、默认参数和证据池长度。本仓库没有改动生产记忆本体，也没有自动迁移任何数据。
 - 推荐的外部复核顺序：先固定题集与 holdout，跑现有绿色自测作为回归底线；再单独审计长文/多段证据召回，报告每题的证据命中、是否被截断和误答类型。欢迎带可复现脚本和失败题来提 issue。
 
