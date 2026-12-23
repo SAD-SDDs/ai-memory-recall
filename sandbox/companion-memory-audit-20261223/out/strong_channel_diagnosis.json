@@ -1,0 +1,3410 @@
+{
+  "generated_at": "2026-12-23T06:50:02.315Z",
+  "note": "read-only strong-channel diagnostic (dev + old heldout regression); thresholds not changed in code",
+  "hn_neg_1": {
+    "q": {
+      "qid": "hn-neg-1",
+      "category": "negation",
+      "expected": "support",
+      "gold_ids": [
+        "heldout#1"
+      ],
+      "cue": "我现在还每天喝咖啡吗？",
+      "meta": {
+        "meta": [
+          {
+            "token": "我现",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.7377,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "现在",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.05,
+            "idf": 2.6391,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "在还",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.7377,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "还每",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.7377,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "每天",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "天喝",
+            "role": "content",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.7377,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "喝咖",
+            "role": "content",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.7377,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "咖啡",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "啡吗",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.7377,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          }
+        ],
+        "rawDenom": 29.3217,
+        "canonicalDenom": 14.3709
+      },
+      "hasLatinCue": false,
+      "top_candidate_id": "heldout#1",
+      "accepted_candidate_id": null,
+      "accepted_candidate_rank": null,
+      "verdict": "INSUFFICIENT",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#1",
+          "score": 1,
+          "coverage": 0.4798,
+          "raw_coverage": 0.2352,
+          "rare_hit": true,
+          "rare_tokens": [
+            "现在"
+          ],
+          "contentMatchedCount": 3,
+          "contentTotal": 5,
+          "contentRatio": 0.6,
+          "matches": [
+            "现在",
+            "每天",
+            "咖啡"
+          ],
+          "contentMatches": [
+            "现在",
+            "每天",
+            "咖啡"
+          ],
+          "functionMatches": [],
+          "strongPass": false
+        },
+        {
+          "rank": 2,
+          "id": "heldout#2",
+          "score": 0.7886,
+          "coverage": 0.2962,
+          "raw_coverage": 0.1452,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "contentMatchedCount": 2,
+          "contentTotal": 5,
+          "contentRatio": 0.4,
+          "matches": [
+            "每天",
+            "咖啡"
+          ],
+          "contentMatches": [
+            "每天",
+            "咖啡"
+          ],
+          "functionMatches": [],
+          "strongPass": false
+        }
+      ]
+    },
+    "gold": {
+      "id": "heldout#1",
+      "text": "我已经戒掉咖啡了，现在每天改喝乌龙茶，咖啡机也收进柜子。主题代号 negcaf01",
+      "len": 26,
+      "matches": [
+        "现在",
+        "每天",
+        "咖啡"
+      ],
+      "contentMatches": [
+        "现在",
+        "每天",
+        "咖啡"
+      ],
+      "functionMatches": [],
+      "contentMatchedCount": 3
+    }
+  },
+  "hn_multi_1": {
+    "q": {
+      "qid": "hn-multi-1",
+      "category": "multi_clause",
+      "expected": "support",
+      "gold_ids": [
+        "heldout#7"
+      ],
+      "cue": "周六下午三点图书馆三楼谁负责记录机械臂报告？",
+      "meta": {
+        "meta": [
+          {
+            "token": "周六",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "六下",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "下午",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "午三",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "三点",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "点图",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "图书",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "书馆",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "馆三",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "三楼",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "楼谁",
+            "role": "query-fragment",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.7377,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "谁负",
+            "role": "query-fragment",
+            "df": 1,
+            "dfRatio": 0.05,
+            "idf": 2.6391,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "负责",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "责记",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "记录",
+            "role": "content",
+            "df": 3,
+            "dfRatio": 0.15,
+            "idf": 1.7918,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "录机",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "机械",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "械臂",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "臂报",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "报告",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.1,
+            "idf": 2.1282,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          }
+        ],
+        "rawDenom": 44.348,
+        "canonicalDenom": 37.9712
+      },
+      "hasLatinCue": false,
+      "top_candidate_id": "heldout#7",
+      "accepted_candidate_id": null,
+      "accepted_candidate_rank": null,
+      "verdict": "INSUFFICIENT",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#7",
+          "score": 1,
+          "coverage": 1,
+          "raw_coverage": 0.8562,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "contentMatchedCount": 18,
+          "contentTotal": 18,
+          "contentRatio": 1,
+          "matches": [
+            "周六",
+            "六下",
+            "下午",
+            "午三",
+            "三点",
+            "点图",
+            "图书",
+            "书馆",
+            "馆三",
+            "三楼",
+            "负责",
+            "责记",
+            "记录",
+            "录机",
+            "机械",
+            "械臂",
+            "臂报",
+            "报告"
+          ],
+          "contentMatches": [
+            "周六",
+            "六下",
+            "下午",
+            "午三",
+            "三点",
+            "点图",
+            "图书",
+            "书馆",
+            "馆三",
+            "三楼",
+            "负责",
+            "责记",
+            "记录",
+            "录机",
+            "机械",
+            "械臂",
+            "臂报",
+            "报告"
+          ],
+          "functionMatches": [],
+          "strongPass": true
+        },
+        {
+          "rank": 2,
+          "id": "heldout#8",
+          "score": 1,
+          "coverage": 1,
+          "raw_coverage": 0.9157,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "contentMatchedCount": 18,
+          "contentTotal": 18,
+          "contentRatio": 1,
+          "matches": [
+            "周六",
+            "六下",
+            "下午",
+            "午三",
+            "三点",
+            "点图",
+            "图书",
+            "书馆",
+            "馆三",
+            "三楼",
+            "谁负",
+            "负责",
+            "责记",
+            "记录",
+            "录机",
+            "机械",
+            "械臂",
+            "臂报",
+            "报告"
+          ],
+          "contentMatches": [
+            "周六",
+            "六下",
+            "下午",
+            "午三",
+            "三点",
+            "点图",
+            "图书",
+            "书馆",
+            "馆三",
+            "三楼",
+            "负责",
+            "责记",
+            "记录",
+            "录机",
+            "机械",
+            "械臂",
+            "臂报",
+            "报告"
+          ],
+          "functionMatches": [
+            "谁负"
+          ],
+          "strongPass": true
+        },
+        {
+          "rank": 3,
+          "id": "heldout#11",
+          "score": 0.0087,
+          "coverage": 0.0472,
+          "raw_coverage": 0.0404,
+          "rare_hit": false,
+          "rare_tokens": [],
+          "contentMatchedCount": 1,
+          "contentTotal": 18,
+          "contentRatio": 0.0556,
+          "matches": [
+            "记录"
+          ],
+          "contentMatches": [
+            "记录"
+          ],
+          "functionMatches": [],
+          "strongPass": false
+        }
+      ]
+    },
+    "gold": {
+      "id": "heldout#7",
+      "text": "周六下午三点图书馆三楼开会，林可负责记录机械臂报告，会议代号 multi01a",
+      "len": 26,
+      "matches": [
+        "周六",
+        "六下",
+        "下午",
+        "午三",
+        "三点",
+        "点图",
+        "图书",
+        "书馆",
+        "馆三",
+        "三楼",
+        "负责",
+        "责记",
+        "记录",
+        "录机",
+        "机械",
+        "械臂",
+        "臂报",
+        "报告"
+      ],
+      "contentMatches": [
+        "周六",
+        "六下",
+        "下午",
+        "午三",
+        "三点",
+        "点图",
+        "图书",
+        "书馆",
+        "馆三",
+        "三楼",
+        "负责",
+        "责记",
+        "记录",
+        "录机",
+        "机械",
+        "械臂",
+        "臂报",
+        "报告"
+      ],
+      "functionMatches": [],
+      "contentMatchedCount": 18
+    }
+  },
+  "dev_sweep_B": [
+    {
+      "n": 1,
+      "hits": []
+    },
+    {
+      "n": 2,
+      "hits": []
+    },
+    {
+      "n": 3,
+      "hits": []
+    },
+    {
+      "n": 4,
+      "hits": []
+    },
+    {
+      "n": 5,
+      "hits": []
+    },
+    {
+      "n": 6,
+      "hits": []
+    }
+  ],
+  "dev_sweep_C": [
+    {
+      "n": 1,
+      "hits": []
+    },
+    {
+      "n": 2,
+      "hits": []
+    },
+    {
+      "n": 3,
+      "hits": []
+    },
+    {
+      "n": 4,
+      "hits": []
+    },
+    {
+      "n": 5,
+      "hits": []
+    },
+    {
+      "n": 6,
+      "hits": []
+    }
+  ],
+  "dev": [
+    {
+      "qid": "dev-neg-1",
+      "expected": "support",
+      "gold_ids": [
+        "dev#1"
+      ],
+      "cue": "我现在还住在东区宿舍吗？",
+      "meta": {
+        "meta": [
+          {
+            "token": "我现",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "现在",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "在还",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "还住",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "住在",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "在东",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "东区",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "区宿",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "宿舍",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "舍吗",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          }
+        ],
+        "rawDenom": 31.2606,
+        "canonicalDenom": 12.1176
+      },
+      "verdict": "SUPPORT",
+      "accepted": "dev#1",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "dev#1",
+          "score": 1,
+          "cov": 1,
+          "raw_cov": 0.3876,
+          "rare": true,
+          "rare_tokens": [
+            "现在",
+            "住在"
+          ],
+          "cm": 5,
+          "ct": 5,
+          "strongPass": true,
+          "contentMatches": [
+            "现在",
+            "住在",
+            "东区",
+            "区宿",
+            "宿舍"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 2,
+          "id": "dev#2",
+          "score": 0.7317,
+          "cov": 0.5494,
+          "raw_cov": 0.213,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 3,
+          "ct": 5,
+          "strongPass": false,
+          "contentMatches": [
+            "东区",
+            "区宿",
+            "宿舍"
+          ],
+          "functionMatches": []
+        }
+      ]
+    },
+    {
+      "qid": "dev-neg-2",
+      "expected": "insufficient",
+      "gold_ids": [],
+      "cue": "我搬走后还养着猫吗？",
+      "meta": {
+        "meta": [
+          {
+            "token": "我搬",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "搬走",
+            "role": "content",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "走后",
+            "role": "content",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "后还",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "还养",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "养着",
+            "role": "content",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "着猫",
+            "role": "content",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "猫吗",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          }
+        ],
+        "rawDenom": 30.6288,
+        "canonicalDenom": 15.3144
+      },
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "candidates": []
+    },
+    {
+      "qid": "dev-neg-3",
+      "expected": "insufficient",
+      "gold_ids": [],
+      "cue": "我把旧木箱送给谁了？",
+      "meta": {
+        "meta": [
+          {
+            "token": "我把",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "把旧",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "旧木",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "木箱",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "箱送",
+            "role": "content",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "送给",
+            "role": "content",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "给谁",
+            "role": "query-fragment",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "谁了",
+            "role": "query-fragment",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          }
+        ],
+        "rawDenom": 28.4316,
+        "canonicalDenom": 13.1172
+      },
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "dev#2",
+          "score": 1,
+          "cov": 0.4162,
+          "raw_cov": 0.192,
+          "rare": true,
+          "rare_tokens": [
+            "旧木",
+            "木箱"
+          ],
+          "cm": 2,
+          "ct": 4,
+          "strongPass": false,
+          "contentMatches": [
+            "旧木",
+            "木箱"
+          ],
+          "functionMatches": []
+        }
+      ]
+    },
+    {
+      "qid": "dev-unit-1",
+      "expected": "support",
+      "gold_ids": [
+        "dev#3"
+      ],
+      "cue": "展厅入口宽度是多少？",
+      "meta": {
+        "meta": [
+          {
+            "token": "展厅",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "厅入",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "入口",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "口宽",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "宽度",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "度是",
+            "role": "function",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "是多",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "多少",
+            "role": "query-fragment",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          }
+        ],
+        "rawDenom": 23.5264,
+        "canonicalDenom": 13.65
+      },
+      "verdict": "SUPPORT",
+      "accepted": "dev#3",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "dev#3",
+          "score": 1,
+          "cov": 1,
+          "raw_cov": 0.6745,
+          "rare": true,
+          "rare_tokens": [
+            "展厅",
+            "厅入",
+            "入口",
+            "口宽",
+            "宽度"
+          ],
+          "cm": 5,
+          "ct": 5,
+          "strongPass": true,
+          "contentMatches": [
+            "展厅",
+            "厅入",
+            "入口",
+            "口宽",
+            "宽度"
+          ],
+          "functionMatches": [
+            "度是"
+          ]
+        },
+        {
+          "rank": 2,
+          "id": "dev#4",
+          "score": 0.2347,
+          "cov": 0,
+          "raw_cov": 0.0943,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 0,
+          "ct": 5,
+          "strongPass": false,
+          "contentMatches": [],
+          "functionMatches": [
+            "度是"
+          ]
+        }
+      ]
+    },
+    {
+      "qid": "dev-unit-2",
+      "expected": "support",
+      "gold_ids": [
+        "dev#3"
+      ],
+      "cue": "展厅入口宽度是 2.8 厘米吗？",
+      "meta": {
+        "meta": [
+          {
+            "token": "展厅",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "厅入",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "入口",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "口宽",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "宽度",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "度是",
+            "role": "function",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "厘米",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "米吗",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          }
+        ],
+        "rawDenom": 22.4278,
+        "canonicalDenom": 16.38
+      },
+      "verdict": "SUPPORT",
+      "accepted": "dev#3",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "dev#3",
+          "score": 1,
+          "cov": 0.8333,
+          "raw_cov": 0.7076,
+          "rare": true,
+          "rare_tokens": [
+            "展厅",
+            "厅入",
+            "入口",
+            "口宽",
+            "宽度"
+          ],
+          "cm": 5,
+          "ct": 6,
+          "strongPass": true,
+          "contentMatches": [
+            "展厅",
+            "厅入",
+            "入口",
+            "口宽",
+            "宽度"
+          ],
+          "functionMatches": [
+            "度是"
+          ]
+        },
+        {
+          "rank": 2,
+          "id": "dev#4",
+          "score": 0.4465,
+          "cov": 0.1667,
+          "raw_cov": 0.2207,
+          "rare": true,
+          "rare_tokens": [
+            "厘米"
+          ],
+          "cm": 1,
+          "ct": 6,
+          "strongPass": false,
+          "contentMatches": [
+            "厘米"
+          ],
+          "functionMatches": [
+            "度是"
+          ]
+        }
+      ]
+    },
+    {
+      "qid": "dev-alias-1",
+      "expected": "support",
+      "gold_ids": [
+        "dev#5"
+      ],
+      "cue": "老陈的生日是哪天？",
+      "meta": {
+        "meta": [
+          {
+            "token": "老陈",
+            "role": "content",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "陈的",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "的生",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "生日",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "日是",
+            "role": "function",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "是哪",
+            "role": "query-fragment",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "哪天",
+            "role": "query-fragment",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          }
+        ],
+        "rawDenom": 21.972,
+        "canonicalDenom": 8.267
+      },
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "dev#5",
+          "score": 1,
+          "cov": 0.5369,
+          "raw_cov": 0.303,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 2,
+          "ct": 3,
+          "strongPass": false,
+          "contentMatches": [
+            "的生",
+            "生日"
+          ],
+          "functionMatches": [
+            "日是"
+          ]
+        },
+        {
+          "rank": 2,
+          "id": "dev#6",
+          "score": 1,
+          "cov": 0.5369,
+          "raw_cov": 0.303,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 2,
+          "ct": 3,
+          "strongPass": false,
+          "contentMatches": [
+            "的生",
+            "生日"
+          ],
+          "functionMatches": [
+            "日是"
+          ]
+        }
+      ]
+    },
+    {
+      "qid": "dev-alias-2",
+      "expected": "support",
+      "gold_ids": [
+        "dev#5"
+      ],
+      "cue": "老陈周三把什么还回了仓库？",
+      "meta": {
+        "meta": [
+          {
+            "token": "老陈",
+            "role": "content",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "陈周",
+            "role": "content",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "周三",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "三把",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "把什",
+            "role": "query-fragment",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "什么",
+            "role": "query-fragment",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "么还",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "还回",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "回了",
+            "role": "function",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "了仓",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "仓库",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          }
+        ],
+        "rawDenom": 33.4798,
+        "canonicalDenom": 19.264
+      },
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "dev#5",
+          "score": 1,
+          "cov": 0.6025,
+          "raw_cov": 0.4282,
+          "rare": true,
+          "rare_tokens": [
+            "还回"
+          ],
+          "cm": 5,
+          "ct": 7,
+          "strongPass": false,
+          "contentMatches": [
+            "周三",
+            "三把",
+            "还回",
+            "了仓",
+            "仓库"
+          ],
+          "functionMatches": [
+            "回了"
+          ]
+        },
+        {
+          "rank": 2,
+          "id": "dev#6",
+          "score": 0.7671,
+          "cov": 0.4608,
+          "raw_cov": 0.2651,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 4,
+          "ct": 7,
+          "strongPass": false,
+          "contentMatches": [
+            "周三",
+            "三把",
+            "了仓",
+            "仓库"
+          ],
+          "functionMatches": []
+        }
+      ]
+    },
+    {
+      "qid": "dev-multi-1",
+      "expected": "support",
+      "gold_ids": [
+        "dev#7"
+      ],
+      "cue": "周二上午十点食堂二楼谁负责整理安全检查记录？",
+      "meta": {
+        "meta": [
+          {
+            "token": "周二",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "二上",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "上午",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "午十",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "十点",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "点食",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "食堂",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "堂二",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "二楼",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "楼谁",
+            "role": "query-fragment",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "谁负",
+            "role": "query-fragment",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "负责",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "责整",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "整理",
+            "role": "content",
+            "df": 4,
+            "dfRatio": 0.1818,
+            "idf": 1.6314,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "理安",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "安全",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "全检",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "检查",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "查记",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "记录",
+            "role": "content",
+            "df": 3,
+            "dfRatio": 0.1364,
+            "idf": 1.8827,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          }
+        ],
+        "rawDenom": 46.6785,
+        "canonicalDenom": 39.0213
+      },
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "dev#7",
+          "score": 1,
+          "cov": 1,
+          "raw_cov": 0.836,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 18,
+          "ct": 18,
+          "strongPass": true,
+          "contentMatches": [
+            "周二",
+            "二上",
+            "上午",
+            "午十",
+            "十点",
+            "点食",
+            "食堂",
+            "堂二",
+            "二楼",
+            "负责",
+            "责整",
+            "整理",
+            "理安",
+            "安全",
+            "全检",
+            "检查",
+            "查记",
+            "记录"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 2,
+          "id": "dev#8",
+          "score": 1,
+          "cov": 1,
+          "raw_cov": 0.836,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 18,
+          "ct": 18,
+          "strongPass": true,
+          "contentMatches": [
+            "周二",
+            "二上",
+            "上午",
+            "午十",
+            "十点",
+            "点食",
+            "食堂",
+            "堂二",
+            "二楼",
+            "负责",
+            "责整",
+            "整理",
+            "理安",
+            "安全",
+            "全检",
+            "检查",
+            "查记",
+            "记录"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 3,
+          "id": "dev#16",
+          "score": 0.0665,
+          "cov": 0.0418,
+          "raw_cov": 0.0349,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 1,
+          "ct": 18,
+          "strongPass": false,
+          "contentMatches": [
+            "整理"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 4,
+          "id": "dev#11",
+          "score": 0.0624,
+          "cov": 0.0901,
+          "raw_cov": 0.0753,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 2,
+          "ct": 18,
+          "strongPass": false,
+          "contentMatches": [
+            "整理",
+            "记录"
+          ],
+          "functionMatches": []
+        }
+      ]
+    },
+    {
+      "qid": "dev-multi-2",
+      "expected": "support",
+      "gold_ids": [
+        "dev#7",
+        "dev#8"
+      ],
+      "cue": "周二上午十点食堂二楼是维修还是开会？",
+      "meta": {
+        "meta": [
+          {
+            "token": "周二",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "二上",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "上午",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "午十",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "十点",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "点食",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "食堂",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "堂二",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "二楼",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "楼是",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "是维",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "维修",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "修还",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "还是",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "是开",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "开会",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          }
+        ],
+        "rawDenom": 44.5758,
+        "canonicalDenom": 25.4328
+      },
+      "verdict": "SUPPORT",
+      "accepted": "dev#7",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "dev#7",
+          "score": 1,
+          "cov": 0.8927,
+          "raw_cov": 0.5093,
+          "rare": true,
+          "rare_tokens": [
+            "开会"
+          ],
+          "cm": 10,
+          "ct": 11,
+          "strongPass": true,
+          "contentMatches": [
+            "周二",
+            "二上",
+            "上午",
+            "午十",
+            "十点",
+            "点食",
+            "食堂",
+            "堂二",
+            "二楼",
+            "开会"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 2,
+          "id": "dev#8",
+          "score": 0.9679,
+          "cov": 0.8927,
+          "raw_cov": 0.5093,
+          "rare": true,
+          "rare_tokens": [
+            "维修"
+          ],
+          "cm": 10,
+          "ct": 11,
+          "strongPass": true,
+          "contentMatches": [
+            "周二",
+            "二上",
+            "上午",
+            "午十",
+            "十点",
+            "点食",
+            "食堂",
+            "堂二",
+            "二楼",
+            "维修"
+          ],
+          "functionMatches": []
+        }
+      ]
+    },
+    {
+      "qid": "dev-syn-1",
+      "expected": "support",
+      "gold_ids": [
+        "dev#9"
+      ],
+      "cue": "我这个月项目奖励是多少？",
+      "meta": {
+        "meta": [
+          {
+            "token": "我这",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "这个",
+            "role": "function",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "个月",
+            "role": "function",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "月项",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "项目",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "目奖",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "奖励",
+            "role": "content",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "励是",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "是多",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "多少",
+            "role": "query-fragment",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          }
+        ],
+        "rawDenom": 31.7714,
+        "canonicalDenom": 12.0186
+      },
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "dev#9",
+          "score": 1,
+          "cov": 0.6814,
+          "raw_cov": 0.3975,
+          "rare": true,
+          "rare_tokens": [
+            "月项",
+            "项目",
+            "目奖"
+          ],
+          "cm": 3,
+          "ct": 4,
+          "strongPass": false,
+          "contentMatches": [
+            "月项",
+            "项目",
+            "目奖"
+          ],
+          "functionMatches": [
+            "这个",
+            "个月"
+          ]
+        },
+        {
+          "rank": 2,
+          "id": "dev#10",
+          "score": 0.552,
+          "cov": 0,
+          "raw_cov": 0.1397,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 0,
+          "ct": 4,
+          "strongPass": false,
+          "contentMatches": [],
+          "functionMatches": [
+            "这个",
+            "个月"
+          ]
+        }
+      ]
+    },
+    {
+      "qid": "dev-syn-2",
+      "expected": "support",
+      "gold_ids": [
+        "dev#10"
+      ],
+      "cue": "我这个月写稿子的收入是多少？",
+      "meta": {
+        "meta": [
+          {
+            "token": "我这",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "这个",
+            "role": "function",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "个月",
+            "role": "function",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "月写",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "写稿",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "稿子",
+            "role": "content",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "子的",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "的收",
+            "role": "content",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "收入",
+            "role": "content",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "入是",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "是多",
+            "role": "function",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "多少",
+            "role": "query-fragment",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          }
+        ],
+        "rawDenom": 40.5272,
+        "canonicalDenom": 16.9458
+      },
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "dev#10",
+          "score": 1,
+          "cov": 0.3222,
+          "raw_cov": 0.2442,
+          "rare": true,
+          "rare_tokens": [
+            "月写",
+            "写稿"
+          ],
+          "cm": 2,
+          "ct": 5,
+          "strongPass": false,
+          "contentMatches": [
+            "月写",
+            "写稿"
+          ],
+          "functionMatches": [
+            "这个",
+            "个月"
+          ]
+        },
+        {
+          "rank": 2,
+          "id": "dev#9",
+          "score": 0.6782,
+          "cov": 0,
+          "raw_cov": 0.1095,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 0,
+          "ct": 5,
+          "strongPass": false,
+          "contentMatches": [],
+          "functionMatches": [
+            "这个",
+            "个月"
+          ]
+        }
+      ]
+    },
+    {
+      "qid": "dev-long-1",
+      "expected": "support",
+      "gold_ids": [
+        "dev#11"
+      ],
+      "cue": "devkey992 是什么？",
+      "meta": {
+        "meta": [
+          {
+            "token": "devkey992",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "是什",
+            "role": "query-fragment",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          },
+          {
+            "token": "什么",
+            "role": "query-fragment",
+            "df": 0,
+            "dfRatio": 0,
+            "idf": 3.8286,
+            "inCanonicalDenom": false,
+            "inRawDenom": true
+          }
+        ],
+        "rawDenom": 10.3872,
+        "canonicalDenom": 2.73
+      },
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "dev#11",
+          "score": 0.1851,
+          "cov": 1,
+          "raw_cov": 0.2628,
+          "rare": true,
+          "rare_tokens": [
+            "devkey992"
+          ],
+          "cm": 1,
+          "ct": 1,
+          "strongPass": false,
+          "contentMatches": [
+            "devkey992"
+          ],
+          "functionMatches": []
+        }
+      ]
+    },
+    {
+      "qid": "dev-long-2",
+      "expected": "support",
+      "gold_ids": [
+        "dev#11"
+      ],
+      "cue": "长条目主题代号 devlong331",
+      "meta": {
+        "meta": [
+          {
+            "token": "devlong331",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "长条",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "条目",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "目主",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "主题",
+            "role": "content",
+            "df": 3,
+            "dfRatio": 0.1364,
+            "idf": 1.8827,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "题代",
+            "role": "content",
+            "df": 3,
+            "dfRatio": 0.1364,
+            "idf": 1.8827,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "代号",
+            "role": "content",
+            "df": 11,
+            "dfRatio": 0.5,
+            "idf": 0.6931,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          }
+        ],
+        "rawDenom": 15.3785,
+        "canonicalDenom": 15.3785
+      },
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "dev#1",
+          "score": 0.353,
+          "cov": 0.2448,
+          "raw_cov": 0.2448,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 3,
+          "ct": 7,
+          "strongPass": false,
+          "contentMatches": [
+            "主题",
+            "题代",
+            "代号"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 2,
+          "id": "dev#2",
+          "score": 0.3415,
+          "cov": 0.2448,
+          "raw_cov": 0.2448,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 3,
+          "ct": 7,
+          "strongPass": false,
+          "contentMatches": [
+            "主题",
+            "题代",
+            "代号"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 3,
+          "id": "dev#11",
+          "score": 0.1851,
+          "cov": 0.9549,
+          "raw_cov": 0.9549,
+          "rare": true,
+          "rare_tokens": [
+            "devlong331",
+            "长条",
+            "条目",
+            "目主"
+          ],
+          "cm": 7,
+          "ct": 7,
+          "strongPass": false,
+          "contentMatches": [
+            "devlong331",
+            "长条",
+            "条目",
+            "目主",
+            "主题",
+            "题代",
+            "代号"
+          ],
+          "functionMatches": []
+        }
+      ]
+    },
+    {
+      "qid": "dev-multi-3",
+      "expected": "support",
+      "gold_ids": [
+        "dev#22"
+      ],
+      "cue": "巡检排班复核归档 devrare77？",
+      "meta": {
+        "meta": [
+          {
+            "token": "devrare77",
+            "role": "content",
+            "df": 1,
+            "dfRatio": 0.0455,
+            "idf": 2.73,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "巡检",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "检排",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "排班",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "班复",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "复核",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "核归",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          },
+          {
+            "token": "归档",
+            "role": "content",
+            "df": 2,
+            "dfRatio": 0.0909,
+            "idf": 2.2192,
+            "inCanonicalDenom": true,
+            "inRawDenom": true
+          }
+        ],
+        "rawDenom": 18.2644,
+        "canonicalDenom": 18.2644
+      },
+      "verdict": "SUPPORT",
+      "accepted": "dev#22",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "dev#21",
+          "score": 1,
+          "cov": 0.8505,
+          "raw_cov": 0.8505,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 7,
+          "ct": 8,
+          "strongPass": false,
+          "contentMatches": [
+            "巡检",
+            "检排",
+            "排班",
+            "班复",
+            "复核",
+            "核归",
+            "归档"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 2,
+          "id": "dev#22",
+          "score": 1,
+          "cov": 1,
+          "raw_cov": 1,
+          "rare": true,
+          "rare_tokens": [
+            "devrare77"
+          ],
+          "cm": 8,
+          "ct": 8,
+          "strongPass": false,
+          "contentMatches": [
+            "devrare77",
+            "巡检",
+            "检排",
+            "排班",
+            "班复",
+            "复核",
+            "核归",
+            "归档"
+          ],
+          "functionMatches": []
+        }
+      ]
+    }
+  ],
+  "heldout_B": [
+    {
+      "qid": "hn-neg-1",
+      "expected": "support",
+      "gold_ids": [
+        "heldout#1"
+      ],
+      "cue": "我现在还每天喝咖啡吗？",
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "top": "heldout#1",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#1",
+          "score": 1,
+          "cov": 0.4798,
+          "raw_cov": 0.2352,
+          "rare": true,
+          "rare_tokens": [
+            "现在"
+          ],
+          "cm": 3,
+          "ct": 5,
+          "strongPass": false,
+          "contentMatches": [
+            "现在",
+            "每天",
+            "咖啡"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 2,
+          "id": "heldout#2",
+          "score": 0.7886,
+          "cov": 0.2962,
+          "raw_cov": 0.1452,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 2,
+          "ct": 5,
+          "strongPass": false,
+          "contentMatches": [
+            "每天",
+            "咖啡"
+          ],
+          "functionMatches": []
+        }
+      ]
+    },
+    {
+      "qid": "hn-neg-2",
+      "expected": "insufficient",
+      "gold_ids": [],
+      "cue": "我喝咖啡会加糖吗？",
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "top": "heldout#1",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#1",
+          "score": 1,
+          "cov": 0.1246,
+          "raw_cov": 0.0867,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 1,
+          "ct": 5,
+          "strongPass": false,
+          "contentMatches": [
+            "咖啡"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 2,
+          "id": "heldout#2",
+          "score": 1,
+          "cov": 0.1246,
+          "raw_cov": 0.0867,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 1,
+          "ct": 5,
+          "strongPass": false,
+          "contentMatches": [
+            "咖啡"
+          ],
+          "functionMatches": []
+        }
+      ]
+    },
+    {
+      "qid": "hn-neg-3",
+      "expected": "insufficient",
+      "gold_ids": [],
+      "cue": "我的咖啡机收进哪个柜子了？",
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "top": "heldout#1",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#1",
+          "score": 1,
+          "cov": 0.5733,
+          "raw_cov": 0.2774,
+          "rare": true,
+          "rare_tokens": [
+            "啡机",
+            "收进",
+            "柜子"
+          ],
+          "cm": 4,
+          "ct": 6,
+          "strongPass": false,
+          "contentMatches": [
+            "咖啡",
+            "啡机",
+            "收进",
+            "柜子"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 2,
+          "id": "heldout#2",
+          "score": 0.2706,
+          "cov": 0.1215,
+          "raw_cov": 0.0588,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 1,
+          "ct": 6,
+          "strongPass": false,
+          "contentMatches": [
+            "咖啡"
+          ],
+          "functionMatches": []
+        }
+      ]
+    },
+    {
+      "qid": "hn-unit-1",
+      "expected": "support",
+      "gold_ids": [
+        "heldout#3"
+      ],
+      "cue": "工作台宽度是多少？",
+      "verdict": "SUPPORT",
+      "accepted": "heldout#3",
+      "top": "heldout#3",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#3",
+          "score": 1,
+          "cov": 1,
+          "raw_cov": 0.5107,
+          "rare": true,
+          "rare_tokens": [
+            "工作",
+            "作台",
+            "台宽",
+            "宽度"
+          ],
+          "cm": 4,
+          "ct": 4,
+          "strongPass": true,
+          "contentMatches": [
+            "工作",
+            "作台",
+            "台宽",
+            "宽度"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 2,
+          "id": "heldout#4",
+          "score": 0.3305,
+          "cov": 0,
+          "raw_cov": 0.1277,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 0,
+          "ct": 4,
+          "strongPass": false,
+          "contentMatches": [],
+          "functionMatches": [
+            "度是"
+          ]
+        }
+      ]
+    },
+    {
+      "qid": "hn-unit-2",
+      "expected": "support",
+      "gold_ids": [
+        "heldout#3"
+      ],
+      "cue": "工作台宽度是 1.4 厘米吗？",
+      "verdict": "SUPPORT",
+      "accepted": "heldout#3",
+      "top": "heldout#3",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#3",
+          "score": 1,
+          "cov": 0.8,
+          "raw_cov": 0.5394,
+          "rare": true,
+          "rare_tokens": [
+            "工作",
+            "作台",
+            "台宽",
+            "宽度"
+          ],
+          "cm": 4,
+          "ct": 5,
+          "strongPass": true,
+          "contentMatches": [
+            "工作",
+            "作台",
+            "台宽",
+            "宽度"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 2,
+          "id": "heldout#4",
+          "score": 0.5508,
+          "cov": 0.2,
+          "raw_cov": 0.2697,
+          "rare": true,
+          "rare_tokens": [
+            "厘米"
+          ],
+          "cm": 1,
+          "ct": 5,
+          "strongPass": false,
+          "contentMatches": [
+            "厘米"
+          ],
+          "functionMatches": [
+            "度是"
+          ]
+        }
+      ]
+    },
+    {
+      "qid": "hn-alias-1",
+      "expected": "support",
+      "gold_ids": [
+        "heldout#5"
+      ],
+      "cue": "阿舟周五放回工具箱的是什么？",
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "top": "heldout#5",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#5",
+          "score": 1,
+          "cov": 0.4869,
+          "raw_cov": 0.2891,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 5,
+          "ct": 8,
+          "strongPass": false,
+          "contentMatches": [
+            "周五",
+            "放回",
+            "回工",
+            "工具",
+            "具箱"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 2,
+          "id": "heldout#6",
+          "score": 1,
+          "cov": 0.4869,
+          "raw_cov": 0.2891,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 5,
+          "ct": 8,
+          "strongPass": false,
+          "contentMatches": [
+            "周五",
+            "放回",
+            "回工",
+            "工具",
+            "具箱"
+          ],
+          "functionMatches": []
+        }
+      ]
+    },
+    {
+      "qid": "hn-alias-2",
+      "expected": "support",
+      "gold_ids": [
+        "heldout#5"
+      ],
+      "cue": "阿舟的生日是哪天？",
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "top": "heldout#5",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#5",
+          "score": 1,
+          "cov": 0.5324,
+          "raw_cov": 0.2993,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 2,
+          "ct": 3,
+          "strongPass": false,
+          "contentMatches": [
+            "的生",
+            "生日"
+          ],
+          "functionMatches": [
+            "日是"
+          ]
+        },
+        {
+          "rank": 2,
+          "id": "heldout#6",
+          "score": 1,
+          "cov": 0.5324,
+          "raw_cov": 0.2993,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 2,
+          "ct": 3,
+          "strongPass": false,
+          "contentMatches": [
+            "的生",
+            "生日"
+          ],
+          "functionMatches": [
+            "日是"
+          ]
+        }
+      ]
+    },
+    {
+      "qid": "hn-multi-1",
+      "expected": "support",
+      "gold_ids": [
+        "heldout#7"
+      ],
+      "cue": "周六下午三点图书馆三楼谁负责记录机械臂报告？",
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "top": "heldout#7",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#7",
+          "score": 1,
+          "cov": 1,
+          "raw_cov": 0.8562,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 18,
+          "ct": 18,
+          "strongPass": true,
+          "contentMatches": [
+            "周六",
+            "六下",
+            "下午",
+            "午三",
+            "三点",
+            "点图",
+            "图书",
+            "书馆",
+            "馆三",
+            "三楼",
+            "负责",
+            "责记",
+            "记录",
+            "录机",
+            "机械",
+            "械臂",
+            "臂报",
+            "报告"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 2,
+          "id": "heldout#8",
+          "score": 1,
+          "cov": 1,
+          "raw_cov": 0.9157,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 18,
+          "ct": 18,
+          "strongPass": true,
+          "contentMatches": [
+            "周六",
+            "六下",
+            "下午",
+            "午三",
+            "三点",
+            "点图",
+            "图书",
+            "书馆",
+            "馆三",
+            "三楼",
+            "负责",
+            "责记",
+            "记录",
+            "录机",
+            "机械",
+            "械臂",
+            "臂报",
+            "报告"
+          ],
+          "functionMatches": [
+            "谁负"
+          ]
+        },
+        {
+          "rank": 3,
+          "id": "heldout#11",
+          "score": 0.0087,
+          "cov": 0.0472,
+          "raw_cov": 0.0404,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 1,
+          "ct": 18,
+          "strongPass": false,
+          "contentMatches": [
+            "记录"
+          ],
+          "functionMatches": []
+        }
+      ]
+    },
+    {
+      "qid": "hn-multi-2",
+      "expected": "support",
+      "gold_ids": [
+        "heldout#7",
+        "heldout#8"
+      ],
+      "cue": "周六下午三点图书馆三楼是装修还是开会？",
+      "verdict": "SUPPORT",
+      "accepted": "heldout#7",
+      "top": "heldout#7",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#7",
+          "score": 1,
+          "cov": 0.9006,
+          "raw_cov": 0.5287,
+          "rare": true,
+          "rare_tokens": [
+            "开会"
+          ],
+          "cm": 11,
+          "ct": 12,
+          "strongPass": true,
+          "contentMatches": [
+            "周六",
+            "六下",
+            "下午",
+            "午三",
+            "三点",
+            "点图",
+            "图书",
+            "书馆",
+            "馆三",
+            "三楼",
+            "开会"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 2,
+          "id": "heldout#8",
+          "score": 0.9739,
+          "cov": 0.9006,
+          "raw_cov": 0.5287,
+          "rare": true,
+          "rare_tokens": [
+            "装修"
+          ],
+          "cm": 11,
+          "ct": 12,
+          "strongPass": true,
+          "contentMatches": [
+            "周六",
+            "六下",
+            "下午",
+            "午三",
+            "三点",
+            "点图",
+            "图书",
+            "书馆",
+            "馆三",
+            "三楼",
+            "装修"
+          ],
+          "functionMatches": []
+        }
+      ]
+    },
+    {
+      "qid": "hn-syn-1",
+      "expected": "support",
+      "gold_ids": [
+        "heldout#9"
+      ],
+      "cue": "我上个月薪水是多少？",
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "top": "heldout#10",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#10",
+          "score": 1,
+          "cov": 0.2216,
+          "raw_cov": 0.1595,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 1,
+          "ct": 3,
+          "strongPass": false,
+          "contentMatches": [
+            "上个"
+          ],
+          "functionMatches": [
+            "个月"
+          ]
+        },
+        {
+          "rank": 2,
+          "id": "heldout#9",
+          "score": 1,
+          "cov": 0.2216,
+          "raw_cov": 0.1595,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 1,
+          "ct": 3,
+          "strongPass": false,
+          "contentMatches": [
+            "上个"
+          ],
+          "functionMatches": [
+            "个月"
+          ]
+        }
+      ]
+    },
+    {
+      "qid": "hn-syn-2",
+      "expected": "support",
+      "gold_ids": [
+        "heldout#10"
+      ],
+      "cue": "我上个月副业收入是多少？",
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "top": "heldout#10",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#10",
+          "score": 1,
+          "cov": 0.1246,
+          "raw_cov": 0.1246,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 1,
+          "ct": 5,
+          "strongPass": false,
+          "contentMatches": [
+            "上个"
+          ],
+          "functionMatches": [
+            "个月"
+          ]
+        },
+        {
+          "rank": 2,
+          "id": "heldout#9",
+          "score": 1,
+          "cov": 0.1246,
+          "raw_cov": 0.1246,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 1,
+          "ct": 5,
+          "strongPass": false,
+          "contentMatches": [
+            "上个"
+          ],
+          "functionMatches": [
+            "个月"
+          ]
+        }
+      ]
+    },
+    {
+      "qid": "hn-long-1",
+      "expected": "support",
+      "gold_ids": [
+        "heldout#11"
+      ],
+      "cue": "longtail778 是什么？",
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "top": "heldout#11",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#11",
+          "score": 0.1981,
+          "cov": 1,
+          "raw_cov": 0.2609,
+          "rare": true,
+          "rare_tokens": [
+            "longtail778"
+          ],
+          "cm": 1,
+          "ct": 1,
+          "strongPass": false,
+          "contentMatches": [
+            "longtail778"
+          ],
+          "functionMatches": []
+        }
+      ]
+    },
+    {
+      "qid": "hn-long-2",
+      "expected": "support",
+      "gold_ids": [
+        "heldout#11"
+      ],
+      "cue": "长条目主题代号 longhead221",
+      "verdict": "INSUFFICIENT",
+      "accepted": null,
+      "top": "heldout#1",
+      "candidates": [
+        {
+          "rank": 1,
+          "id": "heldout#1",
+          "score": 0.3565,
+          "cov": 0.2431,
+          "raw_cov": 0.2431,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 3,
+          "ct": 7,
+          "strongPass": false,
+          "contentMatches": [
+            "主题",
+            "题代",
+            "代号"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 2,
+          "id": "heldout#2",
+          "score": 0.3238,
+          "cov": 0.2431,
+          "raw_cov": 0.2431,
+          "rare": false,
+          "rare_tokens": [],
+          "cm": 3,
+          "ct": 7,
+          "strongPass": false,
+          "contentMatches": [
+            "主题",
+            "题代",
+            "代号"
+          ],
+          "functionMatches": []
+        },
+        {
+          "rank": 3,
+          "id": "heldout#11",
+          "score": 0.1981,
+          "cov": 0.9592,
+          "raw_cov": 0.9592,
+          "rare": true,
+          "rare_tokens": [
+            "longhead221",
+            "长条",
+            "条目",
+            "目主"
+          ],
+          "cm": 7,
+          "ct": 7,
+          "strongPass": false,
+          "contentMatches": [
+            "longhead221",
+            "长条",
+            "条目",
+            "目主",
+            "主题",
+            "题代",
+            "代号"
+          ],
+          "functionMatches": []
+        }
+      ]
+    }
+  ]
+}

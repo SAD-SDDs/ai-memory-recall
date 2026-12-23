@@ -1,0 +1,1698 @@
+{
+  "generated_at": "2026-12-23T06:53:26.901Z",
+  "note": "D3 strong-CJK channel diagnostic on dev only; threshold derived from dev; official thresholds unchanged",
+  "variants": {
+    "B": [
+      {
+        "qid": "dev-neg-1",
+        "category": "negation",
+        "expected": "support",
+        "gold_ids": [
+          "dev#1"
+        ],
+        "cue": "我现在还住在东区宿舍吗？",
+        "top_candidate_id": "dev#1",
+        "top_candidate_rank": 1,
+        "top_gate_channel": "rare",
+        "top_strong_channel": true,
+        "top_rare_pass": true,
+        "top_rare_tokens": [
+          "现在",
+          "住在"
+        ],
+        "top_content_matched": 5,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_channel": "rare",
+        "accepted_candidate_id": "dev#1",
+        "accepted_candidate_rank": 1,
+        "accepted_strong_channel": true,
+        "accepted_rare_pass": true,
+        "accepted_rare_tokens": [
+          "现在",
+          "住在"
+        ],
+        "accepted_content_matched": 5,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#1",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 0.3876,
+            "rare_hit": true,
+            "rare_tokens": [
+              "现在",
+              "住在"
+            ],
+            "content_matched_count": 5,
+            "rare_pass": true,
+            "strong_channel": true,
+            "gate_channel": "rare",
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#2",
+            "score": 0.7317,
+            "coverage": 0.5494,
+            "raw_coverage": 0.213,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 3,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-neg-2",
+        "category": "negation",
+        "expected": "insufficient",
+        "gold_ids": [],
+        "cue": "我搬走后还养着猫吗？",
+        "top_candidate_id": null,
+        "top_candidate_rank": null,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [],
+        "top_content_matched": 0,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_channel": null,
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 0,
+        "candidates": []
+      },
+      {
+        "qid": "dev-neg-3",
+        "category": "negation",
+        "expected": "insufficient",
+        "gold_ids": [],
+        "cue": "我把旧木箱送给谁了？",
+        "top_candidate_id": "dev#2",
+        "top_candidate_rank": 1,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [
+          "旧木",
+          "木箱"
+        ],
+        "top_content_matched": 2,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_channel": null,
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 0,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#2",
+            "score": 1,
+            "coverage": 0.4162,
+            "raw_coverage": 0.192,
+            "rare_hit": true,
+            "rare_tokens": [
+              "旧木",
+              "木箱"
+            ],
+            "content_matched_count": 2,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-unit-1",
+        "category": "unit",
+        "expected": "support",
+        "gold_ids": [
+          "dev#3"
+        ],
+        "cue": "展厅入口宽度是多少？",
+        "top_candidate_id": "dev#3",
+        "top_candidate_rank": 1,
+        "top_gate_channel": "rare",
+        "top_strong_channel": true,
+        "top_rare_pass": true,
+        "top_rare_tokens": [
+          "展厅",
+          "厅入",
+          "入口",
+          "口宽",
+          "宽度"
+        ],
+        "top_content_matched": 5,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_channel": "rare",
+        "accepted_candidate_id": "dev#3",
+        "accepted_candidate_rank": 1,
+        "accepted_strong_channel": true,
+        "accepted_rare_pass": true,
+        "accepted_rare_tokens": [
+          "展厅",
+          "厅入",
+          "入口",
+          "口宽",
+          "宽度"
+        ],
+        "accepted_content_matched": 5,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#3",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 0.6745,
+            "rare_hit": true,
+            "rare_tokens": [
+              "展厅",
+              "厅入",
+              "入口",
+              "口宽",
+              "宽度"
+            ],
+            "content_matched_count": 5,
+            "rare_pass": true,
+            "strong_channel": true,
+            "gate_channel": "rare",
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#4",
+            "score": 0.2347,
+            "coverage": 0,
+            "raw_coverage": 0.0943,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 0,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-unit-2",
+        "category": "unit",
+        "expected": "support",
+        "gold_ids": [
+          "dev#3"
+        ],
+        "cue": "展厅入口宽度是 2.8 厘米吗？",
+        "top_candidate_id": "dev#3",
+        "top_candidate_rank": 1,
+        "top_gate_channel": "rare",
+        "top_strong_channel": true,
+        "top_rare_pass": true,
+        "top_rare_tokens": [
+          "展厅",
+          "厅入",
+          "入口",
+          "口宽",
+          "宽度"
+        ],
+        "top_content_matched": 5,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_channel": "rare",
+        "accepted_candidate_id": "dev#3",
+        "accepted_candidate_rank": 1,
+        "accepted_strong_channel": true,
+        "accepted_rare_pass": true,
+        "accepted_rare_tokens": [
+          "展厅",
+          "厅入",
+          "入口",
+          "口宽",
+          "宽度"
+        ],
+        "accepted_content_matched": 5,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#3",
+            "score": 1,
+            "coverage": 0.8333,
+            "raw_coverage": 0.7076,
+            "rare_hit": true,
+            "rare_tokens": [
+              "展厅",
+              "厅入",
+              "入口",
+              "口宽",
+              "宽度"
+            ],
+            "content_matched_count": 5,
+            "rare_pass": true,
+            "strong_channel": true,
+            "gate_channel": "rare",
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#4",
+            "score": 0.4465,
+            "coverage": 0.1667,
+            "raw_coverage": 0.2207,
+            "rare_hit": true,
+            "rare_tokens": [
+              "厘米"
+            ],
+            "content_matched_count": 1,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-alias-1",
+        "category": "entity_alias",
+        "expected": "support",
+        "gold_ids": [
+          "dev#5"
+        ],
+        "cue": "老陈的生日是哪天？",
+        "top_candidate_id": "dev#5",
+        "top_candidate_rank": 1,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [],
+        "top_content_matched": 2,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_channel": null,
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 0,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#5",
+            "score": 1,
+            "coverage": 0.5369,
+            "raw_coverage": 0.303,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 2,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#6",
+            "score": 1,
+            "coverage": 0.5369,
+            "raw_coverage": 0.303,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 2,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-alias-2",
+        "category": "entity_alias",
+        "expected": "support",
+        "gold_ids": [
+          "dev#5"
+        ],
+        "cue": "老陈周三把什么还回了仓库？",
+        "top_candidate_id": "dev#5",
+        "top_candidate_rank": 1,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [
+          "还回"
+        ],
+        "top_content_matched": 5,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_channel": null,
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 0,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#5",
+            "score": 1,
+            "coverage": 0.6025,
+            "raw_coverage": 0.4282,
+            "rare_hit": true,
+            "rare_tokens": [
+              "还回"
+            ],
+            "content_matched_count": 5,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#6",
+            "score": 0.7671,
+            "coverage": 0.4608,
+            "raw_coverage": 0.2651,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 4,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-multi-1",
+        "category": "multi_clause",
+        "expected": "support",
+        "gold_ids": [
+          "dev#7"
+        ],
+        "cue": "周二上午十点食堂二楼谁负责整理安全检查记录？",
+        "top_candidate_id": "dev#7",
+        "top_candidate_rank": 1,
+        "top_gate_channel": "strong_cjk",
+        "top_strong_channel": true,
+        "top_rare_pass": false,
+        "top_rare_tokens": [],
+        "top_content_matched": 18,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_channel": "strong_cjk",
+        "accepted_candidate_id": "dev#7",
+        "accepted_candidate_rank": 1,
+        "accepted_strong_channel": true,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 18,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#7",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 0.836,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 18,
+            "rare_pass": false,
+            "strong_channel": true,
+            "gate_channel": "strong_cjk",
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#8",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 0.836,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 18,
+            "rare_pass": false,
+            "strong_channel": true,
+            "gate_channel": "strong_cjk",
+            "gatePass": false
+          },
+          {
+            "rank": 3,
+            "id": "dev#16",
+            "score": 0.0665,
+            "coverage": 0.0418,
+            "raw_coverage": 0.0349,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 1,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          },
+          {
+            "rank": 4,
+            "id": "dev#11",
+            "score": 0.0624,
+            "coverage": 0.0901,
+            "raw_coverage": 0.0753,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 2,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-multi-2",
+        "category": "multi_clause",
+        "expected": "support",
+        "gold_ids": [
+          "dev#7",
+          "dev#8"
+        ],
+        "cue": "周二上午十点食堂二楼是维修还是开会？",
+        "top_candidate_id": "dev#7",
+        "top_candidate_rank": 1,
+        "top_gate_channel": "rare",
+        "top_strong_channel": true,
+        "top_rare_pass": true,
+        "top_rare_tokens": [
+          "开会"
+        ],
+        "top_content_matched": 10,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_channel": "rare",
+        "accepted_candidate_id": "dev#7",
+        "accepted_candidate_rank": 1,
+        "accepted_strong_channel": true,
+        "accepted_rare_pass": true,
+        "accepted_rare_tokens": [
+          "开会"
+        ],
+        "accepted_content_matched": 10,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#7",
+            "score": 1,
+            "coverage": 0.8927,
+            "raw_coverage": 0.5093,
+            "rare_hit": true,
+            "rare_tokens": [
+              "开会"
+            ],
+            "content_matched_count": 10,
+            "rare_pass": true,
+            "strong_channel": true,
+            "gate_channel": "rare",
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#8",
+            "score": 0.9679,
+            "coverage": 0.8927,
+            "raw_coverage": 0.5093,
+            "rare_hit": true,
+            "rare_tokens": [
+              "维修"
+            ],
+            "content_matched_count": 10,
+            "rare_pass": true,
+            "strong_channel": true,
+            "gate_channel": "rare",
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-syn-1",
+        "category": "chinese_synonym",
+        "expected": "support",
+        "gold_ids": [
+          "dev#9"
+        ],
+        "cue": "我这个月项目奖励是多少？",
+        "top_candidate_id": "dev#9",
+        "top_candidate_rank": 1,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [
+          "月项",
+          "项目",
+          "目奖"
+        ],
+        "top_content_matched": 3,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_channel": null,
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 0,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#9",
+            "score": 1,
+            "coverage": 0.6814,
+            "raw_coverage": 0.3975,
+            "rare_hit": true,
+            "rare_tokens": [
+              "月项",
+              "项目",
+              "目奖"
+            ],
+            "content_matched_count": 3,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#10",
+            "score": 0.552,
+            "coverage": 0,
+            "raw_coverage": 0.1397,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 0,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-syn-2",
+        "category": "chinese_synonym",
+        "expected": "support",
+        "gold_ids": [
+          "dev#10"
+        ],
+        "cue": "我这个月写稿子的收入是多少？",
+        "top_candidate_id": "dev#10",
+        "top_candidate_rank": 1,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [
+          "月写",
+          "写稿"
+        ],
+        "top_content_matched": 2,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_channel": null,
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 0,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#10",
+            "score": 1,
+            "coverage": 0.3222,
+            "raw_coverage": 0.2442,
+            "rare_hit": true,
+            "rare_tokens": [
+              "月写",
+              "写稿"
+            ],
+            "content_matched_count": 2,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#9",
+            "score": 0.6782,
+            "coverage": 0,
+            "raw_coverage": 0.1095,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 0,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-long-1",
+        "category": "long_tail",
+        "expected": "support",
+        "gold_ids": [
+          "dev#11"
+        ],
+        "cue": "devkey992 是什么？",
+        "top_candidate_id": "dev#11",
+        "top_candidate_rank": 1,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [
+          "devkey992"
+        ],
+        "top_content_matched": 1,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_channel": null,
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 0,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#11",
+            "score": 0.1851,
+            "coverage": 1,
+            "raw_coverage": 0.2628,
+            "rare_hit": true,
+            "rare_tokens": [
+              "devkey992"
+            ],
+            "content_matched_count": 1,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-long-2",
+        "category": "long_tail",
+        "expected": "support",
+        "gold_ids": [
+          "dev#11"
+        ],
+        "cue": "长条目主题代号 devlong331",
+        "top_candidate_id": "dev#1",
+        "top_candidate_rank": 1,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [],
+        "top_content_matched": 2,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_channel": null,
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 0,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#1",
+            "score": 0.353,
+            "coverage": 0.2448,
+            "raw_coverage": 0.2448,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 2,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#2",
+            "score": 0.3415,
+            "coverage": 0.2448,
+            "raw_coverage": 0.2448,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 2,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          },
+          {
+            "rank": 3,
+            "id": "dev#11",
+            "score": 0.1851,
+            "coverage": 0.9549,
+            "raw_coverage": 0.9549,
+            "rare_hit": true,
+            "rare_tokens": [
+              "devlong331",
+              "长条",
+              "条目",
+              "目主"
+            ],
+            "content_matched_count": 6,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-multi-3",
+        "category": "multi_clause",
+        "expected": "support",
+        "gold_ids": [
+          "dev#22"
+        ],
+        "cue": "巡检排班复核归档 devrare77？",
+        "top_candidate_id": "dev#21",
+        "top_candidate_rank": 1,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [],
+        "top_content_matched": 7,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_channel": "rare",
+        "accepted_candidate_id": "dev#22",
+        "accepted_candidate_rank": 2,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": true,
+        "accepted_rare_tokens": [
+          "devrare77"
+        ],
+        "accepted_content_matched": 8,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#21",
+            "score": 1,
+            "coverage": 0.8505,
+            "raw_coverage": 0.8505,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 7,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#22",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 1,
+            "rare_hit": true,
+            "rare_tokens": [
+              "devrare77"
+            ],
+            "content_matched_count": 8,
+            "rare_pass": true,
+            "strong_channel": false,
+            "gate_channel": "rare",
+            "gatePass": true
+          }
+        ]
+      }
+    ],
+    "C": [
+      {
+        "qid": "dev-neg-1",
+        "category": "negation",
+        "expected": "support",
+        "gold_ids": [
+          "dev#1"
+        ],
+        "cue": "我现在还住在东区宿舍吗？",
+        "top_candidate_id": "dev#1",
+        "top_candidate_rank": 1,
+        "top_gate_channel": "rare",
+        "top_strong_channel": true,
+        "top_rare_pass": true,
+        "top_rare_tokens": [
+          "现在",
+          "住在"
+        ],
+        "top_content_matched": 5,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_channel": "rare",
+        "accepted_candidate_id": "dev#1",
+        "accepted_candidate_rank": 1,
+        "accepted_strong_channel": true,
+        "accepted_rare_pass": true,
+        "accepted_rare_tokens": [
+          "现在",
+          "住在"
+        ],
+        "accepted_content_matched": 5,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#1",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 0.3876,
+            "rare_hit": true,
+            "rare_tokens": [
+              "现在",
+              "住在"
+            ],
+            "content_matched_count": 5,
+            "rare_pass": true,
+            "strong_channel": true,
+            "gate_channel": "rare",
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#2",
+            "score": 0.7317,
+            "coverage": 0.5494,
+            "raw_coverage": 0.213,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 3,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-neg-2",
+        "category": "negation",
+        "expected": "insufficient",
+        "gold_ids": [],
+        "cue": "我搬走后还养着猫吗？",
+        "top_candidate_id": null,
+        "top_candidate_rank": null,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [],
+        "top_content_matched": 0,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_channel": null,
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 0,
+        "candidates": []
+      },
+      {
+        "qid": "dev-neg-3",
+        "category": "negation",
+        "expected": "insufficient",
+        "gold_ids": [],
+        "cue": "我把旧木箱送给谁了？",
+        "top_candidate_id": "dev#2",
+        "top_candidate_rank": 1,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [
+          "旧木",
+          "木箱"
+        ],
+        "top_content_matched": 2,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_channel": null,
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 0,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#2",
+            "score": 1,
+            "coverage": 0.4162,
+            "raw_coverage": 0.192,
+            "rare_hit": true,
+            "rare_tokens": [
+              "旧木",
+              "木箱"
+            ],
+            "content_matched_count": 2,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-unit-1",
+        "category": "unit",
+        "expected": "support",
+        "gold_ids": [
+          "dev#3"
+        ],
+        "cue": "展厅入口宽度是多少？",
+        "top_candidate_id": "dev#3",
+        "top_candidate_rank": 1,
+        "top_gate_channel": "rare",
+        "top_strong_channel": true,
+        "top_rare_pass": true,
+        "top_rare_tokens": [
+          "展厅",
+          "厅入",
+          "入口",
+          "口宽",
+          "宽度"
+        ],
+        "top_content_matched": 5,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_channel": "rare",
+        "accepted_candidate_id": "dev#3",
+        "accepted_candidate_rank": 1,
+        "accepted_strong_channel": true,
+        "accepted_rare_pass": true,
+        "accepted_rare_tokens": [
+          "展厅",
+          "厅入",
+          "入口",
+          "口宽",
+          "宽度"
+        ],
+        "accepted_content_matched": 5,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#3",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 0.6745,
+            "rare_hit": true,
+            "rare_tokens": [
+              "展厅",
+              "厅入",
+              "入口",
+              "口宽",
+              "宽度"
+            ],
+            "content_matched_count": 5,
+            "rare_pass": true,
+            "strong_channel": true,
+            "gate_channel": "rare",
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#4",
+            "score": 0.2347,
+            "coverage": 0,
+            "raw_coverage": 0.0943,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 0,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-unit-2",
+        "category": "unit",
+        "expected": "support",
+        "gold_ids": [
+          "dev#3"
+        ],
+        "cue": "展厅入口宽度是 2.8 厘米吗？",
+        "top_candidate_id": "dev#3",
+        "top_candidate_rank": 1,
+        "top_gate_channel": "rare",
+        "top_strong_channel": true,
+        "top_rare_pass": true,
+        "top_rare_tokens": [
+          "展厅",
+          "厅入",
+          "入口",
+          "口宽",
+          "宽度"
+        ],
+        "top_content_matched": 5,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_channel": "rare",
+        "accepted_candidate_id": "dev#3",
+        "accepted_candidate_rank": 1,
+        "accepted_strong_channel": true,
+        "accepted_rare_pass": true,
+        "accepted_rare_tokens": [
+          "展厅",
+          "厅入",
+          "入口",
+          "口宽",
+          "宽度"
+        ],
+        "accepted_content_matched": 5,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#3",
+            "score": 1,
+            "coverage": 0.8333,
+            "raw_coverage": 0.7076,
+            "rare_hit": true,
+            "rare_tokens": [
+              "展厅",
+              "厅入",
+              "入口",
+              "口宽",
+              "宽度"
+            ],
+            "content_matched_count": 5,
+            "rare_pass": true,
+            "strong_channel": true,
+            "gate_channel": "rare",
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#4",
+            "score": 0.4465,
+            "coverage": 0.1667,
+            "raw_coverage": 0.2207,
+            "rare_hit": true,
+            "rare_tokens": [
+              "厘米"
+            ],
+            "content_matched_count": 1,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-alias-1",
+        "category": "entity_alias",
+        "expected": "support",
+        "gold_ids": [
+          "dev#5"
+        ],
+        "cue": "老陈的生日是哪天？",
+        "top_candidate_id": "dev#5",
+        "top_candidate_rank": 1,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [],
+        "top_content_matched": 2,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_channel": null,
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 0,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#5",
+            "score": 1,
+            "coverage": 0.5369,
+            "raw_coverage": 0.303,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 2,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#6",
+            "score": 1,
+            "coverage": 0.5369,
+            "raw_coverage": 0.303,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 2,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-alias-2",
+        "category": "entity_alias",
+        "expected": "support",
+        "gold_ids": [
+          "dev#5"
+        ],
+        "cue": "老陈周三把什么还回了仓库？",
+        "top_candidate_id": "dev#5",
+        "top_candidate_rank": 1,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [
+          "还回"
+        ],
+        "top_content_matched": 5,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_channel": null,
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 0,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#5",
+            "score": 1,
+            "coverage": 0.6025,
+            "raw_coverage": 0.4282,
+            "rare_hit": true,
+            "rare_tokens": [
+              "还回"
+            ],
+            "content_matched_count": 5,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#6",
+            "score": 0.7671,
+            "coverage": 0.4608,
+            "raw_coverage": 0.2651,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 4,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-multi-1",
+        "category": "multi_clause",
+        "expected": "support",
+        "gold_ids": [
+          "dev#7"
+        ],
+        "cue": "周二上午十点食堂二楼谁负责整理安全检查记录？",
+        "top_candidate_id": "dev#7",
+        "top_candidate_rank": 1,
+        "top_gate_channel": "strong_cjk",
+        "top_strong_channel": true,
+        "top_rare_pass": false,
+        "top_rare_tokens": [],
+        "top_content_matched": 18,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_channel": "strong_cjk",
+        "accepted_candidate_id": "dev#7",
+        "accepted_candidate_rank": 1,
+        "accepted_strong_channel": true,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 18,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#7",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 0.836,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 18,
+            "rare_pass": false,
+            "strong_channel": true,
+            "gate_channel": "strong_cjk",
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#8",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 0.836,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 18,
+            "rare_pass": false,
+            "strong_channel": true,
+            "gate_channel": "strong_cjk",
+            "gatePass": false
+          },
+          {
+            "rank": 3,
+            "id": "dev#16",
+            "score": 0.0665,
+            "coverage": 0.0418,
+            "raw_coverage": 0.0349,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 1,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          },
+          {
+            "rank": 4,
+            "id": "dev#11",
+            "score": 0.0624,
+            "coverage": 0.0901,
+            "raw_coverage": 0.0753,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 2,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-multi-2",
+        "category": "multi_clause",
+        "expected": "support",
+        "gold_ids": [
+          "dev#7",
+          "dev#8"
+        ],
+        "cue": "周二上午十点食堂二楼是维修还是开会？",
+        "top_candidate_id": "dev#7",
+        "top_candidate_rank": 1,
+        "top_gate_channel": "rare",
+        "top_strong_channel": true,
+        "top_rare_pass": true,
+        "top_rare_tokens": [
+          "开会"
+        ],
+        "top_content_matched": 10,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_channel": "rare",
+        "accepted_candidate_id": "dev#7",
+        "accepted_candidate_rank": 1,
+        "accepted_strong_channel": true,
+        "accepted_rare_pass": true,
+        "accepted_rare_tokens": [
+          "开会"
+        ],
+        "accepted_content_matched": 10,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#7",
+            "score": 1,
+            "coverage": 0.8927,
+            "raw_coverage": 0.5093,
+            "rare_hit": true,
+            "rare_tokens": [
+              "开会"
+            ],
+            "content_matched_count": 10,
+            "rare_pass": true,
+            "strong_channel": true,
+            "gate_channel": "rare",
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#8",
+            "score": 0.9679,
+            "coverage": 0.8927,
+            "raw_coverage": 0.5093,
+            "rare_hit": true,
+            "rare_tokens": [
+              "维修"
+            ],
+            "content_matched_count": 10,
+            "rare_pass": true,
+            "strong_channel": true,
+            "gate_channel": "rare",
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-syn-1",
+        "category": "chinese_synonym",
+        "expected": "support",
+        "gold_ids": [
+          "dev#9"
+        ],
+        "cue": "我这个月项目奖励是多少？",
+        "top_candidate_id": "dev#9",
+        "top_candidate_rank": 1,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [
+          "月项",
+          "项目",
+          "目奖"
+        ],
+        "top_content_matched": 3,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_channel": null,
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 0,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#9",
+            "score": 1,
+            "coverage": 0.6814,
+            "raw_coverage": 0.3975,
+            "rare_hit": true,
+            "rare_tokens": [
+              "月项",
+              "项目",
+              "目奖"
+            ],
+            "content_matched_count": 3,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#10",
+            "score": 0.552,
+            "coverage": 0,
+            "raw_coverage": 0.1397,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 0,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-syn-2",
+        "category": "chinese_synonym",
+        "expected": "support",
+        "gold_ids": [
+          "dev#10"
+        ],
+        "cue": "我这个月写稿子的收入是多少？",
+        "top_candidate_id": "dev#10",
+        "top_candidate_rank": 1,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [
+          "月写",
+          "写稿"
+        ],
+        "top_content_matched": 2,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_channel": null,
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 0,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#10",
+            "score": 1,
+            "coverage": 0.3222,
+            "raw_coverage": 0.2442,
+            "rare_hit": true,
+            "rare_tokens": [
+              "月写",
+              "写稿"
+            ],
+            "content_matched_count": 2,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#9",
+            "score": 0.6782,
+            "coverage": 0,
+            "raw_coverage": 0.1095,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 0,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-long-1",
+        "category": "long_tail",
+        "expected": "support",
+        "gold_ids": [
+          "dev#11"
+        ],
+        "cue": "devkey992 是什么？",
+        "top_candidate_id": "dev#11",
+        "top_candidate_rank": 1,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [
+          "devkey992"
+        ],
+        "top_content_matched": 1,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_channel": null,
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 0,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#11",
+            "score": 0.1851,
+            "coverage": 1,
+            "raw_coverage": 0.2628,
+            "rare_hit": true,
+            "rare_tokens": [
+              "devkey992"
+            ],
+            "content_matched_count": 1,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-long-2",
+        "category": "long_tail",
+        "expected": "support",
+        "gold_ids": [
+          "dev#11"
+        ],
+        "cue": "长条目主题代号 devlong331",
+        "top_candidate_id": "dev#1",
+        "top_candidate_rank": 1,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [],
+        "top_content_matched": 2,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_channel": null,
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": false,
+        "accepted_rare_tokens": [],
+        "accepted_content_matched": 0,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#1",
+            "score": 0.353,
+            "coverage": 0.2448,
+            "raw_coverage": 0.2448,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 2,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#2",
+            "score": 0.3415,
+            "coverage": 0.2448,
+            "raw_coverage": 0.2448,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 2,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          },
+          {
+            "rank": 3,
+            "id": "dev#11",
+            "score": 0.1851,
+            "coverage": 0.9549,
+            "raw_coverage": 0.9549,
+            "rare_hit": true,
+            "rare_tokens": [
+              "devlong331",
+              "长条",
+              "条目",
+              "目主"
+            ],
+            "content_matched_count": 6,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-multi-3",
+        "category": "multi_clause",
+        "expected": "support",
+        "gold_ids": [
+          "dev#22"
+        ],
+        "cue": "巡检排班复核归档 devrare77？",
+        "top_candidate_id": "dev#21",
+        "top_candidate_rank": 1,
+        "top_gate_channel": null,
+        "top_strong_channel": false,
+        "top_rare_pass": false,
+        "top_rare_tokens": [],
+        "top_content_matched": 7,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_channel": "rare",
+        "accepted_candidate_id": "dev#22",
+        "accepted_candidate_rank": 2,
+        "accepted_strong_channel": false,
+        "accepted_rare_pass": true,
+        "accepted_rare_tokens": [
+          "devrare77"
+        ],
+        "accepted_content_matched": 8,
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#21",
+            "score": 1,
+            "coverage": 0.8505,
+            "raw_coverage": 0.8505,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "content_matched_count": 7,
+            "rare_pass": false,
+            "strong_channel": false,
+            "gate_channel": null,
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#22",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 1,
+            "rare_hit": true,
+            "rare_tokens": [
+              "devrare77"
+            ],
+            "content_matched_count": 8,
+            "rare_pass": true,
+            "strong_channel": false,
+            "gate_channel": "rare",
+            "gatePass": true
+          }
+        ]
+      }
+    ]
+  }
+}

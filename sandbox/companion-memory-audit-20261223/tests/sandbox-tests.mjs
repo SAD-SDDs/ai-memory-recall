@@ -171,7 +171,8 @@ check('candidate-level rareGate accepts rank2 when top candidate lacks its own r
   devRare.accepted_candidate_id === 'dev#22' && devRare.accepted_candidate_rank === 2 &&
   devRare.items[0]?.id === 'dev#22',
   JSON.stringify({ accepted: devRare.accepted, top: devRare.candidates[0]?.id, id: devRare.accepted_candidate_id, rank: devRare.accepted_candidate_rank, items: devRare.items.map((x) => x.id) }))
-check('candidate-level rareGate still rejects when no candidate passes', devRareWrong.accepted === false && devRareWrong.items.length === 0)
+const noGateDev = roleDevB.search('我搬走后还养着猫吗？', 3)
+check('candidate-level rareGate still rejects when no candidate passes', noGateDev.accepted === false && noGateDev.items.length === 0)
 
 // D1: function/query-fragment tokens must never light rareHit (content-only).
 const funcRareIndex = new IndexB()
@@ -191,6 +192,43 @@ check('D1 content-only rareHit: query-template rare token (什么) does not ligh
   JSON.stringify({ meta: funcRareMeta, accepted: funcRare.accepted, top: funcRare.candidates[0], rareHit: funcRare.rareHit, acceptedRareTokens: funcRare.accepted_candidate_rare_tokens }))
 check('D1 content-only rareHit: rare token list stored on result is content-only',
   [...funcRare.top_candidate_rare_tokens, ...funcRare.accepted_candidate_rare_tokens].every((t) => classifyCueToken(t) === 'content'))
+
+// D3: independent strong-CJK evidence channel (no rareHit required), with a
+// dev-derived matched-content-token floor.
+const strongDev = roleDevB.search('周二上午十点食堂二楼谁负责整理安全检查记录？', 3)
+check('strong-CJK channel rescues full-coverage pure-CJK support without rareHit',
+  strongDev.accepted === true &&
+  strongDev.accepted_channel === 'strong_cjk' &&
+  strongDev.accepted_candidate_id === 'dev#7' &&
+  strongDev.accepted_candidate_content_matched >= 5 &&
+  strongDev.accepted_candidate_rare_tokens.length === 0,
+  JSON.stringify({ accepted: strongDev.accepted, channel: strongDev.accepted_channel, id: strongDev.accepted_candidate_id, cm: strongDev.accepted_candidate_content_matched, rare: strongDev.accepted_candidate_rare_tokens }))
+const strongTiny = new IndexB({ rareDfRatio: 0, userWeight: 2 })
+strongTiny.addEntry({ kind: 'turn', session_id: 'strongtiny', seq: 1, speaker: 'user', text: '现在喝咖啡' })
+for (let i = 1; i <= 20; i++) {
+  strongTiny.addEntry({ kind: 'turn', session_id: 'strongtiny', seq: 1 + i, speaker: 'assistant', text: `fill${String(i).padStart(2, '0')}token` })
+}
+const strongTinyRes = strongTiny.search('现在喝咖啡', 3)
+check('strong-CJK channel enforces dev-derived matched content token lower bound',
+  strongTinyRes.candidates[0]?.score >= 0.8 &&
+  strongTinyRes.candidates[0]?.coverage >= 0.7 &&
+  strongTinyRes.candidates[0]?.content_matched_count < 5 &&
+  strongTinyRes.candidates[0]?.strong_channel === false &&
+  strongTinyRes.accepted === false &&
+  strongTinyRes.accepted_channel === null,
+  JSON.stringify({ c: strongTinyRes.candidates[0], accepted: strongTinyRes.accepted, channel: strongTinyRes.accepted_channel }))
+const strongNeg2 = roleDevB.search('我搬走后还养着猫吗？', 3)
+const strongNeg3 = roleDevB.search('我把旧木箱送给谁了？', 3)
+check('strong-CJK channel does not create dev insufficient false SUPPORT',
+  strongNeg2.accepted === false && strongNeg3.accepted === false &&
+  strongNeg2.accepted_channel === null && strongNeg3.accepted_channel === null,
+  JSON.stringify({ neg2: strongNeg2.accepted_channel, neg3: strongNeg3.accepted_channel }))
+const roleDevC = new IndexC()
+for (const entry of devSegments) roleDevC.addEntry(entry)
+const strongDevC = roleDevC.search('周二上午十点食堂二楼谁负责整理安全检查记录？', 3)
+check('strong-CJK channel is present in C variants too',
+  strongDevC.accepted === true && strongDevC.accepted_channel === 'strong_cjk' && strongDevC.accepted_candidate_id === 'dev#7',
+  JSON.stringify({ accepted: strongDevC.accepted, channel: strongDevC.accepted_channel, id: strongDevC.accepted_candidate_id }))
 
 console.log(JSON.stringify({ passed, failed }))
 process.exit(failed === 0 ? 0 : 1)

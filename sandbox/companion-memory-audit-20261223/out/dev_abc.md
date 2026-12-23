@@ -8,14 +8,14 @@
 |---|---:|---:|---:|
 | queries | 14 | 14 | 14 |
 | recall_at_3_candidates | 12/12 | 12/12 | 12/12 |
-| correct_support_gold_any | 8/12 | 5/12 | 5/12 |
-| top1_correct_support | 7/12 | 5/12 | 5/12 |
-| support_false_refusal | 4/12 | 7/12 | 7/12 |
+| correct_support_gold_any | 8/12 | 6/12 | 6/12 |
+| top1_correct_support | 7/12 | 6/12 | 6/12 |
+| support_false_refusal | 4/12 | 6/12 | 6/12 |
 | support_wrong_accepted | 0/12 | 0/12 | 0/12 |
 | insufficient_false_support | 1/2 | 0/2 | 0/2 |
 | insufficient_correct_refusal | 1/2 | 2/2 | 2/2 |
 | unread_total | 0 | 0 | 0 |
-| avg_result_bytes | 844.5 | 1218.21 | 1431.64 |
+| avg_result_bytes | 844.5 | 1622.21 | 1838.29 |
 
 | category | variant | total | support_gold_accepted | support_false_refusal | support_wrong_accepted | insufficient_false_support | unread |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -29,8 +29,8 @@
 | entity_alias | B | 2 | 0/2 | 2/2 | 0/2 | 0/0 | 0 |
 | entity_alias | C | 2 | 0/2 | 2/2 | 0/2 | 0/0 | 0 |
 | multi_clause | A | 3 | 2/3 | 1/3 | 0/3 | 0/0 | 0 |
-| multi_clause | B | 3 | 2/3 | 1/3 | 0/3 | 0/0 | 0 |
-| multi_clause | C | 3 | 2/3 | 1/3 | 0/3 | 0/0 | 0 |
+| multi_clause | B | 3 | 3/3 | 0/3 | 0/3 | 0/0 | 0 |
+| multi_clause | C | 3 | 3/3 | 0/3 | 0/3 | 0/0 | 0 |
 | chinese_synonym | A | 2 | 2/2 | 0/2 | 0/2 | 0/0 | 0 |
 | chinese_synonym | B | 2 | 0/2 | 2/2 | 0/2 | 0/0 | 0 |
 | chinese_synonym | C | 2 | 0/2 | 2/2 | 0/2 | 0/0 | 0 |
@@ -51,7 +51,7 @@
 | dev-unit-2 | unit | support | SUPPORT; top=dev#3; goldAccepted=true | SUPPORT; top=dev#3; goldAccepted=true | SUPPORT; top=dev#3; goldAccepted=true | B: dev#3 (rank 1, score 1, cov 0.8333, raw 0.7076) |
 | dev-alias-1 | entity_alias | support | INSUFFICIENT; top=dev#5; goldAccepted=false | INSUFFICIENT; top=dev#5; goldAccepted=false | INSUFFICIENT; top=dev#5; goldAccepted=false | B: - (rank -, score 0, cov 0, raw 0) |
 | dev-alias-2 | entity_alias | support | SUPPORT; top=dev#5; goldAccepted=true | INSUFFICIENT; top=dev#5; goldAccepted=false | INSUFFICIENT; top=dev#5; goldAccepted=false | B: - (rank -, score 0, cov 0, raw 0) |
-| dev-multi-1 | multi_clause | support | INSUFFICIENT; top=dev#7; goldAccepted=false | INSUFFICIENT; top=dev#7; goldAccepted=false | INSUFFICIENT; top=dev#7; goldAccepted=false | B: - (rank -, score 0, cov 0, raw 0) |
+| dev-multi-1 | multi_clause | support | INSUFFICIENT; top=dev#7; goldAccepted=false | SUPPORT; top=dev#7; goldAccepted=true | SUPPORT; top=dev#7; goldAccepted=true | B: dev#7 (rank 1, score 1, cov 1, raw 0.836) |
 | dev-multi-2 | multi_clause | support | SUPPORT; top=dev#7; goldAccepted=true | SUPPORT; top=dev#7; goldAccepted=true | SUPPORT; top=dev#7; goldAccepted=true | B: dev#7 (rank 1, score 1, cov 0.8927, raw 0.5093) |
 | dev-syn-1 | chinese_synonym | support | SUPPORT; top=dev#9; goldAccepted=true | INSUFFICIENT; top=dev#9; goldAccepted=false | INSUFFICIENT; top=dev#9; goldAccepted=false | B: - (rank -, score 0, cov 0, raw 0) |
 | dev-syn-2 | chinese_synonym | support | SUPPORT; top=dev#10; goldAccepted=true | INSUFFICIENT; top=dev#10; goldAccepted=false | INSUFFICIENT; top=dev#10; goldAccepted=false | B: - (rank -, score 0, cov 0, raw 0) |

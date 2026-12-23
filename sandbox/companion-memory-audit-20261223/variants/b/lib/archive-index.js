@@ -31,6 +31,11 @@ const CONTENT_EXCEPTIONS = new Set([
   '归还', '还回', '还清', '还款', '还书', '还钱', '还给', '偿还',
   '首都', '都市', '太阳', '太极', '成就', '和平', '和谐', '及时',
 ])
+// Strong-CJK evidence channel (dev-derived lower bound, not a tuned official
+// threshold): on dev, every true positive that met score>=0.8 and canonical
+// coverage>=0.7 matched at least 5 content tokens; dev insufficient queries
+// had no strong-pass candidate at N=1..6.
+export const STRONG_CHANNEL_MIN_CONTENT_TOKENS = 5
 
 export function classifyCueToken(token) {
   if (!token) return 'content'
@@ -218,6 +223,10 @@ export class ArchiveIndex {
       top_candidate_id: null,
       top_candidate_rare_tokens: [],
       accepted_candidate_rare_tokens: [],
+      accepted_channel: null,
+      top_candidate_content_matched: 0,
+      accepted_candidate_content_matched: 0,
+      accepted_candidate_gate_channel: null,
       rareHit: false,
       scored: this.entries.length,
       degraded: this.degraded,
@@ -243,6 +252,7 @@ export class ArchiveIndex {
     const scores = new Map()
     const rawCovers = new Map()
     const contentCovers = new Map()
+    const contentMatchedByEntry = new Map()
     let scoreNorm = 0
     let rawCoverageDenom = 0
     let canonicalCoverageDenom = 0
@@ -277,6 +287,7 @@ export class ArchiveIndex {
         const entry = this.entries[idx]
         const tf = entry.tf.get(token) ?? 0
         if (tf === 0) continue
+        if (isContent) contentMatchedByEntry.set(idx, (contentMatchedByEntry.get(idx) ?? 0) + 1)
         const norm = 1 - this.config.b + (this.config.b * entry.len) / avgdl
         const partial = idf * ((tf * (this.config.k1 + 1)) / (tf + this.config.k1 * norm))
         scores.set(idx, (scores.get(idx) ?? 0) + partial)
@@ -299,6 +310,18 @@ export class ArchiveIndex {
       const finalCoverage = Math.min(1, coverage)
       const topRareHit = rareMatched.has(idx)
       const pureCjkStrong = !result.hasLatinCue && finalScore >= 0.8 && finalCoverage >= 0.7
+      const contentMatched = contentMatchedByEntry.get(idx) ?? 0
+      const rarePass = topRareHit &&
+        (result.hasLatinCue || pureCjkStrong) &&
+        finalScore >= this.config.minScore &&
+        finalCoverage >= this.config.minCoverage
+      const strongCjkPass = !result.hasLatinCue &&
+        finalScore >= 0.8 &&
+        finalCoverage >= 0.7 &&
+        contentMatched >= STRONG_CHANNEL_MIN_CONTENT_TOKENS &&
+        finalScore >= this.config.minScore &&
+        finalCoverage >= this.config.minCoverage
+      const gateChannel = rarePass ? 'rare' : (strongCjkPass ? 'strong_cjk' : null)
       ranked.push({
         entry,
         score: finalScore,
@@ -306,10 +329,11 @@ export class ArchiveIndex {
         rawCoverage: Math.min(1, rawCoverage),
         topRareHit,
         rareTokens: rareTokensByEntry.get(idx) ?? [],
-        gatePass: topRareHit &&
-          (result.hasLatinCue || pureCjkStrong) &&
-          finalScore >= this.config.minScore &&
-          finalCoverage >= this.config.minCoverage,
+        contentMatched,
+        rarePass,
+        strongCjkPass,
+        gateChannel,
+        gatePass: Boolean(gateChannel),
       })
     }
     // 冷召回：只用分数排序，同分按 id 升序（稳定、可复现）。
@@ -326,6 +350,10 @@ export class ArchiveIndex {
       raw_coverage: Number(row.rawCoverage.toFixed(4)),
       rare_hit: Boolean(row.topRareHit),
       rare_tokens: [...row.rareTokens],
+      content_matched_count: row.contentMatched,
+      rare_pass: Boolean(row.rarePass),
+      strong_channel: Boolean(row.strongCjkPass),
+      gate_channel: row.gateChannel,
       excerpt: excerptOf(row.entry.text, cueTokens, width),
     })
 
@@ -343,6 +371,10 @@ export class ArchiveIndex {
     result.accepted_candidate_coverage = acceptedRow ? Number(acceptedRow.coverage.toFixed(4)) : 0
     result.accepted_candidate_raw_coverage = acceptedRow ? Number(acceptedRow.rawCoverage.toFixed(4)) : 0
     result.accepted_candidate_rare_tokens = acceptedRow ? [...acceptedRow.rareTokens] : []
+    result.accepted_channel = acceptedRow?.gateChannel ?? null
+    result.accepted_candidate_gate_channel = acceptedRow?.gateChannel ?? null
+    result.top_candidate_content_matched = topRow?.contentMatched ?? 0
+    result.accepted_candidate_content_matched = acceptedRow?.contentMatched ?? 0
 
     // 判定"已定位"需要四个条件同时成立（按候选逐条判定，取排名最高通过者）：
     // ① 命中稀有词 ② 分数过线 ③ 线索权重覆盖够 ④ 线索含拉丁/数字，或纯中文时覆盖率高到

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T06:45:05.897Z",
+  "generated_at": "2026-12-23T06:52:46.826Z",
   "note": [
     "Dev synthetic/anonymous sandbox only; no production archive/records read.",
     "No thresholds were changed; A is the baseline, B/C use role coverage and candidate-level rareGate.",
@@ -573,14 +573,14 @@
         "support_queries": 12,
         "insufficient_queries": 2,
         "recall_at_3_candidates": "12/12",
-        "correct_support_gold_any": "5/12",
-        "top1_correct_support": "5/12",
-        "support_false_refusal": "7/12",
+        "correct_support_gold_any": "6/12",
+        "top1_correct_support": "6/12",
+        "support_false_refusal": "6/12",
         "support_wrong_accepted": "0/12",
         "insufficient_false_support": "0/2",
         "insufficient_correct_refusal": "2/2",
         "unread_total": 0,
-        "avg_result_bytes": 1218.21
+        "avg_result_bytes": 1622.21
       },
       "by_category": {
         "negation": {
@@ -623,9 +623,9 @@
           "total": 3,
           "support": 3,
           "insufficient": 0,
-          "support_gold_accepted": 2,
-          "support_gold_top1": 2,
-          "support_false_refusal": 1,
+          "support_gold_accepted": 3,
+          "support_gold_top1": 3,
+          "support_false_refusal": 0,
           "support_wrong_accepted": 0,
           "insufficient_false_support": 0,
           "insufficient_correct_refusal": 0,
@@ -687,7 +687,7 @@
           "recall_at_3": true,
           "item_count": 1,
           "candidate_count": 2,
-          "result_bytes": 1420
+          "result_bytes": 1821
         },
         {
           "qid": "dev-neg-2",
@@ -715,7 +715,7 @@
           "recall_at_3": false,
           "item_count": 0,
           "candidate_count": 0,
-          "result_bytes": 494
+          "result_bytes": 630
         },
         {
           "qid": "dev-neg-3",
@@ -743,7 +743,7 @@
           "recall_at_3": false,
           "item_count": 0,
           "candidate_count": 1,
-          "result_bytes": 803
+          "result_bytes": 1026
         },
         {
           "qid": "dev-unit-1",
@@ -775,7 +775,7 @@
           "recall_at_3": true,
           "item_count": 1,
           "candidate_count": 2,
-          "result_bytes": 1401
+          "result_bytes": 1802
         },
         {
           "qid": "dev-unit-2",
@@ -807,7 +807,7 @@
           "recall_at_3": true,
           "item_count": 1,
           "candidate_count": 2,
-          "result_bytes": 1432
+          "result_bytes": 1833
         },
         {
           "qid": "dev-alias-1",
@@ -837,7 +837,7 @@
           "recall_at_3": true,
           "item_count": 0,
           "candidate_count": 2,
-          "result_bytes": 1070
+          "result_bytes": 1380
         },
         {
           "qid": "dev-alias-2",
@@ -867,7 +867,7 @@
           "recall_at_3": true,
           "item_count": 0,
           "candidate_count": 2,
-          "result_bytes": 1094
+          "result_bytes": 1404
         },
         {
           "qid": "dev-multi-1",
@@ -878,26 +878,29 @@
             "dev#7"
           ],
           "note": "多子句干扰",
-          "raw_accepted": false,
-          "verdict": "INSUFFICIENT",
+          "raw_accepted": true,
+          "verdict": "SUPPORT",
           "rare_hit": false,
           "best_score": 1,
           "best_coverage": 1,
           "best_raw_coverage": 0.836,
-          "accepted_candidate_id": null,
-          "accepted_candidate_rank": null,
-          "accepted_candidate_score": 0,
-          "accepted_candidate_coverage": 0,
-          "accepted_candidate_raw_coverage": 0,
+          "accepted_candidate_id": "dev#7",
+          "accepted_candidate_rank": 1,
+          "accepted_candidate_score": 1,
+          "accepted_candidate_coverage": 1,
+          "accepted_candidate_raw_coverage": 0.836,
           "top_id": "dev#7",
           "top_truncated": false,
-          "accepted_ids": [],
-          "accepted_gold_any": false,
-          "accepted_gold_top": false,
+          "accepted_ids": [
+            "dev#7",
+            "dev#8"
+          ],
+          "accepted_gold_any": true,
+          "accepted_gold_top": true,
           "recall_at_3": true,
-          "item_count": 0,
+          "item_count": 2,
           "candidate_count": 4,
-          "result_bytes": 1743
+          "result_bytes": 3080
         },
         {
           "qid": "dev-multi-2",
@@ -931,7 +934,7 @@
           "recall_at_3": true,
           "item_count": 2,
           "candidate_count": 2,
-          "result_bytes": 1828
+          "result_bytes": 2322
         },
         {
           "qid": "dev-syn-1",
@@ -961,7 +964,7 @@
           "recall_at_3": true,
           "item_count": 0,
           "candidate_count": 2,
-          "result_bytes": 1081
+          "result_bytes": 1391
         },
         {
           "qid": "dev-syn-2",
@@ -991,7 +994,7 @@
           "recall_at_3": true,
           "item_count": 0,
           "candidate_count": 2,
-          "result_bytes": 1064
+          "result_bytes": 1374
         },
         {
           "qid": "dev-long-1",
@@ -1021,7 +1024,7 @@
           "recall_at_3": true,
           "item_count": 0,
           "candidate_count": 1,
-          "result_bytes": 878
+          "result_bytes": 1101
         },
         {
           "qid": "dev-long-2",
@@ -1051,7 +1054,7 @@
           "recall_at_3": true,
           "item_count": 0,
           "candidate_count": 3,
-          "result_bytes": 1430
+          "result_bytes": 1827
         },
         {
           "qid": "dev-multi-3",
@@ -1083,7 +1086,7 @@
           "recall_at_3": true,
           "item_count": 1,
           "candidate_count": 2,
-          "result_bytes": 1317
+          "result_bytes": 1720
         }
       ]
     },
@@ -1108,14 +1111,14 @@
         "support_queries": 12,
         "insufficient_queries": 2,
         "recall_at_3_candidates": "12/12",
-        "correct_support_gold_any": "5/12",
-        "top1_correct_support": "5/12",
-        "support_false_refusal": "7/12",
+        "correct_support_gold_any": "6/12",
+        "top1_correct_support": "6/12",
+        "support_false_refusal": "6/12",
         "support_wrong_accepted": "0/12",
         "insufficient_false_support": "0/2",
         "insufficient_correct_refusal": "2/2",
         "unread_total": 0,
-        "avg_result_bytes": 1431.64
+        "avg_result_bytes": 1838.29
       },
       "by_category": {
         "negation": {
@@ -1158,9 +1161,9 @@
           "total": 3,
           "support": 3,
           "insufficient": 0,
-          "support_gold_accepted": 2,
-          "support_gold_top1": 2,
-          "support_false_refusal": 1,
+          "support_gold_accepted": 3,
+          "support_gold_top1": 3,
+          "support_false_refusal": 0,
           "support_wrong_accepted": 0,
           "insufficient_false_support": 0,
           "insufficient_correct_refusal": 0,
@@ -1222,7 +1225,7 @@
           "recall_at_3": true,
           "item_count": 1,
           "candidate_count": 2,
-          "result_bytes": 1642
+          "result_bytes": 2043
         },
         {
           "qid": "dev-neg-2",
@@ -1250,7 +1253,7 @@
           "recall_at_3": false,
           "item_count": 0,
           "candidate_count": 0,
-          "result_bytes": 655
+          "result_bytes": 791
         },
         {
           "qid": "dev-neg-3",
@@ -1278,7 +1281,7 @@
           "recall_at_3": false,
           "item_count": 0,
           "candidate_count": 1,
-          "result_bytes": 988
+          "result_bytes": 1211
         },
         {
           "qid": "dev-unit-1",
@@ -1310,7 +1313,7 @@
           "recall_at_3": true,
           "item_count": 1,
           "candidate_count": 2,
-          "result_bytes": 1623
+          "result_bytes": 2024
         },
         {
           "qid": "dev-unit-2",
@@ -1342,7 +1345,7 @@
           "recall_at_3": true,
           "item_count": 1,
           "candidate_count": 2,
-          "result_bytes": 1654
+          "result_bytes": 2055
         },
         {
           "qid": "dev-alias-1",
@@ -1372,7 +1375,7 @@
           "recall_at_3": true,
           "item_count": 0,
           "candidate_count": 2,
-          "result_bytes": 1279
+          "result_bytes": 1589
         },
         {
           "qid": "dev-alias-2",
@@ -1402,7 +1405,7 @@
           "recall_at_3": true,
           "item_count": 0,
           "candidate_count": 2,
-          "result_bytes": 1303
+          "result_bytes": 1613
         },
         {
           "qid": "dev-multi-1",
@@ -1413,26 +1416,29 @@
             "dev#7"
           ],
           "note": "多子句干扰",
-          "raw_accepted": false,
-          "verdict": "INSUFFICIENT",
+          "raw_accepted": true,
+          "verdict": "SUPPORT",
           "rare_hit": false,
           "best_score": 1,
           "best_coverage": 1,
           "best_raw_coverage": 0.836,
-          "accepted_candidate_id": null,
-          "accepted_candidate_rank": null,
-          "accepted_candidate_score": 0,
-          "accepted_candidate_coverage": 0,
-          "accepted_candidate_raw_coverage": 0,
+          "accepted_candidate_id": "dev#7",
+          "accepted_candidate_rank": 1,
+          "accepted_candidate_score": 1,
+          "accepted_candidate_coverage": 1,
+          "accepted_candidate_raw_coverage": 0.836,
           "top_id": "dev#7",
           "top_truncated": false,
-          "accepted_ids": [],
-          "accepted_gold_any": false,
-          "accepted_gold_top": false,
+          "accepted_ids": [
+            "dev#7",
+            "dev#8"
+          ],
+          "accepted_gold_any": true,
+          "accepted_gold_top": true,
           "recall_at_3": true,
-          "item_count": 0,
+          "item_count": 2,
           "candidate_count": 4,
-          "result_bytes": 1999
+          "result_bytes": 3373
         },
         {
           "qid": "dev-multi-2",
@@ -1466,7 +1472,7 @@
           "recall_at_3": true,
           "item_count": 2,
           "candidate_count": 2,
-          "result_bytes": 2074
+          "result_bytes": 2568
         },
         {
           "qid": "dev-syn-1",
@@ -1496,7 +1502,7 @@
           "recall_at_3": true,
           "item_count": 0,
           "candidate_count": 2,
-          "result_bytes": 1290
+          "result_bytes": 1600
         },
         {
           "qid": "dev-syn-2",
@@ -1526,7 +1532,7 @@
           "recall_at_3": true,
           "item_count": 0,
           "candidate_count": 2,
-          "result_bytes": 1273
+          "result_bytes": 1583
         },
         {
           "qid": "dev-long-1",
@@ -1556,7 +1562,7 @@
           "recall_at_3": true,
           "item_count": 0,
           "candidate_count": 1,
-          "result_bytes": 1062
+          "result_bytes": 1285
         },
         {
           "qid": "dev-long-2",
@@ -1586,7 +1592,7 @@
           "recall_at_3": true,
           "item_count": 0,
           "candidate_count": 3,
-          "result_bytes": 1662
+          "result_bytes": 2059
         },
         {
           "qid": "dev-multi-3",
@@ -1618,7 +1624,7 @@
           "recall_at_3": true,
           "item_count": 1,
           "candidate_count": 2,
-          "result_bytes": 1539
+          "result_bytes": 1942
         }
       ]
     }
