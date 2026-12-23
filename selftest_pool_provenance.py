@@ -111,6 +111,43 @@ def main():
         "expected": "SUPPORT with pool_complete=false and dropped_ids populated",
     })
 
+    # 6. A truncation must not hide a refutation already inside the pool:
+    # the conflicting sentence is before the cap, the support is after it.
+    # The verdict stays CONFLICT (never UNREAD), with pool_complete=false,
+    # and dropped_ids is deterministic across identical runs.
+    q2 = "线长 400 厘米吗？"
+    conflict_first = [
+        section("conflict", "记录标示实测总长 400 米。"),
+        section("filler1", "今天天气还算不错。"),
+        section("filler2", "楼下新开了一家书店。"),
+        section("support", "记录标示实测总长 400 厘米。"),
+    ]
+    stats = {}
+    pool = D.evidence_pool(q2, conflict_first, max_lines=2, stats=stats)
+    out = D.judge(q2, pool, pool_stats=stats)
+    stats_repeat = {}
+    D.evidence_pool(q2, conflict_first, max_lines=2, stats=stats_repeat)
+    results.append({
+        "case": "conflict_before_cap_is_not_masked_by_truncation",
+        "passed": (
+            out.get("verdict") == "CONFLICT"
+            and out.get("verdict_pre_truncation") is None
+            and out.get("pool_complete") is False
+            and stats.get("truncated") is True
+            and "support" in stats.get("dropped_ids", [])
+            and stats.get("dropped_ids") == stats_repeat.get("dropped_ids")
+            and stats == stats_repeat
+        ),
+        "detail": {
+            "verdict": out.get("verdict"),
+            "verdict_pre_truncation": out.get("verdict_pre_truncation"),
+            "pool_complete": out.get("pool_complete"),
+            "stats": stats,
+            "stats_repeat": stats_repeat,
+        },
+        "expected": "CONFLICT before cap stays CONFLICT, pool_complete=false, dropped_ids includes support and is stable across runs",
+    })
+
     passed = sum(1 for r in results if r["passed"])
     summary = {
         "total": len(results),
