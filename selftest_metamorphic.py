@@ -11,8 +11,9 @@ Five small cases exercise:
 
 Case 5 verifies the fail-loud contract: a supporting sentence dropped by the cap
 must not make the verdict silently INSUFFICIENT; it becomes UNREAD and reports
-the dropped fact id. The script prints per-case PASS/FAIL plus a JSON block
-containing every pool's stats.
+the dropped fact id and the machine-readable cause. Cases 4 and 5 also check the
+paired pre/post truncation fields. The script prints per-case PASS/FAIL plus a
+JSON block containing every pool's stats.
 """
 
 import json
@@ -37,6 +38,8 @@ def run_pool(question, sections, max_lines):
     return {
         "verdict": out.get("verdict"),
         "verdict_pre_truncation": out.get("verdict_pre_truncation"),
+        "verdict_post_truncation": out.get("verdict_post_truncation"),
+        "verdict_unread_cause": out.get("verdict_unread_cause"),
         "pool_complete": out.get("pool_complete"),
         "pool_ids": [item.get("id") for item in pool],
         "pool_stats": stats,
@@ -79,7 +82,10 @@ def main():
         "passed": base["verdict"] == "SUPPORT" and below["verdict"] == base["verdict"]
         and below["pool_stats"]["pool_size"] == 2
         and below["pool_stats"]["cap_hit"] is False
-        and below["pool_stats"]["dropped_sentences"] == 0,
+        and below["pool_stats"]["dropped_sentences"] == 0
+        and below["verdict_pre_truncation"] == "SUPPORT"
+        and below["verdict_post_truncation"] == "SUPPORT"
+        and below["verdict_unread_cause"] is None,
         "runs": {"baseline": base, "with_filler": below},
         "expected": "baseline=SUPPORT; with_filler=SUPPORT; no truncation",
     })
@@ -95,6 +101,9 @@ def main():
         and beyond["pool_stats"]["pool_size"] == 2
         and beyond["pool_stats"]["truncated"] is True
         and beyond["pool_complete"] is False
+        and beyond["verdict_pre_truncation"] == "SUPPORT"
+        and beyond["verdict_post_truncation"] == "SUPPORT"
+        and beyond["verdict_unread_cause"] is None
         and "filler3" in beyond["pool_stats"]["dropped_ids"],
         "runs": {"baseline": base, "with_fillers_after_fact": beyond},
         "expected": "SUPPORT unchanged; cap stats report dropped filler ids",
@@ -112,6 +121,8 @@ def main():
         "case": "pool_completeness_fact_after_cap",
         "passed": after_cap["verdict"] == "UNREAD"
         and after_cap["verdict_pre_truncation"] == "INSUFFICIENT"
+        and after_cap["verdict_post_truncation"] == "UNREAD"
+        and after_cap["verdict_unread_cause"] == "evidence_pool_truncated"
         and after_cap["pool_complete"] is False
         and after_cap["pool_stats"]["truncated"] is True
         and "fact" in after_cap["pool_stats"]["dropped_ids"],

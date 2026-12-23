@@ -374,6 +374,8 @@ export function registerMemoryTools(ctx, options) {
                   accepted: archiveStrong,
                   raw_accepted: archiveRawAccepted,
                   verdict: archiveVerdict,
+                  // 只有归档索引 provenance 截断会产生 UNREAD；与 verdict 并排给机器可读原因。
+                  verdict_unread_cause: archiveVerdict === 'UNREAD' ? 'entry_truncated' : null,
                   verdict_pre_provenance: archivePreProvenance,
                   entry_truncated_count: archiveResult.entry_truncated_count ?? 0,
                   dropped_entries: archiveResult.dropped_entries ?? 0,

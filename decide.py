@@ -21,6 +21,7 @@ decide.py —— 证据判定层（三态）
 """
 
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -1419,7 +1420,8 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None,
     两者有任一时，省略 max_lines 仍沿用兼容默认 400。
 
     stats 不为 None 时写入池统计：pool_size / max_lines / cap_hit / truncated /
-    eligible_sentences / dropped_sentences / dropped_ids / candidate_sections。
+    eligible_sentences / dropped_sentences / dropped_ids / dropped_ids_digest /
+    candidate_sections。max_lines 数的是通过筛选后的 eligible 句（不是扫描行数）。
     """
     if max_lines is _MAX_LINES_UNSET:
         if not topic_terms and not pred_terms:
@@ -1486,6 +1488,12 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None,
             "eligible_sentences": eligible,
             "dropped_sentences": dropped_sentences,
             "dropped_ids": dropped_ids,
+            # dropped_ids 的稳定摘要：同样被截的 id 列表重跑得到同一个值，
+            # 不同 cap 的运行可以只 diff 这个字段看丢弃集合有没有变。
+            "dropped_ids_digest": (
+                hashlib.sha256(json.dumps(dropped_ids, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+                if dropped_ids else None
+            ),
             "candidate_sections": len(sections),
         })
     return pool
@@ -1586,9 +1594,18 @@ def judge(question, sections, top_n=8, min_sim=0.12, title_bonus=True, use_rrf=F
             out["pool_stats"] = pool_stats
             truncated = bool(pool_stats.get("truncated"))
             out["pool_complete"] = not truncated
-            if truncated and out.get("verdict") == "INSUFFICIENT":
-                out["verdict_pre_truncation"] = "INSUFFICIENT"
-                out["verdict"] = "UNREAD"
+            verdict = out.get("verdict")
+            # 截断前后的判定成对出现（不截断或未改判时两者相等），调用方不需要猜哪个键存在。
+            pre = verdict
+            cause = None
+            if truncated and verdict == "INSUFFICIENT":
+                verdict = "UNREAD"
+                cause = "evidence_pool_truncated"
+            out["verdict"] = verdict
+            out["verdict_pre_truncation"] = pre
+            out["verdict_post_truncation"] = verdict
+            # 只有 UNREAD 带原因；另一种原因 entry_truncated 来自归档索引 provenance 路径。
+            out["verdict_unread_cause"] = cause
         return out
 
     if is_open_question(question):

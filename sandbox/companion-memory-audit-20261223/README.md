@@ -35,7 +35,7 @@ D 没有改任何阈值；D 别名表为汐提供的数据 `data/alias_registry_
 - `out/original_selfcheck_a/b/c.txt`：原插件 `selfcheck.mjs` 对 A/B/C 的回归结果（均 41/41）
 - `diffs/`：A→B 的 archive-index / engine 分离 diff、B→C 的 archive-index diff
 
-Verdict 映射：raw accepted → `SUPPORT`；C 中 raw accepted 且 top item `entry_truncated=true` → `UNREAD`；其余 → `INSUFFICIENT`。`false_conflict` 对 archive-index 不适用，记为 0 / N/A。`recall_at_3` 用 accepted items（否则 candidates）的 top-3 是否含 gold id。
+Verdict 映射：raw accepted → `SUPPORT`；C 中 raw accepted 且 top item `entry_truncated=true` → `UNREAD`；其余 → `INSUFFICIENT`。`tools.js`（C/D）在 `channels.archive.verdict` 旁给出 `verdict_unread_cause`：`UNREAD` → `entry_truncated`，其余 → `null`（与根仓 `decide.judge()` 的 `evidence_pool_truncated` 对应，两种 UNREAD 原因都有机器可读字段）。`false_conflict` 对 archive-index 不适用，记为 0 / N/A。`recall_at_3` 用 accepted items（否则 candidates）的 top-3 是否含 gold id。
 
 ## 运行
 

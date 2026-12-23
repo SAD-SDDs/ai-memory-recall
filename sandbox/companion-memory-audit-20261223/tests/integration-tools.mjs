@@ -77,6 +77,7 @@ check(
     unread.channels.archive.accepted === false &&
     unread.channels.archive.raw_accepted === true &&
     unread.channels.archive.verdict === 'UNREAD' &&
+    unread.channels.archive.verdict_unread_cause === 'entry_truncated' &&
     unread.channels.archive.verdict_pre_provenance === 'SUPPORT' &&
     unread.channels.archive.raw_items >= 1 &&
     unread.channels.archive.emitted_items === 0 &&
@@ -101,6 +102,7 @@ check(
     normal.items.some((item) => item.source === 'archive' && item.id === 'heldout#3') &&
     normal.channels.archive.accepted === true &&
     normal.channels.archive.verdict === 'SUPPORT' &&
+    normal.channels.archive.verdict_unread_cause === null &&
     normal.channels.archive.verdict_pre_provenance === 'SUPPORT' &&
     normal.channels.archive.raw_accepted === true,
   JSON.stringify({ status: normal.status, items: normal.items, archive: normal.channels.archive }),
@@ -118,6 +120,7 @@ check(
     tailMiss.channels.archive.accepted === false &&
     tailMiss.channels.archive.raw_accepted === false &&
     tailMiss.channels.archive.verdict === 'INSUFFICIENT' &&
+    tailMiss.channels.archive.verdict_unread_cause === null &&
     tailMiss.channels.archive.verdict_pre_provenance === 'INSUFFICIENT',
   JSON.stringify({ status: tailMiss.status, items: tailMiss.items, archive: tailMiss.channels.archive }),
 )

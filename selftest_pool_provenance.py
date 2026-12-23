@@ -51,11 +51,15 @@ def main():
             and stats.get("dropped_ids") == ["line401"]
             and out.get("verdict") == "UNREAD"
             and out.get("verdict_pre_truncation") == "INSUFFICIENT"
+            and out.get("verdict_post_truncation") == "UNREAD"
+            and out.get("verdict_unread_cause") == "evidence_pool_truncated"
             and out.get("pool_complete") is False
         ),
         "detail": {"pool_size": len(pool), "stats": stats,
                    "verdict": out.get("verdict"),
                    "verdict_pre_truncation": out.get("verdict_pre_truncation"),
+                   "verdict_post_truncation": out.get("verdict_post_truncation"),
+                   "verdict_unread_cause": out.get("verdict_unread_cause"),
                    "pool_complete": out.get("pool_complete")},
         "expected": "UNREAD, truncated=true, dropped_ids=[line401], not silent INSUFFICIENT",
     })
@@ -71,6 +75,9 @@ def main():
             and stats.get("truncated") is False
             and stats.get("eligible_sentences") == 401
             and out.get("verdict") == "SUPPORT"
+            and out.get("verdict_pre_truncation") == "SUPPORT"
+            and out.get("verdict_post_truncation") == "SUPPORT"
+            and out.get("verdict_unread_cause") is None
             and out.get("pool_complete") is True
         ),
         "detail": {"pool_size": len(pool), "stats": stats,
@@ -131,21 +138,172 @@ def main():
         "case": "conflict_before_cap_is_not_masked_by_truncation",
         "passed": (
             out.get("verdict") == "CONFLICT"
-            and out.get("verdict_pre_truncation") is None
+            and out.get("verdict_pre_truncation") == "CONFLICT"
+            and out.get("verdict_post_truncation") == "CONFLICT"
+            and out.get("verdict_unread_cause") is None
             and out.get("pool_complete") is False
             and stats.get("truncated") is True
             and "support" in stats.get("dropped_ids", [])
             and stats.get("dropped_ids") == stats_repeat.get("dropped_ids")
+            and isinstance(stats.get("dropped_ids_digest"), str)
+            and len(stats.get("dropped_ids_digest")) == 16
+            and stats.get("dropped_ids_digest") == stats_repeat.get("dropped_ids_digest")
             and stats == stats_repeat
         ),
         "detail": {
             "verdict": out.get("verdict"),
             "verdict_pre_truncation": out.get("verdict_pre_truncation"),
+            "verdict_post_truncation": out.get("verdict_post_truncation"),
+            "verdict_unread_cause": out.get("verdict_unread_cause"),
             "pool_complete": out.get("pool_complete"),
             "stats": stats,
             "stats_repeat": stats_repeat,
         },
-        "expected": "CONFLICT before cap stays CONFLICT, pool_complete=false, dropped_ids includes support and is stable across runs",
+        "expected": "CONFLICT before cap stays CONFLICT (paired pre/post equal, cause null), pool_complete=false, dropped_ids and digest are stable across runs",
+    })
+
+    # 7. Cap boundary, included side: a conflict sitting exactly at the
+    # max_lines-th eligible sentence is still inside the pool.
+    boundary_sections = [
+        section("filler1", "今天天气还算不错。"),
+        section("atcap", "记录标示实测总长 400 米。"),
+        section("pastcap", "记录标示实测总长 400 厘米。"),
+    ]
+    stats = {}
+    pool = D.evidence_pool(q2, boundary_sections, max_lines=2, stats=stats)
+    out = D.judge(q2, pool, pool_stats=stats)
+    results.append({
+        "case": "conflict_at_cap_is_included",
+        "passed": (
+            [item["id"] for item in pool] == ["filler1", "atcap"]
+            and len(pool) == 2
+            and stats.get("eligible_sentences") == 3
+            and stats.get("truncated") is True
+            and stats.get("dropped_ids") == ["pastcap"]
+            and stats.get("dropped_ids_digest") is not None
+            and out.get("verdict") == "CONFLICT"
+            and out.get("verdict_pre_truncation") == "CONFLICT"
+            and out.get("verdict_post_truncation") == "CONFLICT"
+            and out.get("verdict_unread_cause") is None
+            and out.get("pool_complete") is False
+        ),
+        "detail": {"pool_ids": [item["id"] for item in pool], "stats": stats,
+                   "verdict": out.get("verdict"),
+                   "verdict_pre_truncation": out.get("verdict_pre_truncation"),
+                   "verdict_post_truncation": out.get("verdict_post_truncation"),
+                   "verdict_unread_cause": out.get("verdict_unread_cause"),
+                   "pool_complete": out.get("pool_complete")},
+        "expected": "the max_lines-th eligible sentence is in the pool: CONFLICT, pool_complete=false, only pastcap dropped",
+    })
+
+    # 8. Cap boundary, excluded side: the same conflict one eligible sentence
+    # later is dropped. The pool is incomplete, so INSUFFICIENT must surface as
+    # UNREAD with the explicit cause rather than a silent "no evidence".
+    shifted_sections = [
+        section("filler1", "今天天气还算不错。"),
+        section("filler2", "楼下新开了一家书店。"),
+        section("pastcap", "记录标示实测总长 400 米。"),
+    ]
+    stats = {}
+    pool = D.evidence_pool(q2, shifted_sections, max_lines=2, stats=stats)
+    out = D.judge(q2, pool, pool_stats=stats)
+    results.append({
+        "case": "conflict_past_cap_becomes_unread_with_cause",
+        "passed": (
+            [item["id"] for item in pool] == ["filler1", "filler2"]
+            and stats.get("truncated") is True
+            and stats.get("dropped_ids") == ["pastcap"]
+            and out.get("verdict") == "UNREAD"
+            and out.get("verdict_pre_truncation") == "INSUFFICIENT"
+            and out.get("verdict_post_truncation") == "UNREAD"
+            and out.get("verdict_unread_cause") == "evidence_pool_truncated"
+            and out.get("pool_complete") is False
+        ),
+        "detail": {"pool_ids": [item["id"] for item in pool], "stats": stats,
+                   "verdict": out.get("verdict"),
+                   "verdict_pre_truncation": out.get("verdict_pre_truncation"),
+                   "verdict_post_truncation": out.get("verdict_post_truncation"),
+                   "verdict_unread_cause": out.get("verdict_unread_cause"),
+                   "pool_complete": out.get("pool_complete")},
+        "expected": "UNREAD from INSUFFICIENT after truncation, cause=evidence_pool_truncated, pool_complete=false",
+    })
+
+    # 9. The cap counts eligible sentences, not scanned lines: sentences that
+    # fail the predicate filter never enter the pool and never consume budget.
+    noise_section = section(
+        "noise",
+        "今天天气还算不错。楼下新开了一家书店。晚饭吃的是青菜面。",
+    )
+    fact_section = section("fact", "实际结果是部署已经通过了。")
+    stats = {}
+    pool = D.evidence_pool(q, [noise_section, fact_section], pred_terms=["通过"], max_lines=1, stats=stats)
+    out = D.judge(q, pool, pool_stats=stats)
+    results.append({
+        "case": "cap_counts_eligible_sentences_not_scanned",
+        "passed": (
+            [item["id"] for item in pool] == ["fact"]
+            and stats.get("eligible_sentences") == 1
+            and stats.get("truncated") is False
+            and stats.get("dropped_sentences") == 0
+            and stats.get("dropped_ids") == []
+            and stats.get("dropped_ids_digest") is None
+            and out.get("verdict") == "SUPPORT"
+            and out.get("verdict_pre_truncation") == "SUPPORT"
+            and out.get("verdict_post_truncation") == "SUPPORT"
+            and out.get("verdict_unread_cause") is None
+            and out.get("pool_complete") is True
+        ),
+        "detail": {"pool_ids": [item["id"] for item in pool], "stats": stats,
+                   "verdict": out.get("verdict"),
+                   "verdict_pre_truncation": out.get("verdict_pre_truncation"),
+                   "verdict_post_truncation": out.get("verdict_post_truncation"),
+                   "verdict_unread_cause": out.get("verdict_unread_cause"),
+                   "pool_complete": out.get("pool_complete")},
+        "expected": "pred-filtered noise does not consume max_lines=1: fact kept, SUPPORT, not truncated, digest null",
+    })
+
+    # 10. Paired pre/post fields + cause across the four states: clean SUPPORT,
+    # clean INSUFFICIENT, truncated SUPPORT and truncated INSUFFICIENT.
+    def judge_with(sections, cap):
+        st = {}
+        p = D.evidence_pool(q, sections, max_lines=cap, stats=st)
+        return D.judge(q, p, pool_stats=st)
+
+    clean_support = judge_with([fact_section], 400)
+    clean_insufficient = judge_with([section("f1", "今天天气还算不错。")], 400)
+    trunc_support = judge_with([fact_section, section("f2", "楼下新开了一家书店。"), section("f3", "晚饭吃的是青菜面。")], 1)
+    trunc_insufficient = judge_with([section("f4", "今天天气还算不错。"), section("f5", "楼下新开了一家书店。"), fact_section], 1)
+    results.append({
+        "case": "verdict_paired_fields_across_states",
+        "passed": (
+            clean_support.get("verdict") == "SUPPORT"
+            and clean_support.get("verdict_pre_truncation") == "SUPPORT"
+            and clean_support.get("verdict_post_truncation") == "SUPPORT"
+            and clean_support.get("verdict_unread_cause") is None
+            and clean_support.get("pool_complete") is True
+            and clean_insufficient.get("verdict") == "INSUFFICIENT"
+            and clean_insufficient.get("verdict_pre_truncation") == "INSUFFICIENT"
+            and clean_insufficient.get("verdict_post_truncation") == "INSUFFICIENT"
+            and clean_insufficient.get("verdict_unread_cause") is None
+            and clean_insufficient.get("pool_complete") is True
+            and trunc_support.get("verdict") == "SUPPORT"
+            and trunc_support.get("verdict_pre_truncation") == "SUPPORT"
+            and trunc_support.get("verdict_post_truncation") == "SUPPORT"
+            and trunc_support.get("verdict_unread_cause") is None
+            and trunc_support.get("pool_complete") is False
+            and trunc_insufficient.get("verdict") == "UNREAD"
+            and trunc_insufficient.get("verdict_pre_truncation") == "INSUFFICIENT"
+            and trunc_insufficient.get("verdict_post_truncation") == "UNREAD"
+            and trunc_insufficient.get("verdict_unread_cause") == "evidence_pool_truncated"
+            and trunc_insufficient.get("pool_complete") is False
+        ),
+        "detail": {
+            "clean_support": {k: clean_support.get(k) for k in ("verdict", "verdict_pre_truncation", "verdict_post_truncation", "verdict_unread_cause", "pool_complete")},
+            "clean_insufficient": {k: clean_insufficient.get(k) for k in ("verdict", "verdict_pre_truncation", "verdict_post_truncation", "verdict_unread_cause", "pool_complete")},
+            "trunc_support": {k: trunc_support.get(k) for k in ("verdict", "verdict_pre_truncation", "verdict_post_truncation", "verdict_unread_cause", "pool_complete")},
+            "trunc_insufficient": {k: trunc_insufficient.get(k) for k in ("verdict", "verdict_pre_truncation", "verdict_post_truncation", "verdict_unread_cause", "pool_complete")},
+        },
+        "expected": "pre/post always paired and equal unless INSUFFICIENT was masked; only UNREAD carries a cause",
     })
 
     passed = sum(1 for r in results if r["passed"])
