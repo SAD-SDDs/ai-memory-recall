@@ -1,0 +1,2430 @@
+{
+  "generated_at": "2026-12-23T06:45:05.948Z",
+  "note": "D1 content-only rareHit diagnostic on dev only; no thresholds changed",
+  "variants": {
+    "B": [
+      {
+        "qid": "dev-neg-1",
+        "category": "negation",
+        "expected": "support",
+        "gold_ids": [
+          "dev#1"
+        ],
+        "cue": "我现在还住在东区宿舍吗？",
+        "cue_roles": [
+          {
+            "token": "我现",
+            "role": "function"
+          },
+          {
+            "token": "现在",
+            "role": "content"
+          },
+          {
+            "token": "在还",
+            "role": "function"
+          },
+          {
+            "token": "还住",
+            "role": "function"
+          },
+          {
+            "token": "住在",
+            "role": "content"
+          },
+          {
+            "token": "在东",
+            "role": "function"
+          },
+          {
+            "token": "东区",
+            "role": "content"
+          },
+          {
+            "token": "区宿",
+            "role": "content"
+          },
+          {
+            "token": "宿舍",
+            "role": "content"
+          },
+          {
+            "token": "舍吗",
+            "role": "function"
+          }
+        ],
+        "top_candidate_id": "dev#1",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "现在",
+          "住在"
+        ],
+        "top_rare_hit": true,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_candidate_id": "dev#1",
+        "accepted_candidate_rank": 1,
+        "accepted_rare_tokens": [
+          "现在",
+          "住在"
+        ],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#1",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 0.3876,
+            "rare_hit": true,
+            "rare_tokens": [
+              "现在",
+              "住在"
+            ],
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#2",
+            "score": 0.7317,
+            "coverage": 0.5494,
+            "raw_coverage": 0.213,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-neg-2",
+        "category": "negation",
+        "expected": "insufficient",
+        "gold_ids": [],
+        "cue": "我搬走后还养着猫吗？",
+        "cue_roles": [
+          {
+            "token": "我搬",
+            "role": "function"
+          },
+          {
+            "token": "搬走",
+            "role": "content"
+          },
+          {
+            "token": "走后",
+            "role": "content"
+          },
+          {
+            "token": "后还",
+            "role": "function"
+          },
+          {
+            "token": "还养",
+            "role": "function"
+          },
+          {
+            "token": "养着",
+            "role": "content"
+          },
+          {
+            "token": "着猫",
+            "role": "content"
+          },
+          {
+            "token": "猫吗",
+            "role": "function"
+          }
+        ],
+        "top_candidate_id": null,
+        "top_candidate_rank": null,
+        "top_rare_tokens": [],
+        "top_rare_hit": false,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": []
+      },
+      {
+        "qid": "dev-neg-3",
+        "category": "negation",
+        "expected": "insufficient",
+        "gold_ids": [],
+        "cue": "我把旧木箱送给谁了？",
+        "cue_roles": [
+          {
+            "token": "我把",
+            "role": "function"
+          },
+          {
+            "token": "把旧",
+            "role": "function"
+          },
+          {
+            "token": "旧木",
+            "role": "content"
+          },
+          {
+            "token": "木箱",
+            "role": "content"
+          },
+          {
+            "token": "箱送",
+            "role": "content"
+          },
+          {
+            "token": "送给",
+            "role": "content"
+          },
+          {
+            "token": "给谁",
+            "role": "query-fragment"
+          },
+          {
+            "token": "谁了",
+            "role": "query-fragment"
+          }
+        ],
+        "top_candidate_id": "dev#2",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "旧木",
+          "木箱"
+        ],
+        "top_rare_hit": true,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#2",
+            "score": 1,
+            "coverage": 0.4162,
+            "raw_coverage": 0.192,
+            "rare_hit": true,
+            "rare_tokens": [
+              "旧木",
+              "木箱"
+            ],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-unit-1",
+        "category": "unit",
+        "expected": "support",
+        "gold_ids": [
+          "dev#3"
+        ],
+        "cue": "展厅入口宽度是多少？",
+        "cue_roles": [
+          {
+            "token": "展厅",
+            "role": "content"
+          },
+          {
+            "token": "厅入",
+            "role": "content"
+          },
+          {
+            "token": "入口",
+            "role": "content"
+          },
+          {
+            "token": "口宽",
+            "role": "content"
+          },
+          {
+            "token": "宽度",
+            "role": "content"
+          },
+          {
+            "token": "度是",
+            "role": "function"
+          },
+          {
+            "token": "是多",
+            "role": "function"
+          },
+          {
+            "token": "多少",
+            "role": "query-fragment"
+          }
+        ],
+        "top_candidate_id": "dev#3",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "展厅",
+          "厅入",
+          "入口",
+          "口宽",
+          "宽度"
+        ],
+        "top_rare_hit": true,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_candidate_id": "dev#3",
+        "accepted_candidate_rank": 1,
+        "accepted_rare_tokens": [
+          "展厅",
+          "厅入",
+          "入口",
+          "口宽",
+          "宽度"
+        ],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#3",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 0.6745,
+            "rare_hit": true,
+            "rare_tokens": [
+              "展厅",
+              "厅入",
+              "入口",
+              "口宽",
+              "宽度"
+            ],
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#4",
+            "score": 0.2347,
+            "coverage": 0,
+            "raw_coverage": 0.0943,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-unit-2",
+        "category": "unit",
+        "expected": "support",
+        "gold_ids": [
+          "dev#3"
+        ],
+        "cue": "展厅入口宽度是 2.8 厘米吗？",
+        "cue_roles": [
+          {
+            "token": "展厅",
+            "role": "content"
+          },
+          {
+            "token": "厅入",
+            "role": "content"
+          },
+          {
+            "token": "入口",
+            "role": "content"
+          },
+          {
+            "token": "口宽",
+            "role": "content"
+          },
+          {
+            "token": "宽度",
+            "role": "content"
+          },
+          {
+            "token": "度是",
+            "role": "function"
+          },
+          {
+            "token": "厘米",
+            "role": "content"
+          },
+          {
+            "token": "米吗",
+            "role": "function"
+          }
+        ],
+        "top_candidate_id": "dev#3",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "展厅",
+          "厅入",
+          "入口",
+          "口宽",
+          "宽度"
+        ],
+        "top_rare_hit": true,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_candidate_id": "dev#3",
+        "accepted_candidate_rank": 1,
+        "accepted_rare_tokens": [
+          "展厅",
+          "厅入",
+          "入口",
+          "口宽",
+          "宽度"
+        ],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#3",
+            "score": 1,
+            "coverage": 0.8333,
+            "raw_coverage": 0.7076,
+            "rare_hit": true,
+            "rare_tokens": [
+              "展厅",
+              "厅入",
+              "入口",
+              "口宽",
+              "宽度"
+            ],
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#4",
+            "score": 0.4465,
+            "coverage": 0.1667,
+            "raw_coverage": 0.2207,
+            "rare_hit": true,
+            "rare_tokens": [
+              "厘米"
+            ],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-alias-1",
+        "category": "entity_alias",
+        "expected": "support",
+        "gold_ids": [
+          "dev#5"
+        ],
+        "cue": "老陈的生日是哪天？",
+        "cue_roles": [
+          {
+            "token": "老陈",
+            "role": "content"
+          },
+          {
+            "token": "陈的",
+            "role": "function"
+          },
+          {
+            "token": "的生",
+            "role": "content"
+          },
+          {
+            "token": "生日",
+            "role": "content"
+          },
+          {
+            "token": "日是",
+            "role": "function"
+          },
+          {
+            "token": "是哪",
+            "role": "query-fragment"
+          },
+          {
+            "token": "哪天",
+            "role": "query-fragment"
+          }
+        ],
+        "top_candidate_id": "dev#5",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [],
+        "top_rare_hit": false,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#5",
+            "score": 1,
+            "coverage": 0.5369,
+            "raw_coverage": 0.303,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#6",
+            "score": 1,
+            "coverage": 0.5369,
+            "raw_coverage": 0.303,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-alias-2",
+        "category": "entity_alias",
+        "expected": "support",
+        "gold_ids": [
+          "dev#5"
+        ],
+        "cue": "老陈周三把什么还回了仓库？",
+        "cue_roles": [
+          {
+            "token": "老陈",
+            "role": "content"
+          },
+          {
+            "token": "陈周",
+            "role": "content"
+          },
+          {
+            "token": "周三",
+            "role": "content"
+          },
+          {
+            "token": "三把",
+            "role": "content"
+          },
+          {
+            "token": "把什",
+            "role": "query-fragment"
+          },
+          {
+            "token": "什么",
+            "role": "query-fragment"
+          },
+          {
+            "token": "么还",
+            "role": "function"
+          },
+          {
+            "token": "还回",
+            "role": "content"
+          },
+          {
+            "token": "回了",
+            "role": "function"
+          },
+          {
+            "token": "了仓",
+            "role": "content"
+          },
+          {
+            "token": "仓库",
+            "role": "content"
+          }
+        ],
+        "top_candidate_id": "dev#5",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "还回"
+        ],
+        "top_rare_hit": true,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#5",
+            "score": 1,
+            "coverage": 0.6025,
+            "raw_coverage": 0.4282,
+            "rare_hit": true,
+            "rare_tokens": [
+              "还回"
+            ],
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#6",
+            "score": 0.7671,
+            "coverage": 0.4608,
+            "raw_coverage": 0.2651,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-multi-1",
+        "category": "multi_clause",
+        "expected": "support",
+        "gold_ids": [
+          "dev#7"
+        ],
+        "cue": "周二上午十点食堂二楼谁负责整理安全检查记录？",
+        "cue_roles": [
+          {
+            "token": "周二",
+            "role": "content"
+          },
+          {
+            "token": "二上",
+            "role": "content"
+          },
+          {
+            "token": "上午",
+            "role": "content"
+          },
+          {
+            "token": "午十",
+            "role": "content"
+          },
+          {
+            "token": "十点",
+            "role": "content"
+          },
+          {
+            "token": "点食",
+            "role": "content"
+          },
+          {
+            "token": "食堂",
+            "role": "content"
+          },
+          {
+            "token": "堂二",
+            "role": "content"
+          },
+          {
+            "token": "二楼",
+            "role": "content"
+          },
+          {
+            "token": "楼谁",
+            "role": "query-fragment"
+          },
+          {
+            "token": "谁负",
+            "role": "query-fragment"
+          },
+          {
+            "token": "负责",
+            "role": "content"
+          },
+          {
+            "token": "责整",
+            "role": "content"
+          },
+          {
+            "token": "整理",
+            "role": "content"
+          },
+          {
+            "token": "理安",
+            "role": "content"
+          },
+          {
+            "token": "安全",
+            "role": "content"
+          },
+          {
+            "token": "全检",
+            "role": "content"
+          },
+          {
+            "token": "检查",
+            "role": "content"
+          },
+          {
+            "token": "查记",
+            "role": "content"
+          },
+          {
+            "token": "记录",
+            "role": "content"
+          }
+        ],
+        "top_candidate_id": "dev#7",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [],
+        "top_rare_hit": false,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#7",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 0.836,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#8",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 0.836,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          },
+          {
+            "rank": 3,
+            "id": "dev#16",
+            "score": 0.0665,
+            "coverage": 0.0418,
+            "raw_coverage": 0.0349,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          },
+          {
+            "rank": 4,
+            "id": "dev#11",
+            "score": 0.0624,
+            "coverage": 0.0901,
+            "raw_coverage": 0.0753,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-multi-2",
+        "category": "multi_clause",
+        "expected": "support",
+        "gold_ids": [
+          "dev#7",
+          "dev#8"
+        ],
+        "cue": "周二上午十点食堂二楼是维修还是开会？",
+        "cue_roles": [
+          {
+            "token": "周二",
+            "role": "content"
+          },
+          {
+            "token": "二上",
+            "role": "content"
+          },
+          {
+            "token": "上午",
+            "role": "content"
+          },
+          {
+            "token": "午十",
+            "role": "content"
+          },
+          {
+            "token": "十点",
+            "role": "content"
+          },
+          {
+            "token": "点食",
+            "role": "content"
+          },
+          {
+            "token": "食堂",
+            "role": "content"
+          },
+          {
+            "token": "堂二",
+            "role": "content"
+          },
+          {
+            "token": "二楼",
+            "role": "content"
+          },
+          {
+            "token": "楼是",
+            "role": "function"
+          },
+          {
+            "token": "是维",
+            "role": "function"
+          },
+          {
+            "token": "维修",
+            "role": "content"
+          },
+          {
+            "token": "修还",
+            "role": "function"
+          },
+          {
+            "token": "还是",
+            "role": "function"
+          },
+          {
+            "token": "是开",
+            "role": "function"
+          },
+          {
+            "token": "开会",
+            "role": "content"
+          }
+        ],
+        "top_candidate_id": "dev#7",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "开会"
+        ],
+        "top_rare_hit": true,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_candidate_id": "dev#7",
+        "accepted_candidate_rank": 1,
+        "accepted_rare_tokens": [
+          "开会"
+        ],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#7",
+            "score": 1,
+            "coverage": 0.8927,
+            "raw_coverage": 0.5093,
+            "rare_hit": true,
+            "rare_tokens": [
+              "开会"
+            ],
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#8",
+            "score": 0.9679,
+            "coverage": 0.8927,
+            "raw_coverage": 0.5093,
+            "rare_hit": true,
+            "rare_tokens": [
+              "维修"
+            ],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-syn-1",
+        "category": "chinese_synonym",
+        "expected": "support",
+        "gold_ids": [
+          "dev#9"
+        ],
+        "cue": "我这个月项目奖励是多少？",
+        "cue_roles": [
+          {
+            "token": "我这",
+            "role": "function"
+          },
+          {
+            "token": "这个",
+            "role": "function"
+          },
+          {
+            "token": "个月",
+            "role": "function"
+          },
+          {
+            "token": "月项",
+            "role": "content"
+          },
+          {
+            "token": "项目",
+            "role": "content"
+          },
+          {
+            "token": "目奖",
+            "role": "content"
+          },
+          {
+            "token": "奖励",
+            "role": "content"
+          },
+          {
+            "token": "励是",
+            "role": "function"
+          },
+          {
+            "token": "是多",
+            "role": "function"
+          },
+          {
+            "token": "多少",
+            "role": "query-fragment"
+          }
+        ],
+        "top_candidate_id": "dev#9",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "月项",
+          "项目",
+          "目奖"
+        ],
+        "top_rare_hit": true,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#9",
+            "score": 1,
+            "coverage": 0.6814,
+            "raw_coverage": 0.3975,
+            "rare_hit": true,
+            "rare_tokens": [
+              "月项",
+              "项目",
+              "目奖"
+            ],
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#10",
+            "score": 0.552,
+            "coverage": 0,
+            "raw_coverage": 0.1397,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-syn-2",
+        "category": "chinese_synonym",
+        "expected": "support",
+        "gold_ids": [
+          "dev#10"
+        ],
+        "cue": "我这个月写稿子的收入是多少？",
+        "cue_roles": [
+          {
+            "token": "我这",
+            "role": "function"
+          },
+          {
+            "token": "这个",
+            "role": "function"
+          },
+          {
+            "token": "个月",
+            "role": "function"
+          },
+          {
+            "token": "月写",
+            "role": "content"
+          },
+          {
+            "token": "写稿",
+            "role": "content"
+          },
+          {
+            "token": "稿子",
+            "role": "content"
+          },
+          {
+            "token": "子的",
+            "role": "function"
+          },
+          {
+            "token": "的收",
+            "role": "content"
+          },
+          {
+            "token": "收入",
+            "role": "content"
+          },
+          {
+            "token": "入是",
+            "role": "function"
+          },
+          {
+            "token": "是多",
+            "role": "function"
+          },
+          {
+            "token": "多少",
+            "role": "query-fragment"
+          }
+        ],
+        "top_candidate_id": "dev#10",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "月写",
+          "写稿"
+        ],
+        "top_rare_hit": true,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#10",
+            "score": 1,
+            "coverage": 0.3222,
+            "raw_coverage": 0.2442,
+            "rare_hit": true,
+            "rare_tokens": [
+              "月写",
+              "写稿"
+            ],
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#9",
+            "score": 0.6782,
+            "coverage": 0,
+            "raw_coverage": 0.1095,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-long-1",
+        "category": "long_tail",
+        "expected": "support",
+        "gold_ids": [
+          "dev#11"
+        ],
+        "cue": "devkey992 是什么？",
+        "cue_roles": [
+          {
+            "token": "devkey992",
+            "role": "content"
+          },
+          {
+            "token": "是什",
+            "role": "query-fragment"
+          },
+          {
+            "token": "什么",
+            "role": "query-fragment"
+          }
+        ],
+        "top_candidate_id": "dev#11",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "devkey992"
+        ],
+        "top_rare_hit": true,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#11",
+            "score": 0.1851,
+            "coverage": 1,
+            "raw_coverage": 0.2628,
+            "rare_hit": true,
+            "rare_tokens": [
+              "devkey992"
+            ],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-long-2",
+        "category": "long_tail",
+        "expected": "support",
+        "gold_ids": [
+          "dev#11"
+        ],
+        "cue": "长条目主题代号 devlong331",
+        "cue_roles": [
+          {
+            "token": "devlong331",
+            "role": "content"
+          },
+          {
+            "token": "长条",
+            "role": "content"
+          },
+          {
+            "token": "条目",
+            "role": "content"
+          },
+          {
+            "token": "目主",
+            "role": "content"
+          },
+          {
+            "token": "主题",
+            "role": "content"
+          },
+          {
+            "token": "题代",
+            "role": "content"
+          },
+          {
+            "token": "代号",
+            "role": "content"
+          }
+        ],
+        "top_candidate_id": "dev#1",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [],
+        "top_rare_hit": false,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#1",
+            "score": 0.353,
+            "coverage": 0.2448,
+            "raw_coverage": 0.2448,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#2",
+            "score": 0.3415,
+            "coverage": 0.2448,
+            "raw_coverage": 0.2448,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          },
+          {
+            "rank": 3,
+            "id": "dev#11",
+            "score": 0.1851,
+            "coverage": 0.9549,
+            "raw_coverage": 0.9549,
+            "rare_hit": true,
+            "rare_tokens": [
+              "devlong331",
+              "长条",
+              "条目",
+              "目主"
+            ],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-multi-3",
+        "category": "multi_clause",
+        "expected": "support",
+        "gold_ids": [
+          "dev#22"
+        ],
+        "cue": "巡检排班复核归档 devrare77？",
+        "cue_roles": [
+          {
+            "token": "devrare77",
+            "role": "content"
+          },
+          {
+            "token": "巡检",
+            "role": "content"
+          },
+          {
+            "token": "检排",
+            "role": "content"
+          },
+          {
+            "token": "排班",
+            "role": "content"
+          },
+          {
+            "token": "班复",
+            "role": "content"
+          },
+          {
+            "token": "复核",
+            "role": "content"
+          },
+          {
+            "token": "核归",
+            "role": "content"
+          },
+          {
+            "token": "归档",
+            "role": "content"
+          }
+        ],
+        "top_candidate_id": "dev#21",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [],
+        "top_rare_hit": false,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_candidate_id": "dev#22",
+        "accepted_candidate_rank": 2,
+        "accepted_rare_tokens": [
+          "devrare77"
+        ],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#21",
+            "score": 1,
+            "coverage": 0.8505,
+            "raw_coverage": 0.8505,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#22",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 1,
+            "rare_hit": true,
+            "rare_tokens": [
+              "devrare77"
+            ],
+            "gatePass": true
+          }
+        ]
+      }
+    ],
+    "C": [
+      {
+        "qid": "dev-neg-1",
+        "category": "negation",
+        "expected": "support",
+        "gold_ids": [
+          "dev#1"
+        ],
+        "cue": "我现在还住在东区宿舍吗？",
+        "cue_roles": [
+          {
+            "token": "我现",
+            "role": "function"
+          },
+          {
+            "token": "现在",
+            "role": "content"
+          },
+          {
+            "token": "在还",
+            "role": "function"
+          },
+          {
+            "token": "还住",
+            "role": "function"
+          },
+          {
+            "token": "住在",
+            "role": "content"
+          },
+          {
+            "token": "在东",
+            "role": "function"
+          },
+          {
+            "token": "东区",
+            "role": "content"
+          },
+          {
+            "token": "区宿",
+            "role": "content"
+          },
+          {
+            "token": "宿舍",
+            "role": "content"
+          },
+          {
+            "token": "舍吗",
+            "role": "function"
+          }
+        ],
+        "top_candidate_id": "dev#1",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "现在",
+          "住在"
+        ],
+        "top_rare_hit": true,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_candidate_id": "dev#1",
+        "accepted_candidate_rank": 1,
+        "accepted_rare_tokens": [
+          "现在",
+          "住在"
+        ],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#1",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 0.3876,
+            "rare_hit": true,
+            "rare_tokens": [
+              "现在",
+              "住在"
+            ],
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#2",
+            "score": 0.7317,
+            "coverage": 0.5494,
+            "raw_coverage": 0.213,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-neg-2",
+        "category": "negation",
+        "expected": "insufficient",
+        "gold_ids": [],
+        "cue": "我搬走后还养着猫吗？",
+        "cue_roles": [
+          {
+            "token": "我搬",
+            "role": "function"
+          },
+          {
+            "token": "搬走",
+            "role": "content"
+          },
+          {
+            "token": "走后",
+            "role": "content"
+          },
+          {
+            "token": "后还",
+            "role": "function"
+          },
+          {
+            "token": "还养",
+            "role": "function"
+          },
+          {
+            "token": "养着",
+            "role": "content"
+          },
+          {
+            "token": "着猫",
+            "role": "content"
+          },
+          {
+            "token": "猫吗",
+            "role": "function"
+          }
+        ],
+        "top_candidate_id": null,
+        "top_candidate_rank": null,
+        "top_rare_tokens": [],
+        "top_rare_hit": false,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": []
+      },
+      {
+        "qid": "dev-neg-3",
+        "category": "negation",
+        "expected": "insufficient",
+        "gold_ids": [],
+        "cue": "我把旧木箱送给谁了？",
+        "cue_roles": [
+          {
+            "token": "我把",
+            "role": "function"
+          },
+          {
+            "token": "把旧",
+            "role": "function"
+          },
+          {
+            "token": "旧木",
+            "role": "content"
+          },
+          {
+            "token": "木箱",
+            "role": "content"
+          },
+          {
+            "token": "箱送",
+            "role": "content"
+          },
+          {
+            "token": "送给",
+            "role": "content"
+          },
+          {
+            "token": "给谁",
+            "role": "query-fragment"
+          },
+          {
+            "token": "谁了",
+            "role": "query-fragment"
+          }
+        ],
+        "top_candidate_id": "dev#2",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "旧木",
+          "木箱"
+        ],
+        "top_rare_hit": true,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#2",
+            "score": 1,
+            "coverage": 0.4162,
+            "raw_coverage": 0.192,
+            "rare_hit": true,
+            "rare_tokens": [
+              "旧木",
+              "木箱"
+            ],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-unit-1",
+        "category": "unit",
+        "expected": "support",
+        "gold_ids": [
+          "dev#3"
+        ],
+        "cue": "展厅入口宽度是多少？",
+        "cue_roles": [
+          {
+            "token": "展厅",
+            "role": "content"
+          },
+          {
+            "token": "厅入",
+            "role": "content"
+          },
+          {
+            "token": "入口",
+            "role": "content"
+          },
+          {
+            "token": "口宽",
+            "role": "content"
+          },
+          {
+            "token": "宽度",
+            "role": "content"
+          },
+          {
+            "token": "度是",
+            "role": "function"
+          },
+          {
+            "token": "是多",
+            "role": "function"
+          },
+          {
+            "token": "多少",
+            "role": "query-fragment"
+          }
+        ],
+        "top_candidate_id": "dev#3",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "展厅",
+          "厅入",
+          "入口",
+          "口宽",
+          "宽度"
+        ],
+        "top_rare_hit": true,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_candidate_id": "dev#3",
+        "accepted_candidate_rank": 1,
+        "accepted_rare_tokens": [
+          "展厅",
+          "厅入",
+          "入口",
+          "口宽",
+          "宽度"
+        ],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#3",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 0.6745,
+            "rare_hit": true,
+            "rare_tokens": [
+              "展厅",
+              "厅入",
+              "入口",
+              "口宽",
+              "宽度"
+            ],
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#4",
+            "score": 0.2347,
+            "coverage": 0,
+            "raw_coverage": 0.0943,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-unit-2",
+        "category": "unit",
+        "expected": "support",
+        "gold_ids": [
+          "dev#3"
+        ],
+        "cue": "展厅入口宽度是 2.8 厘米吗？",
+        "cue_roles": [
+          {
+            "token": "展厅",
+            "role": "content"
+          },
+          {
+            "token": "厅入",
+            "role": "content"
+          },
+          {
+            "token": "入口",
+            "role": "content"
+          },
+          {
+            "token": "口宽",
+            "role": "content"
+          },
+          {
+            "token": "宽度",
+            "role": "content"
+          },
+          {
+            "token": "度是",
+            "role": "function"
+          },
+          {
+            "token": "厘米",
+            "role": "content"
+          },
+          {
+            "token": "米吗",
+            "role": "function"
+          }
+        ],
+        "top_candidate_id": "dev#3",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "展厅",
+          "厅入",
+          "入口",
+          "口宽",
+          "宽度"
+        ],
+        "top_rare_hit": true,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_candidate_id": "dev#3",
+        "accepted_candidate_rank": 1,
+        "accepted_rare_tokens": [
+          "展厅",
+          "厅入",
+          "入口",
+          "口宽",
+          "宽度"
+        ],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#3",
+            "score": 1,
+            "coverage": 0.8333,
+            "raw_coverage": 0.7076,
+            "rare_hit": true,
+            "rare_tokens": [
+              "展厅",
+              "厅入",
+              "入口",
+              "口宽",
+              "宽度"
+            ],
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#4",
+            "score": 0.4465,
+            "coverage": 0.1667,
+            "raw_coverage": 0.2207,
+            "rare_hit": true,
+            "rare_tokens": [
+              "厘米"
+            ],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-alias-1",
+        "category": "entity_alias",
+        "expected": "support",
+        "gold_ids": [
+          "dev#5"
+        ],
+        "cue": "老陈的生日是哪天？",
+        "cue_roles": [
+          {
+            "token": "老陈",
+            "role": "content"
+          },
+          {
+            "token": "陈的",
+            "role": "function"
+          },
+          {
+            "token": "的生",
+            "role": "content"
+          },
+          {
+            "token": "生日",
+            "role": "content"
+          },
+          {
+            "token": "日是",
+            "role": "function"
+          },
+          {
+            "token": "是哪",
+            "role": "query-fragment"
+          },
+          {
+            "token": "哪天",
+            "role": "query-fragment"
+          }
+        ],
+        "top_candidate_id": "dev#5",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [],
+        "top_rare_hit": false,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#5",
+            "score": 1,
+            "coverage": 0.5369,
+            "raw_coverage": 0.303,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#6",
+            "score": 1,
+            "coverage": 0.5369,
+            "raw_coverage": 0.303,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-alias-2",
+        "category": "entity_alias",
+        "expected": "support",
+        "gold_ids": [
+          "dev#5"
+        ],
+        "cue": "老陈周三把什么还回了仓库？",
+        "cue_roles": [
+          {
+            "token": "老陈",
+            "role": "content"
+          },
+          {
+            "token": "陈周",
+            "role": "content"
+          },
+          {
+            "token": "周三",
+            "role": "content"
+          },
+          {
+            "token": "三把",
+            "role": "content"
+          },
+          {
+            "token": "把什",
+            "role": "query-fragment"
+          },
+          {
+            "token": "什么",
+            "role": "query-fragment"
+          },
+          {
+            "token": "么还",
+            "role": "function"
+          },
+          {
+            "token": "还回",
+            "role": "content"
+          },
+          {
+            "token": "回了",
+            "role": "function"
+          },
+          {
+            "token": "了仓",
+            "role": "content"
+          },
+          {
+            "token": "仓库",
+            "role": "content"
+          }
+        ],
+        "top_candidate_id": "dev#5",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "还回"
+        ],
+        "top_rare_hit": true,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#5",
+            "score": 1,
+            "coverage": 0.6025,
+            "raw_coverage": 0.4282,
+            "rare_hit": true,
+            "rare_tokens": [
+              "还回"
+            ],
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#6",
+            "score": 0.7671,
+            "coverage": 0.4608,
+            "raw_coverage": 0.2651,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-multi-1",
+        "category": "multi_clause",
+        "expected": "support",
+        "gold_ids": [
+          "dev#7"
+        ],
+        "cue": "周二上午十点食堂二楼谁负责整理安全检查记录？",
+        "cue_roles": [
+          {
+            "token": "周二",
+            "role": "content"
+          },
+          {
+            "token": "二上",
+            "role": "content"
+          },
+          {
+            "token": "上午",
+            "role": "content"
+          },
+          {
+            "token": "午十",
+            "role": "content"
+          },
+          {
+            "token": "十点",
+            "role": "content"
+          },
+          {
+            "token": "点食",
+            "role": "content"
+          },
+          {
+            "token": "食堂",
+            "role": "content"
+          },
+          {
+            "token": "堂二",
+            "role": "content"
+          },
+          {
+            "token": "二楼",
+            "role": "content"
+          },
+          {
+            "token": "楼谁",
+            "role": "query-fragment"
+          },
+          {
+            "token": "谁负",
+            "role": "query-fragment"
+          },
+          {
+            "token": "负责",
+            "role": "content"
+          },
+          {
+            "token": "责整",
+            "role": "content"
+          },
+          {
+            "token": "整理",
+            "role": "content"
+          },
+          {
+            "token": "理安",
+            "role": "content"
+          },
+          {
+            "token": "安全",
+            "role": "content"
+          },
+          {
+            "token": "全检",
+            "role": "content"
+          },
+          {
+            "token": "检查",
+            "role": "content"
+          },
+          {
+            "token": "查记",
+            "role": "content"
+          },
+          {
+            "token": "记录",
+            "role": "content"
+          }
+        ],
+        "top_candidate_id": "dev#7",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [],
+        "top_rare_hit": false,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#7",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 0.836,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#8",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 0.836,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          },
+          {
+            "rank": 3,
+            "id": "dev#16",
+            "score": 0.0665,
+            "coverage": 0.0418,
+            "raw_coverage": 0.0349,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          },
+          {
+            "rank": 4,
+            "id": "dev#11",
+            "score": 0.0624,
+            "coverage": 0.0901,
+            "raw_coverage": 0.0753,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-multi-2",
+        "category": "multi_clause",
+        "expected": "support",
+        "gold_ids": [
+          "dev#7",
+          "dev#8"
+        ],
+        "cue": "周二上午十点食堂二楼是维修还是开会？",
+        "cue_roles": [
+          {
+            "token": "周二",
+            "role": "content"
+          },
+          {
+            "token": "二上",
+            "role": "content"
+          },
+          {
+            "token": "上午",
+            "role": "content"
+          },
+          {
+            "token": "午十",
+            "role": "content"
+          },
+          {
+            "token": "十点",
+            "role": "content"
+          },
+          {
+            "token": "点食",
+            "role": "content"
+          },
+          {
+            "token": "食堂",
+            "role": "content"
+          },
+          {
+            "token": "堂二",
+            "role": "content"
+          },
+          {
+            "token": "二楼",
+            "role": "content"
+          },
+          {
+            "token": "楼是",
+            "role": "function"
+          },
+          {
+            "token": "是维",
+            "role": "function"
+          },
+          {
+            "token": "维修",
+            "role": "content"
+          },
+          {
+            "token": "修还",
+            "role": "function"
+          },
+          {
+            "token": "还是",
+            "role": "function"
+          },
+          {
+            "token": "是开",
+            "role": "function"
+          },
+          {
+            "token": "开会",
+            "role": "content"
+          }
+        ],
+        "top_candidate_id": "dev#7",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "开会"
+        ],
+        "top_rare_hit": true,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_candidate_id": "dev#7",
+        "accepted_candidate_rank": 1,
+        "accepted_rare_tokens": [
+          "开会"
+        ],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#7",
+            "score": 1,
+            "coverage": 0.8927,
+            "raw_coverage": 0.5093,
+            "rare_hit": true,
+            "rare_tokens": [
+              "开会"
+            ],
+            "gatePass": true
+          },
+          {
+            "rank": 2,
+            "id": "dev#8",
+            "score": 0.9679,
+            "coverage": 0.8927,
+            "raw_coverage": 0.5093,
+            "rare_hit": true,
+            "rare_tokens": [
+              "维修"
+            ],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-syn-1",
+        "category": "chinese_synonym",
+        "expected": "support",
+        "gold_ids": [
+          "dev#9"
+        ],
+        "cue": "我这个月项目奖励是多少？",
+        "cue_roles": [
+          {
+            "token": "我这",
+            "role": "function"
+          },
+          {
+            "token": "这个",
+            "role": "function"
+          },
+          {
+            "token": "个月",
+            "role": "function"
+          },
+          {
+            "token": "月项",
+            "role": "content"
+          },
+          {
+            "token": "项目",
+            "role": "content"
+          },
+          {
+            "token": "目奖",
+            "role": "content"
+          },
+          {
+            "token": "奖励",
+            "role": "content"
+          },
+          {
+            "token": "励是",
+            "role": "function"
+          },
+          {
+            "token": "是多",
+            "role": "function"
+          },
+          {
+            "token": "多少",
+            "role": "query-fragment"
+          }
+        ],
+        "top_candidate_id": "dev#9",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "月项",
+          "项目",
+          "目奖"
+        ],
+        "top_rare_hit": true,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#9",
+            "score": 1,
+            "coverage": 0.6814,
+            "raw_coverage": 0.3975,
+            "rare_hit": true,
+            "rare_tokens": [
+              "月项",
+              "项目",
+              "目奖"
+            ],
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#10",
+            "score": 0.552,
+            "coverage": 0,
+            "raw_coverage": 0.1397,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-syn-2",
+        "category": "chinese_synonym",
+        "expected": "support",
+        "gold_ids": [
+          "dev#10"
+        ],
+        "cue": "我这个月写稿子的收入是多少？",
+        "cue_roles": [
+          {
+            "token": "我这",
+            "role": "function"
+          },
+          {
+            "token": "这个",
+            "role": "function"
+          },
+          {
+            "token": "个月",
+            "role": "function"
+          },
+          {
+            "token": "月写",
+            "role": "content"
+          },
+          {
+            "token": "写稿",
+            "role": "content"
+          },
+          {
+            "token": "稿子",
+            "role": "content"
+          },
+          {
+            "token": "子的",
+            "role": "function"
+          },
+          {
+            "token": "的收",
+            "role": "content"
+          },
+          {
+            "token": "收入",
+            "role": "content"
+          },
+          {
+            "token": "入是",
+            "role": "function"
+          },
+          {
+            "token": "是多",
+            "role": "function"
+          },
+          {
+            "token": "多少",
+            "role": "query-fragment"
+          }
+        ],
+        "top_candidate_id": "dev#10",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "月写",
+          "写稿"
+        ],
+        "top_rare_hit": true,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#10",
+            "score": 1,
+            "coverage": 0.3222,
+            "raw_coverage": 0.2442,
+            "rare_hit": true,
+            "rare_tokens": [
+              "月写",
+              "写稿"
+            ],
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#9",
+            "score": 0.6782,
+            "coverage": 0,
+            "raw_coverage": 0.1095,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-long-1",
+        "category": "long_tail",
+        "expected": "support",
+        "gold_ids": [
+          "dev#11"
+        ],
+        "cue": "devkey992 是什么？",
+        "cue_roles": [
+          {
+            "token": "devkey992",
+            "role": "content"
+          },
+          {
+            "token": "是什",
+            "role": "query-fragment"
+          },
+          {
+            "token": "什么",
+            "role": "query-fragment"
+          }
+        ],
+        "top_candidate_id": "dev#11",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [
+          "devkey992"
+        ],
+        "top_rare_hit": true,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#11",
+            "score": 0.1851,
+            "coverage": 1,
+            "raw_coverage": 0.2628,
+            "rare_hit": true,
+            "rare_tokens": [
+              "devkey992"
+            ],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-long-2",
+        "category": "long_tail",
+        "expected": "support",
+        "gold_ids": [
+          "dev#11"
+        ],
+        "cue": "长条目主题代号 devlong331",
+        "cue_roles": [
+          {
+            "token": "devlong331",
+            "role": "content"
+          },
+          {
+            "token": "长条",
+            "role": "content"
+          },
+          {
+            "token": "条目",
+            "role": "content"
+          },
+          {
+            "token": "目主",
+            "role": "content"
+          },
+          {
+            "token": "主题",
+            "role": "content"
+          },
+          {
+            "token": "题代",
+            "role": "content"
+          },
+          {
+            "token": "代号",
+            "role": "content"
+          }
+        ],
+        "top_candidate_id": "dev#1",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [],
+        "top_rare_hit": false,
+        "accepted": false,
+        "verdict": "INSUFFICIENT",
+        "accepted_candidate_id": null,
+        "accepted_candidate_rank": null,
+        "accepted_rare_tokens": [],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#1",
+            "score": 0.353,
+            "coverage": 0.2448,
+            "raw_coverage": 0.2448,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#2",
+            "score": 0.3415,
+            "coverage": 0.2448,
+            "raw_coverage": 0.2448,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          },
+          {
+            "rank": 3,
+            "id": "dev#11",
+            "score": 0.1851,
+            "coverage": 0.9549,
+            "raw_coverage": 0.9549,
+            "rare_hit": true,
+            "rare_tokens": [
+              "devlong331",
+              "长条",
+              "条目",
+              "目主"
+            ],
+            "gatePass": false
+          }
+        ]
+      },
+      {
+        "qid": "dev-multi-3",
+        "category": "multi_clause",
+        "expected": "support",
+        "gold_ids": [
+          "dev#22"
+        ],
+        "cue": "巡检排班复核归档 devrare77？",
+        "cue_roles": [
+          {
+            "token": "devrare77",
+            "role": "content"
+          },
+          {
+            "token": "巡检",
+            "role": "content"
+          },
+          {
+            "token": "检排",
+            "role": "content"
+          },
+          {
+            "token": "排班",
+            "role": "content"
+          },
+          {
+            "token": "班复",
+            "role": "content"
+          },
+          {
+            "token": "复核",
+            "role": "content"
+          },
+          {
+            "token": "核归",
+            "role": "content"
+          },
+          {
+            "token": "归档",
+            "role": "content"
+          }
+        ],
+        "top_candidate_id": "dev#21",
+        "top_candidate_rank": 1,
+        "top_rare_tokens": [],
+        "top_rare_hit": false,
+        "accepted": true,
+        "verdict": "SUPPORT",
+        "accepted_candidate_id": "dev#22",
+        "accepted_candidate_rank": 2,
+        "accepted_rare_tokens": [
+          "devrare77"
+        ],
+        "candidates": [
+          {
+            "rank": 1,
+            "id": "dev#21",
+            "score": 1,
+            "coverage": 0.8505,
+            "raw_coverage": 0.8505,
+            "rare_hit": false,
+            "rare_tokens": [],
+            "gatePass": false
+          },
+          {
+            "rank": 2,
+            "id": "dev#22",
+            "score": 1,
+            "coverage": 1,
+            "raw_coverage": 1,
+            "rare_hit": true,
+            "rare_tokens": [
+              "devrare77"
+            ],
+            "gatePass": true
+          }
+        ]
+      }
+    ]
+  }
+}

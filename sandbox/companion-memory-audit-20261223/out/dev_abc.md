@@ -15,7 +15,7 @@
 | insufficient_false_support | 1/2 | 0/2 | 0/2 |
 | insufficient_correct_refusal | 1/2 | 2/2 | 2/2 |
 | unread_total | 0 | 0 | 0 |
-| avg_result_bytes | 844.5 | 1033.71 | 1247.14 |
+| avg_result_bytes | 844.5 | 1218.21 | 1431.64 |
 
 | category | variant | total | support_gold_accepted | support_false_refusal | support_wrong_accepted | insufficient_false_support | unread |
 |---|---|---:|---:|---:|---:|---:|---:|

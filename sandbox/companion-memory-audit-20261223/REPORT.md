@@ -112,3 +112,12 @@
 - 预期兑现一部分：B 纯中文误拒确实从基线 11/11 降到 7/11（candidate/coverage 把部分题救回，3 题 accepted）；但**没有达标**：B/C 出现新增 false SUPPORT `hn-multi-1`，原因是干扰条 heldout#8 含疑问模板 bigram `谁负`（df=1），被候选级 rareGate 当成自身 rare hit 而 accepted（gold heldout#7 无该 bigram、rare_hit=false）。这说明角色分离必须同样作用于 rareHit 的稀有词判定；本次按协议不据此调参/不改机制后再刷 held-out，保留失败结论，记入下轮协议建议（held-out 已暴露，不再当未见）。
 - 词面天花板：hn-alias1/2、hn-syn1/2、hn-long1/2 仍拒答；hn-neg-1/2/3、hn-unit-1/2、hn-multi-2 中部分被救回但不足，B/C 未恢复 A 的全部正确接受。
 - 全部数据仍是合成/匿名沙盒，不代表生产；`false_conflict` 不适用（archive-index 无 CONFLICT 判定）；生产插件/数据/`cordis.patch.yml` 本轮到目前未改。
+
+## 第四轮增量：D1 rareHit=content-only（仅这一件，dev 诊断）
+
+- 实现：`variants/{b,c}/lib/archive-index.js` 的 `rareMatched` 仅在 `role === 'content' && dfRatio <= rareDfRatio` 时置位；function / query-fragment（含跨词边界碎片）永不点亮 rare。每条结果新增 `rare_tokens`、`top_candidate_id`、`top_candidate_rare_tokens`、`accepted_candidate_rare_tokens` 供审计；阈值、scoreNorm、候选级门、C provenance/UNREAD 都未动。D2（scoreNorm content-only）未试。
+- 测试：`tests/sandbox-tests.mjs` **27/27 PASS**（新增两项：疑问模板 token `什么` 是 query-fragment、不得点亮 rare；输出的 rare token 列表只能含 content）；`tests/integration-tools.mjs` **4/4 PASS**。
+- dev（22段/14题）结果与上一轮相同：A / B / C support 正确 8/12 / 5/12 / 5/12；support 误拒 4/12 / 7/12 / 7/12；support 误收 0/0/0；insufficient 误支持 1/2 / 0/2 / 0/2；正确拒答 1/2 / 2/2 / 2/2；UNREAD 0。`dev-multi-3` 仍为 top `dev#21`（rare_hit=false、rare_tokens=[]）、rank 2 `dev#22` 被 accept（rare_tokens=`devrare77`）。
+- dev 每题 top/accepted 的 rare token 来源与 rank 已写入 `out/dev_d1_diagnosis.json/.md`；例如 dev-neg-1 top/accepted dev#1 rank1 rare=[现在,住在]；dev-neg-3 top dev#2 rare=[旧木,木箱] 不 accept；dev-syn-1 top dev#9 rare=[月项,项目,目奖] 不 accept；dev-long-1 top dev#11 rare=[devkey992] 不 accept。
+- 旧 heldout（已不是盲集，封存为回归/诊断）重跑：`out/heldout_d1_regression_20261223.{json,md}`。B/C support 正确 3/11、support 误收 0/11（上一轮 `hn-multi-1` 的 false SUPPORT 已消除：疑问模板 bigram `谁负` 不再点亮 rare；但 gold heldout#7 也没有 content rare token，故仍 INSUFFICIENT）、support 误拒 8/11、insufficient 误支持 0/2、正确拒答 2/2、UNREAD 0。A 基准不变 4/11 正确、false SUPPORT 1/2。
+- 结论：D1 修掉了 function-token 假阳性，但未解决自然中文 support 召回/多子句等多类误拒，仍未达上线门槛；按约定不调阈值、不再把旧 heldout 当盲集、不建 fresh heldout-2（待机制定稿/汐复核）；生产未动。

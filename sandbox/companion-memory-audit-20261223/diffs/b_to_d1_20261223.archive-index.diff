@@ -1,0 +1,72 @@
+﻿diff --git a/sandbox/companion-memory-audit-20261223/variants/b/lib/archive-index.js b/sandbox/companion-memory-audit-20261223/variants/b/lib/archive-index.js
+index 69c863a..e02bf6b 100644
+--- a/sandbox/companion-memory-audit-20261223/variants/b/lib/archive-index.js
++++ b/sandbox/companion-memory-audit-20261223/variants/b/lib/archive-index.js
+@@ -215,6 +215,9 @@ export class ArchiveIndex {
+       accepted_candidate_score: 0,
+       accepted_candidate_coverage: 0,
+       accepted_candidate_raw_coverage: 0,
++      top_candidate_id: null,
++      top_candidate_rare_tokens: [],
++      accepted_candidate_rare_tokens: [],
+       rareHit: false,
+       scored: this.entries.length,
+       degraded: this.degraded,
+@@ -244,6 +247,7 @@ export class ArchiveIndex {
+     let rawCoverageDenom = 0
+     let canonicalCoverageDenom = 0
+     const rareMatched = new Set()
++    const rareTokensByEntry = new Map()
+ 
+     for (const token of cueTokens) {
+       const list = this.postings.get(token)
+@@ -258,8 +262,16 @@ export class ArchiveIndex {
+       if (!list || df === 0) continue
+       if (dfRatio > this.config.maxDfRatio) continue
+       scoreNorm += idf
+-      if (dfRatio <= this.config.rareDfRatio) {
+-        for (const idx of list) rareMatched.add(idx)
++      if (isContent && dfRatio <= this.config.rareDfRatio) {
++        for (const idx of list) {
++          rareMatched.add(idx)
++          let tokens = rareTokensByEntry.get(idx)
++          if (!tokens) {
++            tokens = []
++            rareTokensByEntry.set(idx, tokens)
++          }
++          if (!tokens.includes(token)) tokens.push(token)
++        }
+       }
+       for (const idx of list) {
+         const entry = this.entries[idx]
+@@ -293,6 +305,7 @@ export class ArchiveIndex {
+         coverage: finalCoverage,
+         rawCoverage: Math.min(1, rawCoverage),
+         topRareHit,
++        rareTokens: rareTokensByEntry.get(idx) ?? [],
+         gatePass: topRareHit &&
+           (result.hasLatinCue || pureCjkStrong) &&
+           finalScore >= this.config.minScore &&
+@@ -312,6 +325,7 @@ export class ArchiveIndex {
+       coverage: Number(row.coverage.toFixed(4)),
+       raw_coverage: Number(row.rawCoverage.toFixed(4)),
+       rare_hit: Boolean(row.topRareHit),
++      rare_tokens: [...row.rareTokens],
+       excerpt: excerptOf(row.entry.text, cueTokens, width),
+     })
+ 
+@@ -321,11 +335,14 @@ export class ArchiveIndex {
+     result.bestCoverage = topRow ? Number(topRow.coverage.toFixed(4)) : 0
+     result.bestRawCoverage = topRow ? Number(topRow.rawCoverage.toFixed(4)) : 0
+     result.rareHit = Boolean(topRow && topRow.topRareHit)
++    result.top_candidate_id = topRow?.entry.id ?? null
++    result.top_candidate_rare_tokens = topRow ? [...topRow.rareTokens] : []
+     result.accepted_candidate_id = acceptedRow?.entry.id ?? null
+     result.accepted_candidate_rank = acceptedRow ? ranked.indexOf(acceptedRow) + 1 : null
+     result.accepted_candidate_score = acceptedRow ? Number(acceptedRow.score.toFixed(4)) : 0
+     result.accepted_candidate_coverage = acceptedRow ? Number(acceptedRow.coverage.toFixed(4)) : 0
+     result.accepted_candidate_raw_coverage = acceptedRow ? Number(acceptedRow.rawCoverage.toFixed(4)) : 0
++    result.accepted_candidate_rare_tokens = acceptedRow ? [...acceptedRow.rareTokens] : []
+ 
+     // 判定"已定位"需要四个条件同时成立（按候选逐条判定，取排名最高通过者）：
+     // ① 命中稀有词 ② 分数过线 ③ 线索权重覆盖够 ④ 线索含拉丁/数字，或纯中文时覆盖率高到

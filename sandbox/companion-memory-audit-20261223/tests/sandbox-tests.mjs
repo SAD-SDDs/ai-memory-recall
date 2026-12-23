@@ -173,5 +173,24 @@ check('candidate-level rareGate accepts rank2 when top candidate lacks its own r
   JSON.stringify({ accepted: devRare.accepted, top: devRare.candidates[0]?.id, id: devRare.accepted_candidate_id, rank: devRare.accepted_candidate_rank, items: devRare.items.map((x) => x.id) }))
 check('candidate-level rareGate still rejects when no candidate passes', devRareWrong.accepted === false && devRareWrong.items.length === 0)
 
+// D1: function/query-fragment tokens must never light rareHit (content-only).
+const funcRareIndex = new IndexB()
+funcRareIndex.addEntry({ kind: 'turn', session_id: 'funcrare', seq: 1, speaker: 'user', text: '现在做什么' })
+funcRareIndex.addEntry({ kind: 'turn', session_id: 'funcrare', seq: 2, speaker: 'assistant', text: '现在休息' })
+for (let i = 1; i <= 20; i++) {
+  funcRareIndex.addEntry({ kind: 'turn', session_id: 'funcrare', seq: 2 + i, speaker: 'assistant', text: `filler${String(i).padStart(2, '0')}token` })
+}
+const funcRareMeta = classifyCueTokens('现在做什么')
+const funcRareMap = new Map(funcRareMeta.map((r) => [r.token, r.role]))
+const funcRare = funcRareIndex.search('现在做什么', 3)
+check('D1 content-only rareHit: query-template rare token (什么) does not light rare',
+  funcRareMap.get('什么') === 'query-fragment' &&
+  funcRare.candidates.some((c) => c.id === 'funcrare#1' && c.rare_hit === false && c.rare_tokens.every((t) => classifyCueToken(t) === 'content')) &&
+  funcRare.rareHit === false &&
+  funcRare.accepted === false,
+  JSON.stringify({ meta: funcRareMeta, accepted: funcRare.accepted, top: funcRare.candidates[0], rareHit: funcRare.rareHit, acceptedRareTokens: funcRare.accepted_candidate_rare_tokens }))
+check('D1 content-only rareHit: rare token list stored on result is content-only',
+  [...funcRare.top_candidate_rare_tokens, ...funcRare.accepted_candidate_rare_tokens].every((t) => classifyCueToken(t) === 'content'))
+
 console.log(JSON.stringify({ passed, failed }))
 process.exit(failed === 0 ? 0 : 1)
