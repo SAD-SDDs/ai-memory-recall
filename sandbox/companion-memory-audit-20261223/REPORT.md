@@ -134,7 +134,7 @@
 - 分类诊断（alias/synonym/long-tail，详表 `out/alias_syn_long_tail_d3_diagnosis.{json,md}`）：6 题 gold **全在 top-3 候选（6/6）**，但 6 题都 0 accepted，失败阶段全是 `in_candidate_gate_failed`，不是召回缺失。alias1 gold#5 rank1 cov=.4869 raw=.2891 cm=5 rare_hit=false（cm 够但 coverage<.7 且无 rare）；alias2 gold#5 rank1 cov=.5324 cm=2；syn1 gold#9 rank2（top 是 heldout#10，同分同 cov）cov=.2216 cm=1；syn2 gold#10 rank1 cov=.1246 cm=1；long1 gold#11 rank1 score=.1981 cov=1 rare_hit=true（rare=[longtail778]，但 score<.32 导致 rare_pass=false）；long2 gold#11 rank3 score=.1981 cov=.9592 cm=6 rare=[longhead221,长条,条目,目主] 同样 score<.32 使 rare_pass=false，top 是 heldout#1（score=.3565 cov=.2431）。结论：alias/synonym 是候选内词面覆盖不足（别名映射/近义词无匹配），long-tail 是长条目长度归一化压分 + 截断/无强通道；均不是阈值问题，也不据此调参。old heldout 不再当盲集。
 - 边界：仍是合成/匿名沙盒数据，不代表生产；`false_conflict` 不适用；生产插件/配置/记忆数据全程未动。D2（scoreNorm content-only）未尝试（dev 未见 function token 影响排名/分数的证据）；fresh heldout-2 未建（等机制定稿/汐复核）。本轮 B/C 改动冻结为 D3，不再改阈值/机制除非新授权。
 
-## 第六轮增量：D4_B 别名表 + 位置序长尾 token 窗（非盲 dev 提议，未上线）
+## 第六轮增量：D4_B 别名表 + 位置序长尾 token 窗（非盲 dev 机制+安全诊断，未上线）
 
 ### 1. 数据与改动
 
@@ -158,7 +158,7 @@
 | avg result bytes | 1996.01 | 2495.53 |
 
 - D 唯一新增 acceptable 为 `d4-syn-06`「花房小盆位月租是多少？」（月租→每月租金，→ d4#5，60 元）；D 新增的 `unacceptable_answerable_correct` 2/21 其一为本来就可答的 `d4-syn-05` 月租改写（非 harmful）。复核修正后 26 条 query 触发别名展开（两条 volunteer guard 改写现在展开，但尚未改变状态；acceptable 仍 1/54）；无 harmful leak、无 slot collapse、insufficient retention 保持 32/32。
-- **重要限制（必须向汐报）**：D4 语料仅 16 段；默认 `rareDfRatio=0.05` 时 df=1 的 dfRatio=0.0625 > 0.05，任何单段稀有内容 token 都不会进入 rare 通道，加上 16 段下 coverage/分数门非常窄，canonical 仅 2/18、acceptable C=0/54、D=1/54。这个低覆盖主要是 dev 语料规模与默认配置交互，不是别名表失效；因此本轮只能当非盲 dev 机制/安全性诊断，**不能当成别名表效果结论**，也不能据此宣称 D 在自然语料可用。需汐决定：扩充 D4 段数（≥20 以外更稳）或为 dev 单独定义评测口径；本轮不改阈值。
+- **定位与限制（汐 2026-12-24 定口径）**：D4 语料仅 16 段；默认 `rareDfRatio=0.05` 时 df=1 的 dfRatio=0.0625 > 0.05，任何单段稀有内容 token 都不会进入 rare 通道，加上 16 段下 coverage/分数门非常窄，canonical 仅 2/18、acceptable C=0/54、D=1/54。这个低覆盖主要是 dev 语料规模与默认配置交互，不是别名表失效；因此 D4 定位为**非盲 dev 机制+安全诊断**，**不能当成别名表效果结论**，也不能据此宣称 D 在自然语料可用。可达性：`df=1` 的 `dfRatio=0.0625`；是否 ≤ `rareDfRatio=0.05`：否；rare 通道贡献：N/A（未覆盖）。D4 结论不含 rare 通道贡献。现有 D4 数字保留，不扩段、不重评、不改阈值；想测 aliases 召回贡献另起 D4b。
 - 答案指标用 `run_d4.mjs` 的 clause 启发式抽出 `reported_answer`（按 content-token 命中 + 时间/数字/人名意图 boost），是 dev harness 比较用口径，不是生产问答接口；原始 rows 中保留 `reported_answer` 供复核。D4 的 `d4#N` gold 在脚本中映射为 ArchiveIndex id `dev-d4-syn#N`（数据文件未改）。
 
 ### 3. 位置序长尾回归（`run_d_regression.mjs` → `out/dev_heldout_longtail_regression.{json,md}`）
@@ -166,7 +166,8 @@
 - 不加载别名表，仅比较 C（legacy tokenList 截断）vs D（positional 截断）：dev 14 题状态变化 0、候选变化 1；旧 heldout 13 题状态变化 0、候选变化 1（仅 `hn-long-1` 候选列表变化）。旧 frozen dev/heldout 输入未修改、阈值未改；旧结果不作为新盲集。
 - 说明：C 的 `tokenList` 把全文所有拉丁/数字 token 排到中文二元组前；长条目的尾部拉丁自定义词（如 `longtail778`）因此会“挤进”前 600 token 截断窗口，虽然它不在文本前 600 token 里。D 的 `tokenListInTextOrder` 让截断严格按文本位置，测试确认尾部 `longtail778` 在 positional 窗内被截掉、头部 `longhead221` 仍在。这是长尾窗口的正确性修复，不是召回增强。
 
-### 4. 待办/需要汐决定
+### 4. 口径决定与后续
 
-- 已按汐 m10418 复核意见完成 1)2)3) 修复并重跑测试/回归；提交并报汐复核。D4 16 段下 rare 通道不触发使 canonical/acceptable 覆盖率极低；是否扩充 D4 dev 语料/补足背景段（不触发冻结/阈值）或接受“非盲 dev 只作机制验证”的定位；确认后我再更新评测口径与报告。
+- 汐 2026-12-24 定：生产阈值 `0.05` 不动；D4 原地 16 段不扩、不重评，定位为**非盲 dev 机制+安全诊断**，现有数字保留，D4 结论不含 rare 通道贡献。
+- 另起 D4b（新文件，不改 D4 数据/题集）：补中性背景段到 N≥24（建议 28），填充段不得含答案线索或冲突；同一批 query 原样跑 C vs D，报 acceptable coverage Δ、harmful leak、slot collapse、expanded queries，并加一行可达性（df=1 的 dfRatio、是否 ≤ rareDfRatio；不可达写 N/A 不写 0）。
 - 生产插件、`cordis.patch.yml`、archive/records、旧冻结 dev/heldout 全程未动；D4 只写沙盒和 out 文件。

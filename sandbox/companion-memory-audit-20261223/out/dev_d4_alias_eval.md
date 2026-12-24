@@ -93,6 +93,7 @@ No thresholds changed; `C_baseline` = variant C (default config, no alias regist
 | refund_process_colloquial | 0/1 | 0/3 | 0/3 | 0/3 | 0/1 | 2/2 |
 
 ## Notes
-- 语料只有 16 段，默认 `rareDfRatio=0.05` 时 df=1 的 dfRatio=0.0625，不会进入 rare 通道；短 dev 语料上的 canonical 覆盖率本身很低，这是配置/语料规模交互，不是别名导致，需汐决定是否扩充样本或另行定义 dev 口径。
+- 可达性：N=16，df=1 的 dfRatio=0.0625；默认 `rareDfRatio=0.05`；df=1 是否 ≤ rareDfRatio：否；rare 通道未覆盖（N/A，不写 0）。 D4 结论不含 rare 通道贡献。
+- 定位（汐 2026-12-24 定口径）：D4 原地 16 段不扩、不重评，现有数字保留，本轮为**非盲 dev 机制+安全诊断**，不改阈值；别名召回贡献另起 D4b（N≥24 中性背景段）测。
 - Answer 指标来自确定性 clause 启发式（见 `run_d4.mjs`），是 dev harness 比较口径，不是生产问答接口；输出 rows 中含 reported_answer 供复核。
 - `acceptable_support_precision` 当前按 expected.status==support 的 acceptable 总数为分母；返回 support 且 gold+answer 正确才计入。
