@@ -1400,6 +1400,11 @@ def echoes_question(sent, question, win=4):
 
 _MAX_LINES_UNSET = object()
 
+# evidence_pool 的引擎硬上限（句数）。max_lines=None 不再意味着真的无界：
+# 它会被钳到这个上限，避免调用方重试 UNREAD 时把整个巨大语料拆句入池。
+# 显式 max_lines 超过它也直接 ValueError。2000 是防失控的安全阀，不是评测调出来的阈值。
+EVIDENCE_POOL_HARD_MAX_LINES = 2000
+
 
 def evidence_pool(question, sections, topic_terms=None, pred_terms=None,
                   max_lines=_MAX_LINES_UNSET, stats=None):
@@ -1416,22 +1421,42 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None,
     做 verified 校验、并算准物理行号。
 
     max_lines 规则：topic_terms / pred_terms 都为空时，max_lines 必须显式传入
-    （整数 = 上限；None = 不设上限），省略直接 ValueError，避免默认 400 静默截断。
-    两者有任一时，省略 max_lines 仍沿用兼容默认 400。
+    （整数 = 上限；None = 由引擎硬上限截断，不再是无界），省略直接 ValueError，
+    避免默认 400 静默截断。两者有任一时，省略 max_lines 仍沿用兼容默认 400。
+    引擎硬上限 EVIDENCE_POOL_HARD_MAX_LINES（当前 2000 句）：显式 max_lines 超过它
+    直接 ValueError；传 None 时钳到它（stats["hard_cap_applied"]=True）。
 
-    stats 不为 None 时写入池统计：pool_size / max_lines / cap_hit / truncated /
-    eligible_sentences / dropped_sentences / dropped_ids / dropped_ids_digest /
-    candidate_sections。max_lines 数的是通过筛选后的 eligible 句（不是扫描行数）。
+    stats 不为 None 时写入池统计：pool_size / max_lines / max_lines_requested /
+    hard_cap_applied / cap_hit / truncated / eligible_sentences / dropped_sentences /
+    dropped_ids / dropped_ids_digest / dropped_sentence_ranges / candidate_sections。
+    max_lines 数的是通过筛选后的 eligible 句（不是扫描行数）。
+    dropped_sentence_ranges 是句级截断来源：按首次出现顺序的
+    {section_id, section_index, start_sentence_idx, count} 列表。sentence_idx 是
+    对该 section 正文调用 sentences_with_offsets() 得到的 0 基句序号（包含因短句、
+    echoes_question、pred_terms 等没进 eligible 的句子）。count 是同一 section 内
+    句序号连续被截掉的句数（相邻截断句合并为一段）。与可能和保留池重叠的
+    section 级 dropped_ids 不同，它精确到「section 内第几句开始被截」。
     """
     if max_lines is _MAX_LINES_UNSET:
         if not topic_terms and not pred_terms:
             raise ValueError(
                 "evidence_pool: topic_terms/pred_terms 都为空时必须显式传 max_lines"
-                "（正整数或 None 表示不设上限）"
+                "（正整数 = 上限；None = 由引擎硬上限 %d 句截断）"
+                % EVIDENCE_POOL_HARD_MAX_LINES
             )
         max_lines = 400
-    if max_lines is not None and (not isinstance(max_lines, int) or isinstance(max_lines, bool) or max_lines <= 0):
-        raise ValueError("evidence_pool: max_lines 必须是正整数或 None")
+    max_lines_requested = max_lines
+    if max_lines is not None:
+        if not isinstance(max_lines, int) or isinstance(max_lines, bool) or max_lines <= 0:
+            raise ValueError("evidence_pool: max_lines 必须是正整数或 None")
+        if max_lines > EVIDENCE_POOL_HARD_MAX_LINES:
+            raise ValueError(
+                "evidence_pool: max_lines 超过引擎硬上限 %d 句；请收窄 topic_terms/pred_terms 或分批读取"
+                % EVIDENCE_POOL_HARD_MAX_LINES
+            )
+    hard_cap_applied = max_lines is None
+    if hard_cap_applied:
+        max_lines = EVIDENCE_POOL_HARD_MAX_LINES
 
     def body(s):
         return s.get("text") or s.get("content") or ""
@@ -1440,7 +1465,8 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None,
     eligible = 0
     dropped_sentences = 0
     dropped_ids = []
-    for s in sections:
+    dropped_sentence_ranges = []
+    for sec_idx, s in enumerate(sections):
         t = body(s)
         if not t:
             continue
@@ -1448,7 +1474,7 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None,
             continue
         raw_lines = s.get("lines")
         base_line = raw_lines[0] if isinstance(raw_lines, (list, tuple)) and raw_lines else 1
-        for sent, start, _end in sentences_with_offsets(t):
+        for sent_idx, (sent, start, _end) in enumerate(sentences_with_offsets(t)):
             if len(sent) < 6:
                 continue
             # 记忆里如果把问句本身抄了一遍（测试题清单、验收记录），那不是事实，是本子：
@@ -1459,13 +1485,27 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None,
             if pred_terms and not any(p in sent for p in pred_terms):
                 continue
             eligible += 1
-            if max_lines is not None and len(pool) >= max_lines:
+            if len(pool) >= max_lines:
                 if stats is None:
                     return pool
                 dropped_sentences += 1
                 sid = s.get("id")
                 if sid is not None and sid not in dropped_ids:
                     dropped_ids.append(sid)
+                last = dropped_sentence_ranges[-1] if dropped_sentence_ranges else None
+                if (
+                    last is not None
+                    and last["section_index"] == sec_idx
+                    and last["start_sentence_idx"] + last["count"] == sent_idx
+                ):
+                    last["count"] += 1
+                else:
+                    dropped_sentence_ranges.append({
+                        "section_id": sid,
+                        "section_index": sec_idx,
+                        "start_sentence_idx": sent_idx,
+                        "count": 1,
+                    })
                 continue
             line_no = base_line + t[:start].count("\n")
             pool.append({
@@ -1483,11 +1523,14 @@ def evidence_pool(question, sections, topic_terms=None, pred_terms=None,
         stats.update({
             "pool_size": len(pool),
             "max_lines": max_lines,
-            "cap_hit": bool(max_lines is not None and len(pool) >= max_lines),
+            "max_lines_requested": max_lines_requested,
+            "hard_cap_applied": hard_cap_applied,
+            "cap_hit": bool(len(pool) >= max_lines),
             "truncated": bool(dropped_sentences > 0),
             "eligible_sentences": eligible,
             "dropped_sentences": dropped_sentences,
             "dropped_ids": dropped_ids,
+            "dropped_sentence_ranges": dropped_sentence_ranges,
             # dropped_ids 的稳定摘要：同样被截的 id 列表重跑得到同一个值，
             # 不同 cap 的运行可以只 diff 这个字段看丢弃集合有没有变。
             "dropped_ids_digest": (

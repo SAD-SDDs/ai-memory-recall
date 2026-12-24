@@ -74,6 +74,10 @@ def main():
             len(pool) == 401
             and stats.get("truncated") is False
             and stats.get("eligible_sentences") == 401
+            and stats.get("max_lines") == D.EVIDENCE_POOL_HARD_MAX_LINES
+            and stats.get("max_lines_requested") is None
+            and stats.get("hard_cap_applied") is True
+            and stats.get("dropped_sentence_ranges") == []
             and out.get("verdict") == "SUPPORT"
             and out.get("verdict_pre_truncation") == "SUPPORT"
             and out.get("verdict_post_truncation") == "SUPPORT"
@@ -304,6 +308,134 @@ def main():
             "trunc_insufficient": {k: trunc_insufficient.get(k) for k in ("verdict", "verdict_pre_truncation", "verdict_post_truncation", "verdict_unread_cause", "pool_complete")},
         },
         "expected": "pre/post always paired and equal unless INSUFFICIENT was masked; only UNREAD carries a cause",
+    })
+
+    # 11. Sentence-level truncation provenance: one section can keep its first
+    # sentence and drop the rest. dropped_ids only names the section; the range
+    # must pin the first dropped sentence index and the count of dropped sentences.
+    q3 = "结论是什么？"
+    mixed = section(
+        "mixed",
+        "记录里写着结论已经确认了。今天天气还算不错。楼下新开了一家书店。晚饭吃的是青菜面。",
+    )
+    stats = {}
+    pool = D.evidence_pool(q3, [mixed], max_lines=1, stats=stats)
+    sent_texts = [s for s, _a, _b in D.sentences_with_offsets(mixed["text"])]
+    results.append({
+        "case": "dropped_sentence_ranges_pin_first_dropped_sentence",
+        "passed": (
+            len(pool) == 1
+            and pool[0]["text"] == sent_texts[0]
+            and stats.get("dropped_sentences") == 3
+            and stats.get("dropped_ids") == ["mixed"]
+            and stats.get("dropped_sentence_ranges") == [{
+                "section_id": "mixed",
+                "section_index": 0,
+                "start_sentence_idx": 1,
+                "count": 3,
+            }]
+        ),
+        "detail": {"sentences": sent_texts, "stats": stats},
+        "expected": "one range {section_id:'mixed', section_index:0, start_sentence_idx:1, count:3}",
+    })
+
+    # 12. sentence_idx counts every split sentence (including ones filtered out),
+    # so ranges stay aligned with sentences_with_offsets(); a filtered sentence
+    # breaks a run, and ranges never merge across sections.
+    q4 = "部署完成了吗？"
+    gap = section(
+        "gap",
+        "记录说部署已经完成了。今天天气还算不错。项目组确认部署全部完成。楼下新开了一家书店。",
+    )
+    other = section("other", "另一个团队也确认部署全部完成。晚饭吃的是青菜面。")
+    stats = {}
+    pool = D.evidence_pool(q4, [gap, other], pred_terms=["完成"], max_lines=1, stats=stats)
+    results.append({
+        "case": "dropped_sentence_ranges_keep_raw_sentence_index_across_filters",
+        "passed": (
+            [item["id"] for item in pool] == ["gap"]
+            and stats.get("eligible_sentences") == 3
+            and stats.get("dropped_sentences") == 2
+            and stats.get("dropped_ids") == ["gap", "other"]
+            and stats.get("dropped_sentence_ranges") == [
+                {"section_id": "gap", "section_index": 0, "start_sentence_idx": 2, "count": 1},
+                {"section_id": "other", "section_index": 1, "start_sentence_idx": 0, "count": 1},
+            ]
+        ),
+        "detail": {"pool_ids": [item["id"] for item in pool], "stats": stats,
+                   "gap_sentences": [s for s, _a, _b in D.sentences_with_offsets(gap["text"])],
+                   "other_sentences": [s for s, _a, _b in D.sentences_with_offsets(other["text"])]},
+        "expected": "ranges use raw sentence index; filtered sentences are skipped, not counted; no cross-section merge",
+    })
+
+    # 13. max_lines=None is bounded by the engine hard ceiling: eligible sentences
+    # beyond it are truncated with provenance and the UNREAD cause, never unbounded.
+    hard = D.EVIDENCE_POOL_HARD_MAX_LINES
+    big_sections = [section("h%04d" % i, "填充内容编号%04d。" % i) for i in range(1, hard + 2)]
+    last_id = "h%04d" % (hard + 1)
+    stats = {}
+    pool = D.evidence_pool(q, big_sections, max_lines=None, stats=stats)
+    out = D.judge(q, pool, pool_stats=stats)
+    results.append({
+        "case": "none_is_clamped_by_hard_ceiling",
+        "passed": (
+            len(pool) == hard
+            and stats.get("max_lines") == hard
+            and stats.get("max_lines_requested") is None
+            and stats.get("hard_cap_applied") is True
+            and stats.get("truncated") is True
+            and stats.get("eligible_sentences") == hard + 1
+            and stats.get("dropped_sentences") == 1
+            and stats.get("dropped_ids") == [last_id]
+            and stats.get("dropped_sentence_ranges") == [{
+                "section_id": last_id,
+                "section_index": hard,
+                "start_sentence_idx": 0,
+                "count": 1,
+            }]
+            and out.get("verdict") == "UNREAD"
+            and out.get("verdict_pre_truncation") == "INSUFFICIENT"
+            and out.get("verdict_post_truncation") == "UNREAD"
+            and out.get("verdict_unread_cause") == "evidence_pool_truncated"
+            and out.get("pool_complete") is False
+        ),
+        "detail": {"pool_size": len(pool), "hard": hard,
+                   "stats": {k: v for k, v in stats.items() if k != "dropped_sentence_ranges"},
+                   "dropped_sentence_ranges": stats.get("dropped_sentence_ranges"),
+                   "verdict": out.get("verdict"),
+                   "verdict_pre_truncation": out.get("verdict_pre_truncation"),
+                   "verdict_post_truncation": out.get("verdict_post_truncation"),
+                   "verdict_unread_cause": out.get("verdict_unread_cause")},
+        "expected": "None is clamped to the hard ceiling; pool_size=hard, the extra sentence is dropped with a range, verdict UNREAD (cause evidence_pool_truncated)",
+    })
+
+    # 14. An explicit max_lines above the engine ceiling is rejected, not clamped silently.
+    error = None
+    try:
+        D.evidence_pool(q, [fact_section], max_lines=hard + 1, stats={})
+    except ValueError as exc:
+        error = str(exc)
+    results.append({
+        "case": "explicit_max_lines_over_hard_ceiling_rejected",
+        "passed": error is not None and "硬上限" in error,
+        "detail": {"error": error},
+        "expected": "ValueError mentioning the engine hard ceiling",
+    })
+
+    # 15. A caller-supplied cap below the ceiling keeps its own max_lines and is not
+    # marked as hard-cap clamped; empty range list when nothing is dropped.
+    stats = {}
+    D.evidence_pool(q, [fact_section], max_lines=400, stats=stats)
+    results.append({
+        "case": "caller_cap_is_not_flagged_as_hard_cap",
+        "passed": (
+            stats.get("max_lines") == 400
+            and stats.get("max_lines_requested") == 400
+            and stats.get("hard_cap_applied") is False
+            and stats.get("dropped_sentence_ranges") == []
+        ),
+        "detail": {"stats": stats},
+        "expected": "max_lines=400, requested=400, hard_cap_applied=false, empty ranges",
     })
 
     passed = sum(1 for r in results if r["passed"])
