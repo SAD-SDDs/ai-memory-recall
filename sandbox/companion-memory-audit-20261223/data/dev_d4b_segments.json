@@ -1,0 +1,254 @@
+[
+  {
+    "kind": "turn",
+    "session_id": "dev-d4-syn",
+    "dataset": "dev_d4_syn",
+    "seq": 1,
+    "at": "2026-12-20T08:00:00+08:00",
+    "speaker": "user",
+    "text": "这个月我在社区厨房上早班，基本工资是 3800 元，扣完社保到手 3190 元。工资条代号 d4payjan"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4-syn",
+    "dataset": "dev_d4_syn",
+    "seq": 2,
+    "at": "2026-12-20T08:01:00+08:00",
+    "speaker": "user",
+    "text": "社区厨房季度全勤奖是 300 元，年终奖另行通知。奖金代号 d4bonus03"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4-syn",
+    "dataset": "dev_d4_syn",
+    "seq": 3,
+    "at": "2026-12-20T08:02:00+08:00",
+    "speaker": "user",
+    "text": "我每月交通补贴 180 元，餐补 260 元，两项都单独发，不和工资一起打到卡上。补贴代号 d4allow02"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4-syn",
+    "dataset": "dev_d4_syn",
+    "seq": 4,
+    "at": "2026-12-20T08:03:00+08:00",
+    "speaker": "user",
+    "text": "花房工具的借用押金是 200 元，退工具时原路退回押金。工具押金代号 d4deposit01"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4-syn",
+    "dataset": "dev_d4_syn",
+    "seq": 5,
+    "at": "2026-12-20T08:04:00+08:00",
+    "speaker": "user",
+    "text": "租花房的小盆位每月租金是 60 元，押金另算。租金代号 d4rent06"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4-syn",
+    "dataset": "dev_d4_syn",
+    "seq": 6,
+    "at": "2026-12-20T08:05:00+08:00",
+    "speaker": "user",
+    "text": "我把绿萝分株后送给了林汀三盆，林汀回赠我一包薄荷种子。植物代号 d4plant01"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4-syn",
+    "dataset": "dev_d4_syn",
+    "seq": 7,
+    "at": "2026-12-20T08:06:00+08:00",
+    "speaker": "user",
+    "text": "我上周把电钻还给了工具角；赵岚借走了割草机。工具代号 d4drill77"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4-syn",
+    "dataset": "dev_d4_syn",
+    "seq": 8,
+    "at": "2026-12-20T08:07:00+08:00",
+    "speaker": "assistant",
+    "text": "工具角的押金是 200 元；借电钻不用额外收费，借割草机要另付 20 元耗材费。耗材费代号 d4mower20"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4-syn",
+    "dataset": "dev_d4_syn",
+    "seq": 9,
+    "at": "2026-12-20T08:08:00+08:00",
+    "speaker": "user",
+    "text": "周六上午九点半在社区厨房做烘焙，烤箱归赵岚用。烘焙安排代号 d4bake09"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4-syn",
+    "dataset": "dev_d4_syn",
+    "seq": 10,
+    "at": "2026-12-20T08:09:00+08:00",
+    "speaker": "assistant",
+    "text": "周日下午三点半在花房换盆，喷壶归林汀用。换盆安排代号 d4potsun05"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4-syn",
+    "dataset": "dev_d4_syn",
+    "seq": 11,
+    "at": "2026-12-20T08:10:00+08:00",
+    "speaker": "user",
+    "text": "我在花房寄养的小猫叫团子，猫粮每月大约 150 元。猫代号 d4cat99"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4-syn",
+    "dataset": "dev_d4_syn",
+    "seq": 12,
+    "at": "2026-12-20T08:11:00+08:00",
+    "speaker": "user",
+    "text": "花房钥匙放在门口蓝色铁盒里，门禁卡放在第二个抽屉。钥匙代号 d4keybox"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4-syn",
+    "dataset": "dev_d4_syn",
+    "seq": 13,
+    "at": "2026-12-20T08:12:00+08:00",
+    "speaker": "user",
+    "text": "我在西门菜鸟驿站取回了借来的《家庭水培手册》，取件码 4628。手册代号 d4book16"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4-syn",
+    "dataset": "dev_d4_syn",
+    "seq": 14,
+    "at": "2026-12-20T08:13:00+08:00",
+    "speaker": "user",
+    "text": "这个月我的志愿时长记了 12 小时，公益积分 46 分。志愿代号 d4vol12"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4-syn",
+    "dataset": "dev_d4_syn",
+    "seq": 15,
+    "at": "2026-12-20T08:14:00+08:00",
+    "speaker": "user",
+    "text": "社区厨房这个月电费 240 元，水费 85 元；物业另外给了 50 元补贴，补贴不计入水电费。费用代号 d4util07"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4-syn",
+    "dataset": "dev_d4_syn",
+    "seq": 16,
+    "at": "2026-12-20T08:15:00+08:00",
+    "speaker": "assistant",
+    "text": "花房只在夏天启用自动浇水：每天傍晚六点自动浇水，周末可以手动关掉；其他季节人工浇。浇水代号 d4water06"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4b-bg",
+    "dataset": "dev_d4b_syn",
+    "seq": 1,
+    "at": "2026-12-24T12:00:00+08:00",
+    "speaker": "user",
+    "text": "雨停之后走廊地板还带着潮气，东边的窗被推开一条缝透风。"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4b-bg",
+    "dataset": "dev_d4b_syn",
+    "seq": 2,
+    "at": "2026-12-24T12:01:00+08:00",
+    "speaker": "user",
+    "text": "书架最上层的旧地图册页角卷了起来，我用硬纸板把它压平后放回原位。"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4b-bg",
+    "dataset": "dev_d4b_syn",
+    "seq": 3,
+    "at": "2026-12-24T12:02:00+08:00",
+    "speaker": "user",
+    "text": "公园北门那排长椅重新刷了漆，旁边立着一块蓝底白字的导览牌。"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4b-bg",
+    "dataset": "dev_d4b_syn",
+    "seq": 4,
+    "at": "2026-12-24T12:03:00+08:00",
+    "speaker": "user",
+    "text": "楼下的修车铺换了遮阳棚，墙边停着一辆旧自行车。"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4b-bg",
+    "dataset": "dev_d4b_syn",
+    "seq": 5,
+    "at": "2026-12-24T12:04:00+08:00",
+    "speaker": "user",
+    "text": "玻璃罐洗净后倒扣在沥水架上，盖子单独摆在旁边的浅盘里。"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4b-bg",
+    "dataset": "dev_d4b_syn",
+    "seq": 6,
+    "at": "2026-12-24T12:05:00+08:00",
+    "speaker": "user",
+    "text": "早班车到站时远处刚泛白，站台上只有背书包的学生在等车。"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4b-bg",
+    "dataset": "dev_d4b_syn",
+    "seq": 7,
+    "at": "2026-12-24T12:06:00+08:00",
+    "speaker": "user",
+    "text": "日光照进阅览室，屋里很安静，只听见翻动纸页的沙响。"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4b-bg",
+    "dataset": "dev_d4b_syn",
+    "seq": 8,
+    "at": "2026-12-24T12:07:00+08:00",
+    "speaker": "user",
+    "text": "阅览室靠墙的摆钟走得稳，管理员每隔一阵就用软布擦拭外壳。"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4b-bg",
+    "dataset": "dev_d4b_syn",
+    "seq": 9,
+    "at": "2026-12-24T12:08:00+08:00",
+    "speaker": "user",
+    "text": "楼梯拐角的灭火器箱擦得很亮，旁边墙上贴着一张疏散示意图。"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4b-bg",
+    "dataset": "dev_d4b_syn",
+    "seq": 10,
+    "at": "2026-12-24T12:09:00+08:00",
+    "speaker": "user",
+    "text": "阳台的折叠椅收进了储物间，拖把和簸箕挂在门后的钩子上。"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4b-bg",
+    "dataset": "dev_d4b_syn",
+    "seq": 11,
+    "at": "2026-12-24T12:10:00+08:00",
+    "speaker": "user",
+    "text": "剧场的海报栏换了新画，旁边摆着两盆观赏草，叶子又细又长。"
+  },
+  {
+    "kind": "turn",
+    "session_id": "dev-d4b-bg",
+    "dataset": "dev_d4b_syn",
+    "seq": 12,
+    "at": "2026-12-24T12:11:00+08:00",
+    "speaker": "user",
+    "text": "穿过广场那条石板路刚铺过，路边花坛立着矮木牌。"
+  }
+]

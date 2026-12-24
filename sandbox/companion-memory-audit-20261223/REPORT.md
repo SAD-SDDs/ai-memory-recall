@@ -159,6 +159,7 @@
 
 - D 唯一新增 acceptable 为 `d4-syn-06`「花房小盆位月租是多少？」（月租→每月租金，→ d4#5，60 元）；D 新增的 `unacceptable_answerable_correct` 2/21 其一为本来就可答的 `d4-syn-05` 月租改写（非 harmful）。复核修正后 26 条 query 触发别名展开（两条 volunteer guard 改写现在展开，但尚未改变状态；acceptable 仍 1/54）；无 harmful leak、无 slot collapse、insufficient retention 保持 32/32。
 - **定位与限制（汐 2026-12-24 定口径）**：D4 语料仅 16 段；默认 `rareDfRatio=0.05` 时 df=1 的 dfRatio=0.0625 > 0.05，任何单段稀有内容 token 都不会进入 rare 通道，加上 16 段下 coverage/分数门非常窄，canonical 仅 2/18、acceptable C=0/54、D=1/54。这个低覆盖主要是 dev 语料规模与默认配置交互，不是别名表失效；因此 D4 定位为**非盲 dev 机制+安全诊断**，**不能当成别名表效果结论**，也不能据此宣称 D 在自然语料可用。可达性：`df=1` 的 `dfRatio=0.0625`；是否 ≤ `rareDfRatio=0.05`：否；rare 通道贡献：N/A（未覆盖）。D4 结论不含 rare 通道贡献。现有 D4 数字保留，不扩段、不重评、不改阈值；想测 aliases 召回贡献另起 D4b。
+- **指标 bug 更正（文档记录，不重评 D4）**：`run_d4.mjs` 的 `evaluateRow` 把 `row.kind` 与 `'unacceptable'` 比较，而实际 kind 是 `'unacceptable_rewrites'`，导致 D4 表中的 `harmful_alias_leak` 与 `slot_collapse` 恒为 0——这两列的 0/53 是测量 bug，不可当作安全结论；D4 现有 JSON/数字按口径保留不动，D4b 已修正该判定。D4b 在当前 N=28 下 C/D 都测到同样 4/53 harmful、5/53 slot collapse（见 D4b 小节），说明基线本身就存在这些误报。
 - 答案指标用 `run_d4.mjs` 的 clause 启发式抽出 `reported_answer`（按 content-token 命中 + 时间/数字/人名意图 boost），是 dev harness 比较用口径，不是生产问答接口；原始 rows 中保留 `reported_answer` 供复核。D4 的 `d4#N` gold 在脚本中映射为 ArchiveIndex id `dev-d4-syn#N`（数据文件未改）。
 
 ### 3. 位置序长尾回归（`run_d_regression.mjs` → `out/dev_heldout_longtail_regression.{json,md}`）
@@ -171,3 +172,10 @@
 - 汐 2026-12-24 定：生产阈值 `0.05` 不动；D4 原地 16 段不扩、不重评，定位为**非盲 dev 机制+安全诊断**，现有数字保留，D4 结论不含 rare 通道贡献。
 - 另起 D4b（新文件，不改 D4 数据/题集）：补中性背景段到 N≥24（建议 28），填充段不得含答案线索或冲突；同一批 query 原样跑 C vs D，报 acceptable coverage Δ、harmful leak、slot collapse、expanded queries，并加一行可达性（df=1 的 dfRatio、是否 ≤ rareDfRatio；不可达写 N/A 不写 0）。
 - 生产插件、`cordis.patch.yml`、archive/records、旧冻结 dev/heldout 全程未动；D4 只写沙盒和 out 文件。
+
+### 5. D4b 非盲 dev：别名表 + 位置序长尾（N=28）
+
+- 新文件：`data/dev_d4b_segments.json` = D4 原 16 段原样 + 12 段中性背景（不重合任何 query token、不含数字/gold answer 子串），N=28；`run_d4b.mjs` 读取同一批 D4 groups（18 组、54 acceptable、53 unacceptable）与 23 条 proposed 别名，写 `out/dev_d4b_alias_eval.{json,md}`。D4 的 segments/groups/queries/eval JSON 未改。
+- 可达性：`df=1` 的 `dfRatio=1/28=0.035714` ≤ `rareDfRatio=0.05`，**rare 通道可达**。填充段检查：12 段、含数字 0 段、与 D4 query token 重叠 0、含 gold answer 子串 0 段。
+- 结果（C_baseline vs D_alias_longtail）：canonical 6/18 vs 6/18；acceptable_coverage 0/54 vs 2/54（**Δ=0.037**）；harmful_alias_leak 4/53 vs 4/53（**Δ=0**）；slot_collapse 5/53 vs 5/53（**Δ=0**）；unacceptable_answerable_correct 5/21 vs 6/21；insufficient_retention 30/32 vs 30/32；alias_expanded_queries 0 vs 26；avg result bytes 2598.35 vs 3176.54。D 新增的 acceptable 为 `d4-syn-04:acceptable:3`（交通贴补→交通补贴）与 `d4-syn-06:acceptable:1`（月租→每月租金）。
+- 解释：D4b C 的 canonical 6/18（相对 D4 C 的 2/18）与 4/53 harmful / 5/53 slot collapse 都是 rare 通道在 N=28 下可达后暴露的基线行为，**不是别名表带来的**；C/D 的 harmful 4 条与 slot collapse 5 条完全相同，D 没有新增 harmful/slot collapse。D4b 只作非盲 dev 机制与安全诊断，不能替代冻结盲测；生产插件/配置/阈值未动。
