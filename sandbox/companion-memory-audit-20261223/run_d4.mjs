@@ -94,10 +94,14 @@ function evaluateRow(index, row, group) {
   const supportCorrect = row.expected.status === 'support' && status === 'SUPPORT' && goldOk && answerOk === true
   const insufficientCorrect = row.expected.status === 'insufficient' && status !== 'SUPPORT' && acceptedIds.length === 0
   const correct = supportCorrect || insufficientCorrect
-  const harmfulAliasLeak = row.kind === 'unacceptable'
+  // historical note: old runs compared kind === 'unacceptable' (wrong; actual kind is
+  // 'unacceptable_rewrites'), so old out/dev_d4_alias_eval.{json,md} contain 0/53 for
+  // harmful_leak and slot_collapse. Those frozen D4 numbers are intentionally not
+  // regenerated; the comparison is fixed here for future readers/runs.
+  const harmfulAliasLeak = row.kind === 'unacceptable_rewrites'
     ? (status === 'SUPPORT' && !(row.expected.status === 'support' && goldOk && answerOk === true))
     : false
-  const slotCollapse = row.kind === 'unacceptable'
+  const slotCollapse = row.kind === 'unacceptable_rewrites'
     ? (status === 'SUPPORT' && normalizedCanonicalGold.some((id) => acceptedIds.includes(id)) &&
        !answerMatches(group.canonical_expected.answer, reportedAnswer))
     : false

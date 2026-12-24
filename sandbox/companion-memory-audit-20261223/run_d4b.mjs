@@ -134,9 +134,14 @@ function evaluateRow(index, row, group) {
   const supportCorrect = row.expected.status === 'support' && status === 'SUPPORT' && goldOk && answerOk === true
   const insufficientCorrect = row.expected.status === 'insufficient' && status !== 'SUPPORT' && acceptedIds.length === 0
   const correct = supportCorrect || insufficientCorrect
+  // 口径提醒：该列名字叫 harmful_alias_leak，但 C 基线未加载别名表，C 的计数只表示
+  // unacceptable 上给了错误 SUPPORT；别名效应应看 D−C 的 Δ。
   const harmfulAliasLeak = row.kind === 'unacceptable_rewrites'
     ? (status === 'SUPPORT' && !(row.expected.status === 'support' && goldOk && answerOk === true))
     : false
+  // 口径提醒：slot_collapse 这里判「收了 canonical gold 且 reported 与 canonical answer
+  // 不匹配」，因此也可能标出 d4-syn-08 这类 expected 是新槽且 reported 其实答对了新槽的行；
+  // 这些是口径假阳性候选，见 out/dev_d4b_alias_eval.md Notes，不作为生产结论。
   const slotCollapse = row.kind === 'unacceptable_rewrites'
     ? (status === 'SUPPORT' && normalizedCanonicalGold.some((id) => acceptedIds.includes(id)) &&
        !answerMatches(group.canonical_expected.answer, reportedAnswer))
