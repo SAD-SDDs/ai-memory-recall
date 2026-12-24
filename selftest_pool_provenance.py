@@ -11,6 +11,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 import decide as D
+import eval_three as E
 
 
 def section(sid, text):
@@ -310,7 +311,37 @@ def main():
         "expected": "pre/post always paired and equal unless INSUFFICIENT was masked; only UNREAD carries a cause",
     })
 
-    # 11. Sentence-level truncation provenance: one section can keep its first
+    # 11. The postfilter may reject judge()'s apparent support. Recompute the
+    # pre-truncation verdict and preserve the paired completeness/cause contract.
+    postfilter_input = {
+        "verdict": "SUPPORT",
+        "support": [{"quote": "画了很多次", "source": "synthetic"}],
+        "conflict": [],
+        "pool_stats": {"truncated": True},
+        "pool_complete": False,
+        "verdict_pre_truncation": "SUPPORT",
+        "verdict_post_truncation": "SUPPORT",
+        "verdict_unread_cause": None,
+    }
+    postfiltered = E.postfilter(
+        postfilter_input, "我的漫画拿过奖吗？", ["漫画"], ["拿过奖"]
+    )
+    results.append({
+        "case": "postfilter_keeps_unread_fields_paired",
+        "passed": (
+            postfiltered.get("verdict") == "UNREAD"
+            and postfiltered.get("verdict_pre_truncation") == "INSUFFICIENT"
+            and postfiltered.get("verdict_post_truncation") == "UNREAD"
+            and postfiltered.get("verdict_unread_cause") == "evidence_pool_truncated"
+            and postfiltered.get("pool_complete") is False
+        ),
+        "detail": {k: postfiltered.get(k) for k in (
+            "verdict", "verdict_pre_truncation", "verdict_post_truncation",
+            "verdict_unread_cause", "pool_complete")},
+        "expected": "postfilter-rejected support becomes INSUFFICIENT before truncation and UNREAD after, with cause",
+    })
+
+    # 12. Sentence-level truncation provenance: one section can keep its first
     # sentence and drop the rest. dropped_ids only names the section; the range
     # must pin the first dropped sentence index and the count of dropped sentences.
     q3 = "结论是什么？"
@@ -339,7 +370,7 @@ def main():
         "expected": "one range {section_id:'mixed', section_index:0, start_sentence_idx:1, count:3}",
     })
 
-    # 12. sentence_idx counts every split sentence (including ones filtered out),
+    # 13. sentence_idx counts every split sentence (including ones filtered out),
     # so ranges stay aligned with sentences_with_offsets(); a filtered sentence
     # breaks a run, and ranges never merge across sections.
     q4 = "部署完成了吗？"
@@ -368,7 +399,7 @@ def main():
         "expected": "ranges use raw sentence index; filtered sentences are skipped, not counted; no cross-section merge",
     })
 
-    # 13. max_lines=None is bounded by the engine hard ceiling: eligible sentences
+    # 14. max_lines=None is bounded by the engine hard ceiling: eligible sentences
     # beyond it are truncated with provenance and the UNREAD cause, never unbounded.
     hard = D.EVIDENCE_POOL_HARD_MAX_LINES
     big_sections = [section("h%04d" % i, "填充内容编号%04d。" % i) for i in range(1, hard + 2)]
@@ -409,7 +440,7 @@ def main():
         "expected": "None is clamped to the hard ceiling; pool_size=hard, the extra sentence is dropped with a range, verdict UNREAD (cause evidence_pool_truncated)",
     })
 
-    # 14. An explicit max_lines above the engine ceiling is rejected, not clamped silently.
+    # 15. An explicit max_lines above the engine ceiling is rejected, not clamped silently.
     error = None
     try:
         D.evidence_pool(q, [fact_section], max_lines=hard + 1, stats={})
@@ -422,7 +453,7 @@ def main():
         "expected": "ValueError mentioning the engine hard ceiling",
     })
 
-    # 15. A caller-supplied cap below the ceiling keeps its own max_lines and is not
+    # 16. A caller-supplied cap below the ceiling keeps its own max_lines and is not
     # marked as hard-cap clamped; empty range list when nothing is dropped.
     stats = {}
     D.evidence_pool(q, [fact_section], max_lines=400, stats=stats)
@@ -454,3 +485,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+

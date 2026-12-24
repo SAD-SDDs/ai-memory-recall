@@ -149,6 +149,31 @@ def unit_or_quantity_conflict(q, out):
     return False
 
 
+def _set_postfilter_verdict(out, pre_truncation_verdict):
+    """Update the final verdict and keep judge()'s truncation contract paired.
+
+    The postfilter can remove the only apparent evidence, so it must recompute the
+    pre-truncation result. Completeness then determines whether that result stays
+    INSUFFICIENT or becomes UNREAD; callers must not overwrite only ``verdict``.
+    """
+    out = dict(out)
+    if "pool_complete" not in out:
+        # Compatibility for callers that did not request pool provenance.
+        out["verdict"] = pre_truncation_verdict
+        return out
+
+    post_truncation_verdict = pre_truncation_verdict
+    cause = None
+    if not out["pool_complete"] and pre_truncation_verdict == "INSUFFICIENT":
+        post_truncation_verdict = "UNREAD"
+        cause = "evidence_pool_truncated"
+    out["verdict"] = post_truncation_verdict
+    out["verdict_pre_truncation"] = pre_truncation_verdict
+    out["verdict_post_truncation"] = post_truncation_verdict
+    out["verdict_unread_cause"] = cause
+    return out
+
+
 def postfilter(out, q, topic, preds):
     """把「没同时命中主题词与谓词词」的冲突片段剔掉，再重算结论。
 
@@ -168,33 +193,31 @@ def postfilter(out, q, topic, preds):
     # early-return 之前——否则「我的漫画只有三格对吧」的 subject 过滤会提前 return，
     # 单位检查被跳过（漫画三格串扰的执行路径缺陷，GPT 抓的）。
     if unit_or_quantity_conflict(q, out):
-        out = dict(out)
-        out["verdict"] = "CONFLICT"
-        return out
+        return _set_postfilter_verdict(out, "CONFLICT")
     if filtered:
         if con:
-            out["verdict"] = "CONFLICT"
+            verdict = "CONFLICT"
         elif any(content_hit(q, it, topic, preds) for it in sup):
-            out["verdict"] = "SUPPORT"
+            verdict = "SUPPORT"
         elif sup:
-            out["verdict"] = "PARTIAL"
+            verdict = "PARTIAL"
         else:
-            out["verdict"] = "UNREAD" if (out.get("pool_stats") or {}).get("truncated") else "INSUFFICIENT"
-        return out
+            verdict = "INSUFFICIENT"
+        return _set_postfilter_verdict(out, verdict)
     con = [it for it in (out.get("conflict") or []) if content_hit(q, it, topic, preds)]
     if len(con) == len(out.get("conflict") or []):
         return out
     out = dict(out)
     out["conflict"] = con
     if con:
-        out["verdict"] = "CONFLICT"
+        verdict = "CONFLICT"
     elif any(content_hit(q, it, topic, preds) for it in sup):
-        out["verdict"] = "SUPPORT"
+        verdict = "SUPPORT"
     elif sup:
-        out["verdict"] = "PARTIAL"
+        verdict = "PARTIAL"
     else:
-        out["verdict"] = "UNREAD" if (out.get("pool_stats") or {}).get("truncated") else "INSUFFICIENT"
-    return out
+        verdict = "INSUFFICIENT"
+    return _set_postfilter_verdict(out, verdict)
 
 
 def run_sentence(adj_path):
